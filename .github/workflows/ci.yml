@@ -35,3 +35,30 @@ jobs:
           name: playwright-report
           path: test-results/
           retention-days: 7
+
+  database:
+    # Starts a throwaway Supabase on the CI machine, checks the security rules
+    # and runs the full jobs flow in a browser. Never touches the real project.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Start local Supabase
+        run: npx supabase start -x studio,imgproxy,logflare,vector,supavisor,edge-runtime,realtime,storage-api,postgres-meta
+      - name: Database tests
+        run: npm run test:db
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+      - name: End-to-end tests with database
+        run: npm run test:e2e:db
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-db-report
+          path: test-results/
+          retention-days: 7

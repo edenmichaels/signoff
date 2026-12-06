@@ -1,0 +1,102 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { requireShop } from "@/lib/data/session";
+import { JOB_STATUS_LABELS } from "@/lib/jobs/status";
+import { createClient } from "@/lib/supabase/server";
+import { addSite, updateCustomer } from "../actions";
+import { CustomerForm } from "../customer-form";
+import { SiteForm } from "./site-form";
+
+export const metadata: Metadata = { title: "Customer" };
+
+export default async function CustomerPage({ params }: PageProps<"/customers/[id]">) {
+  const { id } = await params;
+  await requireShop();
+  const supabase = await createClient();
+  const [{ data: customer }, { data: sites }, { data: jobs }] = await Promise.all([
+    supabase.from("customers").select("*").eq("id", id).maybeSingle(),
+    supabase.from("sites").select("*").eq("customer_id", id).order("created_at"),
+    supabase
+      .from("jobs")
+      .select("id, job_number, title, status, due_date")
+      .eq("customer_id", id)
+      .order("created_at", { ascending: false }),
+  ]);
+  if (!customer) notFound();
+
+  return (
+    <main className="page">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="page-title">{customer.name}</h1>
+        <Link href={`/jobs/new?customer=${customer.id}`} className="btn-primary">
+          New job for this customer
+        </Link>
+      </div>
+
+      <section aria-labelledby="details" className="flex flex-col gap-3">
+        <h2 id="details" className="font-heading text-xl font-bold">
+          Details
+        </h2>
+        <CustomerForm action={updateCustomer.bind(null, customer.id)} customer={customer} submitLabel="Save changes" />
+      </section>
+
+      <section aria-labelledby="sites" className="flex flex-col gap-3">
+        <h2 id="sites" className="font-heading text-xl font-bold">
+          Sites
+        </h2>
+        <div className="card flex flex-col gap-4">
+          {sites && sites.length > 0 ? (
+            <ul className="flex flex-col divide-y divide-line">
+              {sites.map((s) => (
+                <li key={s.id} className="py-2">
+                  <p className="font-semibold">{s.address}</p>
+                  {s.notes ? <p className="text-sm text-muted">{s.notes}</p> : null}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-muted">No sites yet. Add the address where signs will go.</p>
+          )}
+          <SiteForm action={addSite.bind(null, customer.id)} />
+        </div>
+      </section>
+
+      <section aria-labelledby="jobs" className="flex flex-col gap-3">
+        <h2 id="jobs" className="font-heading text-xl font-bold">
+          Jobs
+        </h2>
+        {jobs && jobs.length > 0 ? (
+          <div className="card overflow-x-auto p-0">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>Job</th>
+                  <th>Title</th>
+                  <th>Status</th>
+                  <th>Due</th>
+                </tr>
+              </thead>
+              <tbody>
+                {jobs.map((j) => (
+                  <tr key={j.id}>
+                    <td>
+                      <Link href={`/jobs/${j.id}`} className="font-semibold text-accent hover:underline">
+                        {j.job_number}
+                      </Link>
+                    </td>
+                    <td>{j.title}</td>
+                    <td>{JOB_STATUS_LABELS[j.status]}</td>
+                    <td>{j.due_date ?? ""}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="card text-muted">No jobs for this customer yet.</p>
+        )}
+      </section>
+    </main>
+  );
+}

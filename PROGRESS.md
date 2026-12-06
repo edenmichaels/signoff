@@ -1,28 +1,42 @@
 # SignOff progress
 
-## Current phase: 0 (Setup)
+## Current phase: 1 (Shops, users, jobs, customers), built on branch `phase-1-shops-jobs`, waiting for Eden
 
-### Done
-- Next.js 16 (App Router) + TypeScript strict + Tailwind 4 project.
-- Supabase connection with email magic-link login (`/login`, `/auth/callback`, `/auth/error`).
-- Every page except the login pages requires a signed-in user (`proxy.ts`).
-- Blank signed-in home page with sign-out.
-- Design tokens: off-white `#FAFAF7`, near-black `#1C1917`, accent `#C2410C`, Space Grotesk headings, Inter body, 44 px minimum buttons.
-- Tests written first: 27 unit tests (settings check, login redirects, safe redirects, email validation) and 4 end-to-end tests run on desktop and phone sizes. All pass.
-- GitHub Actions CI: type check, lint, unit tests, end-to-end tests on every push.
-- `.env.example`, README with Windows setup steps.
-- Supabase CLI set up, baseline migration (pgcrypto).
+Phase 0 is on `main`. Phase 1 is finished on its own branch and **not yet merged or applied to the real database**,
+because Eden hasn't signed off Phase 0 yet.
 
-### Waiting on Eden
-- [ ] Clone, add `.env.local`, run locally and sign in.
-- [ ] Set Supabase redirect URLs, push the migration.
-- [ ] Deploy to Vercel and sign in on the live URL. (Phase 0 is done when this works.)
+### Phase 0 (Setup): done, waiting on Eden to try it
+- [x] Next.js 16 + TypeScript strict + Tailwind, Supabase magic-link login, CI, `.env.example`, README.
+- [x] Code cloned on Eden's PC, `.env.local` filled in, Supabase redirect URL `http://localhost:3000/**` added.
+- [ ] Eden signs in locally (`npm run dev`, then use the email link).
+- [ ] Deploy to Vercel. Needs Eden to let Vercel access the GitHub repo (a permission only Eden can grant).
+- [ ] `npm run db:push` failed on Eden's PC (error not seen yet). Needed before Phase 1 goes live.
 
-### Next: Phase 1 (Shops, users, jobs, customers)
-Not started. Waiting for Eden's OK on Phase 0.
+### Phase 1: built and tested on the branch
+- Shop set-up for new users (`/onboarding`): name, currency, tax, units. Creator becomes owner.
+- Shop settings (`/settings`, owners only): name, address, currency, tax name/rate, units, approval link expiry, proof disclaimer.
+- Team: invite by email with a role (owner/office/designer/installer). They join automatically when they sign in with that email. Change roles, remove people. The last owner can't be removed.
+- Customers (`/customers`, owner/office): list with search, add, edit, sites, past jobs.
+- Jobs: create (`/jobs/new`), job page (`/jobs/[id]`), numbering `J-2026-0001` per shop per year, made by the database so it never duplicates.
+- Jobs board (`/jobs`): columns by status, drag between allowed columns (desktop) or "Move to…" (tablet/phone), search, filter by person, show/hide cancelled.
+- Database rules (not just app code): Row Level Security on every table; other shops see nothing; installers only see jobs assigned to them; job can't move to Approved without an approved proof; no big status jumps; job numbers can't be edited; a job can't use another shop's customer or site.
+
+### Tests
+- 52 unit tests (`npm test`): status moves, job number format, mm/inch conversion, every form's validation.
+- 18 database tests (`npm run test:db`, needs local Supabase): shop isolation, roles, invites, job numbers incl. 12 at once, status rules.
+- 8 browser tests without a database (`npm run test:e2e`) and 2 full-flow browser tests with a database (`npm run test:e2e:db`):
+  create customer → site → job → move across the board → blocked at Approved → another shop can't see it; invited installer only sees their job.
+- GitHub runs all of these on every push (the database ones start a throwaway Supabase on GitHub's machine).
+
+### Next: Phase 2 (Proof builder). Not started.
 
 ## Decisions
-- 2026-12-05: Use Supabase's new **publishable key** (`sb_publishable_…`) rather than the legacy anon key.
-- 2026-12-05: Use the hosted Supabase project for development (no Docker needed on Windows). Local Supabase can be added later if wanted.
-- 2026-12-05: Anyone can request a login link for now. In Phase 1, a signed-in user with no shop will be asked to create one or wait for an invite.
-- 2026-12-05: Free plans for now. Supabase free projects pause after a week idle and have no backups; Vercel Hobby is non-commercial. Revisit before the Phase 6 trial (Supabase Pro ~US$25/mo, Vercel Pro US$20/mo).
+- 2026-12-05: Use Supabase's **publishable key** (`sb_publishable_…`) rather than the legacy anon key.
+- 2026-12-05: Use the hosted Supabase project for development on Windows (no Docker needed). Tests use a throwaway local Supabase on GitHub.
+- 2026-12-05: Free plans for now. Supabase free projects pause after a week idle and have no backups; Vercel Hobby is non-commercial. Revisit before the Phase 6 trial.
+- 2026-12-06: Supabase project is in Tokyo (ap-northeast-1), not Sydney. Works fine; slightly slower from Brisbane. Left as is.
+- 2026-12-06: Job moves allowed: one column forward or back, enquiry can skip to proofing, anything open can be cancelled, cancelled reopens as enquiry. Easy to change in `lib/jobs/status.ts` + the database function `job_status_move_allowed`.
+- 2026-12-06: "Approved proof" check is a placeholder that always says "no" until proofs exist (Phase 2/3), so for now no job can reach Approved.
+- 2026-12-06: Invites don't send an email yet (Resend comes in Phase 3). The owner tells the person to sign in with the invited email.
+- 2026-12-06: Installers can see the customer and site of jobs assigned to them (needed for the job sheet), but not the customer list.
+- 2026-12-06: Shop members store a copy of their email so teammates can see who's who.

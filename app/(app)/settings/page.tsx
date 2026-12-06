@@ -1,0 +1,122 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { requireShop } from "@/lib/data/session";
+import { ROLES, ROLE_LABELS, can } from "@/lib/shops/roles";
+import { createClient } from "@/lib/supabase/server";
+import { cancelInvite, changeRole, removeMember } from "./actions";
+import { InviteForm, ShopSettingsForm } from "./settings-forms";
+
+export const metadata: Metadata = { title: "Settings" };
+
+export default async function SettingsPage() {
+  const user = await requireShop();
+  const { active } = user;
+  if (!can.manageShop(active.role)) redirect("/jobs");
+  const supabase = await createClient();
+  const [{ data: members }, { data: invites }] = await Promise.all([
+    supabase.from("shop_members").select("id, user_id, email, role").eq("shop_id", active.shop.id).order("created_at"),
+    supabase
+      .from("shop_invites")
+      .select("id, email, role")
+      .eq("shop_id", active.shop.id)
+      .is("accepted_at", null)
+      .order("created_at"),
+  ]);
+
+  return (
+    <main className="page">
+      <h1 className="page-title">Settings</h1>
+
+      <section aria-labelledby="shop-h" className="flex flex-col gap-3">
+        <h2 id="shop-h" className="font-heading text-xl font-bold">
+          Shop
+        </h2>
+        <ShopSettingsForm shop={active.shop} />
+      </section>
+
+      <section aria-labelledby="team-h" className="flex flex-col gap-3">
+        <h2 id="team-h" className="font-heading text-xl font-bold">
+          Team
+        </h2>
+        <div className="card overflow-x-auto p-0">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>Person</th>
+                <th>Role</th>
+                <th>
+                  <span className="sr-only">Remove</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {(members ?? []).map((m) => (
+                <tr key={m.id}>
+                  <td>
+                    {m.email ?? "Team member"}
+                    {m.user_id === user.id ? <span className="text-muted"> (you)</span> : null}
+                  </td>
+                  <td>
+                    <form action={changeRole.bind(null, m.id)} className="flex gap-2">
+                      <label htmlFor={`role-${m.id}`} className="sr-only">
+                        Role for {m.email}
+                      </label>
+                      <select id={`role-${m.id}`} name="role" defaultValue={m.role} className="field">
+                        {ROLES.map((r) => (
+                          <option key={r} value={r}>
+                            {ROLE_LABELS[r]}
+                          </option>
+                        ))}
+                      </select>
+                      <button type="submit" className="btn-secondary">
+                        Change
+                      </button>
+                    </form>
+                  </td>
+                  <td>
+                    {m.user_id !== user.id ? (
+                      <form action={removeMember.bind(null, m.id)}>
+                        <button type="submit" className="btn-secondary">
+                          Remove
+                        </button>
+                      </form>
+                    ) : null}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {invites && invites.length > 0 ? (
+          <div className="card flex flex-col gap-2">
+            <h3 className="font-semibold">Waiting to sign in</h3>
+            <ul className="flex flex-col divide-y divide-line">
+              {invites.map((i) => (
+                <li key={i.id} className="flex items-center justify-between gap-3 py-2">
+                  <span>
+                    {i.email} <span className="text-muted">({ROLE_LABELS[i.role]})</span>
+                  </span>
+                  <form action={cancelInvite.bind(null, i.id)}>
+                    <button type="submit" className="btn-secondary">
+                      Cancel invite
+                    </button>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
+        <div className="card flex flex-col gap-3">
+          <h3 className="font-semibold">Invite someone</h3>
+          <p className="text-sm text-muted">
+            They sign in with this email and join your shop automatically. (Invite emails come in
+            Phase 3, so for now tell them the app&apos;s address yourself.)
+          </p>
+          <InviteForm />
+        </div>
+      </section>
+    </main>
+  );
+}

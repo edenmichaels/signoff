@@ -1,0 +1,39 @@
+import { z } from "zod";
+import { optionalText, requiredText } from "@/lib/forms";
+import { ROLES } from "./roles";
+
+export const shopSettingsSchema = z.object({
+  name: requiredText("Shop name", 120),
+  address: optionalText(500),
+  currency: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z]{3}$/, { error: "Use a 3-letter currency code, like AUD or NZD." }),
+  tax_name: requiredText("Tax name", 20),
+  tax_rate: z.coerce
+    .number({ error: "Enter the tax rate as a number." })
+    .min(0, { error: "Tax rate can't be below 0%." })
+    .max(100, { error: "Tax rate can't be over 100%." }),
+  units: z.enum(["mm", "in"], { error: "Choose mm or inches." }),
+  approval_expiry_days: z.coerce
+    .number()
+    .int({ error: "Use whole days." })
+    .min(1, { error: "At least 1 day." })
+    .max(365, { error: "At most 365 days." }),
+  proof_disclaimer: optionalText(1000),
+});
+export type ShopSettings = z.infer<typeof shopSettingsSchema>;
+
+export const newShopSchema = shopSettingsSchema.pick({
+  name: true,
+  currency: true,
+  tax_name: true,
+  tax_rate: true,
+  units: true,
+});
+
+export const inviteSchema = z.object({
+  email: z.string().trim().toLowerCase().pipe(z.email({ error: "Enter a valid email address." })),
+  role: z.enum(ROLES, { error: "Choose a role." }),
+});

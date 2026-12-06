@@ -1,0 +1,90 @@
+import { describe, expect, it } from "vitest";
+import { shopSettingsSchema } from "@/lib/shops/schema";
+import { customerSchema, siteSchema } from "@/lib/customers/schema";
+import { jobSchema } from "@/lib/jobs/schema";
+import { inviteSchema } from "@/lib/shops/schema";
+
+const goodShop = {
+  name: "Demo Signs",
+  address: "1 Main St, Brisbane QLD",
+  currency: "aud",
+  tax_name: "GST",
+  tax_rate: "10",
+  units: "mm",
+  approval_expiry_days: "14",
+  proof_disclaimer: "Colours on screen are approximate.",
+};
+
+describe("shop settings", () => {
+  it("accepts good settings and tidies them", () => {
+    const r = shopSettingsSchema.parse(goodShop);
+    expect(r.currency).toBe("AUD");
+    expect(r.tax_rate).toBe(10);
+    expect(r.approval_expiry_days).toBe(14);
+  });
+
+  it("needs a name", () => {
+    expect(shopSettingsSchema.safeParse({ ...goodShop, name: " " }).success).toBe(false);
+  });
+
+  it("needs a 3-letter currency code", () => {
+    expect(shopSettingsSchema.safeParse({ ...goodShop, currency: "dollars" }).success).toBe(false);
+  });
+
+  it("keeps tax between 0 and 100%", () => {
+    expect(shopSettingsSchema.safeParse({ ...goodShop, tax_rate: "-1" }).success).toBe(false);
+    expect(shopSettingsSchema.safeParse({ ...goodShop, tax_rate: "101" }).success).toBe(false);
+    expect(shopSettingsSchema.safeParse({ ...goodShop, tax_rate: "0" }).success).toBe(true);
+  });
+
+  it("only allows mm or inches", () => {
+    expect(shopSettingsSchema.safeParse({ ...goodShop, units: "cm" }).success).toBe(false);
+  });
+
+  it("keeps link expiry between 1 and 365 days", () => {
+    expect(shopSettingsSchema.safeParse({ ...goodShop, approval_expiry_days: "0" }).success).toBe(false);
+    expect(shopSettingsSchema.safeParse({ ...goodShop, approval_expiry_days: "400" }).success).toBe(false);
+  });
+});
+
+describe("invites", () => {
+  it("needs an email and a real role", () => {
+    expect(inviteSchema.safeParse({ email: "a@b.co", role: "office" }).success).toBe(true);
+    expect(inviteSchema.safeParse({ email: "a@b.co", role: "boss" }).success).toBe(false);
+    expect(inviteSchema.safeParse({ email: "nope", role: "office" }).success).toBe(false);
+  });
+});
+
+describe("customers and sites", () => {
+  it("needs a customer name; email is optional but must be valid", () => {
+    expect(customerSchema.safeParse({ name: "Acme Cafe" }).success).toBe(true);
+    expect(customerSchema.safeParse({ name: "" }).success).toBe(false);
+    expect(customerSchema.safeParse({ name: "Acme", email: "bad" }).success).toBe(false);
+    expect(customerSchema.parse({ name: "Acme", email: "" }).email).toBeNull();
+  });
+
+  it("needs a site address", () => {
+    expect(siteSchema.safeParse({ address: "" }).success).toBe(false);
+    expect(siteSchema.safeParse({ address: "5 Shop Rd" }).success).toBe(true);
+  });
+});
+
+describe("jobs", () => {
+  const id = "4f1c2d3e-1111-4222-8333-444455556666";
+  it("needs a title and a customer", () => {
+    expect(jobSchema.safeParse({ title: "Shopfront fascia", customer_id: id }).success).toBe(true);
+    expect(jobSchema.safeParse({ title: "", customer_id: id }).success).toBe(false);
+    expect(jobSchema.safeParse({ title: "Fascia", customer_id: "x" }).success).toBe(false);
+  });
+
+  it("treats blank optional fields as empty", () => {
+    const r = jobSchema.parse({ title: "Fascia", customer_id: id, site_id: "", due_date: "" });
+    expect(r.site_id).toBeNull();
+    expect(r.due_date).toBeNull();
+  });
+
+  it("checks the due date is a real date", () => {
+    expect(jobSchema.safeParse({ title: "F", customer_id: id, due_date: "2026-02-31" }).success).toBe(false);
+    expect(jobSchema.parse({ title: "F", customer_id: id, due_date: "2026-12-24" }).due_date).toBe("2026-12-24");
+  });
+});

@@ -70,6 +70,19 @@ npm run test:e2e                # clicks through the app in a real browser (Play
 
 The same tests run automatically on GitHub every time code is pushed (see the **Actions** tab).
 
+### Database tests (optional on your PC)
+
+These check the security rules (other shops can't see your jobs, roles, job numbers) against a
+throwaway copy of the database. They need **Docker Desktop** installed and running. GitHub runs them
+for you on every push, so you only need this if you want to run them yourself.
+
+```powershell
+npx supabase start   # first time downloads a few GB
+npm run test:db      # database rules
+npm run test:e2e:db  # full jobs flow in a browser
+npx supabase stop
+```
+
 ## Putting it online (Vercel)
 
 1. Go to <https://vercel.com/new> and import the `signoff` repository.

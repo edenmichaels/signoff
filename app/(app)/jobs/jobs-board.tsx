@@ -1,0 +1,233 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo, useOptimistic, useState, useTransition, type DragEvent } from "react";
+import {
+  JOB_STATUSES,
+  JOB_STATUS_LABELS,
+  allowedNextStatuses,
+  canMoveJob,
+  type JobStatus,
+} from "@/lib/jobs/status";
+import { moveJob } from "./actions";
+
+export type BoardJob = {
+  id: string;
+  jobNumber: string;
+  title: string;
+  status: JobStatus;
+  dueDate: string | null;
+  customerName: string;
+  assignedTo: string | null;
+  assignedName: string | null;
+};
+
+export function JobsBoard({
+  jobs,
+  people,
+  canCreate,
+}: {
+  jobs: BoardJob[];
+  people: { id: string; name: string }[];
+  canCreate: boolean;
+}) {
+  const [optimisticJobs, applyMove] = useOptimistic(
+    jobs,
+    (state, move: { id: string; status: JobStatus }) =>
+      state.map((j) => (j.id === move.id ? { ...j, status: move.status } : j)),
+  );
+  const [, startTransition] = useTransition();
+  const [message, setMessage] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  const [person, setPerson] = useState("");
+  const [showCancelled, setShowCancelled] = useState(false);
+  const [dragging, setDragging] = useState<string | null>(null);
+
+  const visible = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return optimisticJobs.filter((j) => {
+      if (person && j.assignedTo !== person) return false;
+      if (!q) return true;
+      return [j.jobNumber, j.title, j.customerName].some((v) => v.toLowerCase().includes(q));
+    });
+  }, [optimisticJobs, search, person]);
+
+  const columns = JOB_STATUSES.filter((s) => showCancelled || s !== "cancelled");
+
+  function move(job: BoardJob, to: JobStatus) {
+    // Approved proofs arrive in Phase 2/3; the server makes the final call.
+    const check = canMoveJob(job.status, to, { hasApprovedProof: true });
+    if (!check.ok) {
+      setMessage(check.reason);
+      return;
+    }
+    setMessage(null);
+    startTransition(async () => {
+      applyMove({ id: job.id, status: to });
+      const result = await moveJob(job.id, to);
+      if (!result.ok) setMessage(`${job.jobNumber}: ${result.message}`);
+    });
+  }
+
+  function onDrop(e: DragEvent<HTMLElement>, to: JobStatus) {
+    e.preventDefault();
+    const id = e.dataTransfer.getData("text/plain");
+    const job = optimisticJobs.find((j) => j.id === id);
+    setDragging(null);
+    if (job && job.status !== to) move(job, to);
+  }
+
+  if (jobs.length === 0) {
+    return (
+      <div className="card text-center">
+        <p className="font-semibold">No jobs yet.</p>
+        <p className="text-muted">
+          {canCreate ? "Create a customer, then start your first job." : "Jobs will show here once the office adds them."}
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="flex min-w-60 flex-1 flex-col gap-1">
+          <label htmlFor="board-search" className="text-sm font-semibold">
+            Search jobs
+          </label>
+          <input
+            id="board-search"
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Job number, title or customer"
+            className="field"
+          />
+        </div>
+        <div className="flex flex-col gap-1">
+          <label htmlFor="board-person" className="text-sm font-semibold">
+            Assigned to
+          </label>
+          <select id="board-person" value={person} onChange={(e) => setPerson(e.target.value)} className="field">
+            <option value="">Anyone</option>
+            {people.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+        </div>
+        <label className="flex min-h-11 items-center gap-2 font-semibold">
+          <input
+            type="checkbox"
+            checked={showCancelled}
+            onChange={(e) => setShowCancelled(e.target.checked)}
+            className="size-5 accent-accent"
+          />
+          Show cancelled
+        </label>
+      </div>
+
+      {message ? (
+        <p role="alert" className="rounded-lg border border-danger bg-white px-3 py-2 font-semibold text-danger">
+          {message}
+        </p>
+      ) : null}
+
+      <div className="flex gap-3 overflow-x-auto pb-4" aria-label="Jobs board">
+        {columns.map((status) => {
+          const inColumn = visible.filter((j) => j.status === status);
+          const draggedJob = dragging ? optimisticJobs.find((j) => j.id === dragging) : null;
+          const canDropHere =
+            draggedJob && draggedJob.status !== status && allowedNextStatuses(draggedJob.status).includes(status);
+          return (
+            <section
+              key={status}
+              aria-labelledby={`col-${status}`}
+              data-status={status}
+              onDragOver={(e) => {
+                if (canDropHere) e.preventDefault();
+              }}
+              onDrop={(e) => onDrop(e, status)}
+              className={`flex w-72 shrink-0 flex-col gap-2 rounded-xl border p-2 ${
+                canDropHere ? "border-accent bg-orange-50" : "border-line bg-stone-100"
+              }`}
+            >
+              <h2 id={`col-${status}`} className="flex items-center justify-between px-1 font-heading font-bold">
+                {JOB_STATUS_LABELS[status]}
+                <span className="rounded-full bg-white px-2 text-sm text-muted">{inColumn.length}</span>
+              </h2>
+              {inColumn.map((job) => (
+                <JobCard
+                  key={job.id}
+                  job={job}
+                  onMove={(to) => move(job, to)}
+                  onDragStart={() => setDragging(job.id)}
+                  onDragEnd={() => setDragging(null)}
+                />
+              ))}
+            </section>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function JobCard({
+  job,
+  onMove,
+  onDragStart,
+  onDragEnd,
+}: {
+  job: BoardJob;
+  onMove: (to: JobStatus) => void;
+  onDragStart: () => void;
+  onDragEnd: () => void;
+}) {
+  const next = allowedNextStatuses(job.status);
+  return (
+    <article
+      draggable
+      onDragStart={(e) => {
+        e.dataTransfer.setData("text/plain", job.id);
+        e.dataTransfer.effectAllowed = "move";
+        onDragStart();
+      }}
+      onDragEnd={onDragEnd}
+      className="flex cursor-grab flex-col gap-2 rounded-lg border border-line bg-white p-3 active:cursor-grabbing"
+      aria-label={`${job.jobNumber} ${job.title}`}
+    >
+      <Link href={`/jobs/${job.id}`} className="flex flex-col hover:underline">
+        <span className="text-sm font-semibold text-accent">{job.jobNumber}</span>
+        <span className="font-semibold">{job.title}</span>
+        <span className="text-sm text-muted">{job.customerName}</span>
+      </Link>
+      {job.dueDate || job.assignedName ? (
+        <p className="text-sm text-muted">
+          {job.dueDate ? `Due ${job.dueDate}` : ""}
+          {job.dueDate && job.assignedName ? " · " : ""}
+          {job.assignedName ?? ""}
+        </p>
+      ) : null}
+      <label className="sr-only" htmlFor={`move-${job.id}`}>
+        Move {job.jobNumber} to
+      </label>
+      <select
+        id={`move-${job.id}`}
+        value=""
+        onChange={(e) => {
+          if (e.target.value) onMove(e.target.value as JobStatus);
+        }}
+        className="field text-sm"
+      >
+        <option value="">Move to…</option>
+        {next.map((s) => (
+          <option key={s} value={s}>
+            {JOB_STATUS_LABELS[s]}
+          </option>
+        ))}
+      </select>
+    </article>
+  );
+}
