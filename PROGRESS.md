@@ -2,14 +2,14 @@
 
 ## Current phase: 1 (Shops, users, jobs, customers), built on branch `phase-1-shops-jobs`, waiting for Eden
 
-Phase 0 is on `main`. Phase 1 is finished on its own branch and **not yet merged or applied to the real database**,
-because Eden hasn't signed off Phase 0 yet.
+Phase 0 is done and live. Phase 1 is finished on its own branch and **not yet merged or applied to the real database**.
 
-### Phase 0 (Setup): done, waiting on Eden to try it
+### Phase 0 (Setup): DONE 2026-12-07
+Live at https://signoff-sq88.vercel.app. Eden signed in there with an email link.
 - [x] Next.js 16 + TypeScript strict + Tailwind, Supabase magic-link login, CI, `.env.example`, README.
 - [x] Code cloned on Eden's PC, `.env.local` filled in, Supabase redirect URL `http://localhost:3000/**` added.
-- [ ] Eden signs in locally (`npm run dev`, then use the email link).
-- [ ] Deploy to Vercel. Needs Eden to let Vercel access the GitHub repo (a permission only Eden can grant).
+- [x] Eden signed in.
+- [x] Deployed to Vercel (project `signoff-sq88`), Supabase Site URL and redirect URLs set for it.
 - [ ] `npm run db:push` failed on Eden's PC (error not seen yet). Needed before Phase 1 goes live.
 
 ### Phase 1: built and tested on the branch
