@@ -177,6 +177,94 @@ export type Database = {
           },
         ];
       };
+      proofs: {
+        Row: {
+          artwork_height_mm: number | null;
+          artwork_kind: Database["public"]["Enums"]["artwork_kind"] | null;
+          artwork_name: string | null;
+          artwork_path: string | null;
+          artwork_px_height: number | null;
+          artwork_px_width: number | null;
+          artwork_width_mm: number | null;
+          created_at: string;
+          created_by: string | null;
+          disclaimer: string | null;
+          id: string;
+          job_id: string;
+          locked: boolean;
+          mockup_photo_path: string | null;
+          mockup_placement: Json | null;
+          pdf_path: string | null;
+          preview_path: string | null;
+          revision: string;
+          shop_id: string;
+          status: Database["public"]["Enums"]["proof_status"];
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          artwork_height_mm?: number | null;
+          artwork_kind?: Database["public"]["Enums"]["artwork_kind"] | null;
+          artwork_name?: string | null;
+          artwork_path?: string | null;
+          artwork_px_height?: number | null;
+          artwork_px_width?: number | null;
+          artwork_width_mm?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+          disclaimer?: string | null;
+          id?: string;
+          job_id: string;
+          locked?: boolean;
+          mockup_photo_path?: string | null;
+          mockup_placement?: Json | null;
+          pdf_path?: string | null;
+          preview_path?: string | null;
+          revision?: string;
+          shop_id: string;
+          status?: Database["public"]["Enums"]["proof_status"];
+          updated_at?: string;
+        };
+        Update: {
+          artwork_height_mm?: number | null;
+          artwork_kind?: Database["public"]["Enums"]["artwork_kind"] | null;
+          artwork_name?: string | null;
+          artwork_path?: string | null;
+          artwork_px_height?: number | null;
+          artwork_px_width?: number | null;
+          artwork_width_mm?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+          disclaimer?: string | null;
+          id?: string;
+          job_id?: string;
+          locked?: boolean;
+          mockup_photo_path?: string | null;
+          mockup_placement?: Json | null;
+          pdf_path?: string | null;
+          preview_path?: string | null;
+          revision?: string;
+          shop_id?: string;
+          status?: Database["public"]["Enums"]["proof_status"];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "proofs_job_id_shop_id_fkey";
+            columns: ["job_id", "shop_id"];
+            isOneToOne: false;
+            referencedRelation: "jobs";
+            referencedColumns: ["id", "shop_id"];
+          },
+          {
+            foreignKeyName: "proofs_shop_id_fkey";
+            columns: ["shop_id"];
+            isOneToOne: false;
+            referencedRelation: "shops";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       shop_invites: {
         Row: {
           accepted_at: string | null;
@@ -310,6 +398,125 @@ export type Database = {
         };
         Relationships: [];
       };
+      sign_item_materials: {
+        Row: {
+          colour_code: string | null;
+          coverage: Database["public"]["Enums"]["material_coverage"];
+          coverage_pct: number | null;
+          created_at: string;
+          id: string;
+          material_name: string;
+          product_id: string | null;
+          shop_id: string;
+          sign_item_id: string;
+          sort: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          colour_code?: string | null;
+          coverage?: Database["public"]["Enums"]["material_coverage"];
+          coverage_pct?: number | null;
+          created_at?: string;
+          id?: string;
+          material_name: string;
+          product_id?: string | null;
+          shop_id: string;
+          sign_item_id: string;
+          sort?: number;
+          updated_at?: string;
+        };
+        Update: {
+          colour_code?: string | null;
+          coverage?: Database["public"]["Enums"]["material_coverage"];
+          coverage_pct?: number | null;
+          created_at?: string;
+          id?: string;
+          material_name?: string;
+          product_id?: string | null;
+          shop_id?: string;
+          sign_item_id?: string;
+          sort?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "sign_item_materials_shop_id_fkey";
+            columns: ["shop_id"];
+            isOneToOne: false;
+            referencedRelation: "shops";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "sign_item_materials_sign_item_id_shop_id_fkey";
+            columns: ["sign_item_id", "shop_id"];
+            isOneToOne: false;
+            referencedRelation: "sign_items";
+            referencedColumns: ["id", "shop_id"];
+          },
+        ];
+      };
+      sign_items: {
+        Row: {
+          created_at: string;
+          fixing: string | null;
+          height_mm: number;
+          id: string;
+          name: string;
+          notes: string | null;
+          proof_id: string;
+          qty: number;
+          shop_id: string;
+          sort: number;
+          updated_at: string;
+          width_mm: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          fixing?: string | null;
+          height_mm: number;
+          id?: string;
+          name: string;
+          notes?: string | null;
+          proof_id: string;
+          qty?: number;
+          shop_id: string;
+          sort?: number;
+          updated_at?: string;
+          width_mm: number;
+        };
+        Update: {
+          created_at?: string;
+          fixing?: string | null;
+          height_mm?: number;
+          id?: string;
+          name?: string;
+          notes?: string | null;
+          proof_id?: string;
+          qty?: number;
+          shop_id?: string;
+          sort?: number;
+          updated_at?: string;
+          width_mm?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "sign_items_proof_id_shop_id_fkey";
+            columns: ["proof_id", "shop_id"];
+            isOneToOne: false;
+            referencedRelation: "proofs";
+            referencedColumns: ["id", "shop_id"];
+          },
+          {
+            foreignKeyName: "sign_items_shop_id_fkey";
+            columns: ["shop_id"];
+            isOneToOne: false;
+            referencedRelation: "shops";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       sites: {
         Row: {
           address: string;
@@ -362,6 +569,7 @@ export type Database = {
     };
     Functions: {
       accept_my_invites: { Args: Record<PropertyKey, never>; Returns: number };
+      can_see_job: { Args: { p_job: string }; Returns: boolean };
       create_shop: {
         Args: {
           p_currency?: string;
@@ -388,8 +596,16 @@ export type Database = {
         };
         Returns: boolean;
       };
+      new_proof_revision: {
+        Args: { p_copy_from?: string; p_job: string };
+        Returns: string;
+      };
+      revision_index: { Args: { p_letter: string }; Returns: number };
+      revision_letter: { Args: { p_index: number }; Returns: string };
+      storage_shop_id: { Args: { p_name: string }; Returns: string };
     };
     Enums: {
+      artwork_kind: "pdf" | "svg" | "png" | "jpg";
       job_status:
         | "enquiry"
         | "quoted"
@@ -400,7 +616,10 @@ export type Database = {
         | "invoiced"
         | "cancelled";
       length_units: "mm" | "in";
+      material_coverage: "full_face" | "lettering" | "backing" | "frame";
       member_role: "owner" | "office" | "designer" | "installer";
+      proof_status:
+        "draft" | "sent" | "changes_requested" | "approved" | "superseded";
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -531,6 +750,7 @@ export const Constants = {
   },
   public: {
     Enums: {
+      artwork_kind: ["pdf", "svg", "png", "jpg"],
       job_status: [
         "enquiry",
         "quoted",
@@ -542,7 +762,15 @@ export const Constants = {
         "cancelled",
       ],
       length_units: ["mm", "in"],
+      material_coverage: ["full_face", "lettering", "backing", "frame"],
       member_role: ["owner", "office", "designer", "installer"],
+      proof_status: [
+        "draft",
+        "sent",
+        "changes_requested",
+        "approved",
+        "superseded",
+      ],
     },
   },
 } as const;

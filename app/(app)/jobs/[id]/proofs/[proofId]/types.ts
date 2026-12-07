@@ -1,0 +1,52 @@
+import type { Units } from "@/lib/calc/units";
+import type { MockupPlacement } from "@/lib/proofs/pdf";
+import type { Coverage } from "@/lib/proofs/title-block";
+
+export type BuilderMaterial = {
+  id: string;
+  material_name: string;
+  coverage: Coverage;
+  coverage_pct: number | null;
+  colour_code: string | null;
+};
+
+export type BuilderItem = {
+  id: string;
+  name: string;
+  width_mm: number;
+  height_mm: number;
+  qty: number;
+  fixing: string | null;
+  notes: string | null;
+  materials: BuilderMaterial[];
+};
+
+export type BuilderData = {
+  shop: { id: string; name: string; address: string | null; units: Units; disclaimer: string };
+  job: { id: string; number: string; title: string; customer: string; site: string | null };
+  proof: {
+    id: string;
+    revision: string;
+    status: string;
+    locked: boolean;
+    createdAt: string;
+    artworkKind: "pdf" | "svg" | "png" | "jpg" | null;
+    artworkName: string | null;
+    pxWidth: number | null;
+    pxHeight: number | null;
+    widthMm: number | null;
+    heightMm: number | null;
+    placement: MockupPlacement | null;
+  };
+  urls: {
+    artwork: string | null;
+    preview: string | null;
+    mockupPhoto: string | null;
+    logo: string | null;
+    logoKind: "png" | "jpg" | null;
+    pdf: string | null;
+  };
+  items: BuilderItem[];
+  latestRevision: string;
+  canEdit: boolean;
+};

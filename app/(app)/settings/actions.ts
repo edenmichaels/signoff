@@ -69,3 +69,14 @@ export async function cancelInvite(inviteId: string): Promise<void> {
   await supabase.from("shop_invites").delete().eq("id", inviteId);
   revalidatePath("/settings");
 }
+
+export async function saveLogo(path: string | null): Promise<{ ok: boolean; message: string }> {
+  const shopId = await ownerShopId();
+  if (path !== null && !/^[0-9a-f-]{36}\/logo-\d+\.(png|jpg)$/.test(path)) return { ok: false, message: "That logo couldn't be saved." };
+  if (path !== null && !path.startsWith(`${shopId}/`)) return { ok: false, message: "Wrong folder." };
+  const supabase = await createClient();
+  const { error } = await supabase.from("shops").update({ logo_path: path }).eq("id", shopId);
+  if (error) return { ok: false, message: friendlyDbError(error.message) };
+  revalidatePath("/", "layout");
+  return { ok: true, message: path ? "Logo saved." : "Logo removed." };
+}

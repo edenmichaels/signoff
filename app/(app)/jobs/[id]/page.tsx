@@ -7,7 +7,16 @@ import { JOB_STATUS_LABELS } from "@/lib/jobs/status";
 import { can } from "@/lib/shops/roles";
 import { createClient } from "@/lib/supabase/server";
 import { updateJob } from "../actions";
+import { createProof } from "./proofs/actions";
 import { JobForm } from "../job-form";
+
+const PROOF_STATUS_LABELS = {
+  draft: "Draft",
+  sent: "Sent to customer",
+  changes_requested: "Changes asked for",
+  approved: "Approved",
+  superseded: "Replaced",
+} as const;
 
 export const metadata: Metadata = { title: "Job" };
 
@@ -23,6 +32,11 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
   if (!job) notFound();
 
   const editable = can.createJobs(active.role);
+  const { data: proofs } = await supabase
+    .from("proofs")
+    .select("id, revision, status, locked, created_at, artwork_width_mm, artwork_height_mm")
+    .eq("job_id", job.id)
+    .order("created_at", { ascending: false });
   const options = editable ? await getJobFormOptions(active.shop.id) : null;
 
   return (
@@ -75,6 +89,46 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
         </section>
       </div>
 
+      <section aria-labelledby="proofs-h" className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="proofs-h" className="font-heading text-xl font-bold">
+            Proofs
+          </h2>
+          {can.editProofs(active.role) ? (
+            <form action={createProof.bind(null, job.id)}>
+              <button type="submit" className="btn-primary">
+                {proofs && proofs.length > 0 ? "New revision" : "Start a proof"}
+              </button>
+            </form>
+          ) : null}
+        </div>
+        {proofs && proofs.length > 0 ? (
+          <ul className="flex flex-col gap-2">
+            {proofs.map((p) => (
+              <li key={p.id}>
+                <Link
+                  href={`/jobs/${job.id}/proofs/${p.id}`}
+                  className="card flex min-h-11 flex-wrap items-center justify-between gap-2 hover:border-accent"
+                >
+                  <span className="font-heading text-lg font-bold">Rev {p.revision}</span>
+                  <span className="text-muted">
+                    {p.artwork_width_mm && p.artwork_height_mm
+                      ? `${Math.round(p.artwork_width_mm)} × ${Math.round(p.artwork_height_mm)} mm`
+                      : "No size yet"}
+                  </span>
+                  <span className="rounded-full bg-stone-200 px-3 py-1 text-sm font-semibold">
+                    {PROOF_STATUS_LABELS[p.status]}
+                    {p.locked ? " (locked)" : ""}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-muted">No proofs yet.</p>
+        )}
+      </section>
+
       {editable && options ? (
         <section aria-labelledby="edit-h" className="flex flex-col gap-3">
           <h2 id="edit-h" className="font-heading text-xl font-bold">
@@ -90,7 +144,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
       ) : null}
 
       <section className="card text-muted" aria-label="Coming soon">
-        Quotes, proofs, approvals, materials, orders, install and photos will appear here in later
+        Quotes, approvals, materials, orders, install and photos will appear here in later
         phases.
       </section>
     </main>

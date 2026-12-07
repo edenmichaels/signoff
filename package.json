@@ -14,14 +14,19 @@
     "db:push": "supabase db push --remote",
     "db:new": "supabase migration new",
     "test:db": "node scripts/test-db.mjs",
-    "test:e2e:db": "node scripts/test-db.mjs e2e"
+    "test:e2e:db": "node scripts/test-db.mjs e2e",
+    "postinstall": "node scripts/copy-pdf-worker.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
+    "konva": "^10.13.0",
     "next": "16.5.0",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-konva": "^19.3.2",
     "server-only": "^0.0.1",
     "zod": "^4.6.7"
   },

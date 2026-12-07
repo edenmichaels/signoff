@@ -19,10 +19,13 @@ export function Field({
   required,
   hint,
   children,
+  idPrefix = "f",
   ...rest
 }: {
   name: string;
   label: string;
+  /** Use when the same form appears more than once on a page, so ids stay unique. */
+  idPrefix?: string;
   state?: FormState;
   defaultValue?: string | number | null;
   type?: string;
@@ -32,7 +35,7 @@ export function Field({
 } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "name" | "defaultValue">) {
   const error = state?.errors?.[name];
   const value = state?.values?.[name] ?? defaultValue ?? "";
-  const id = `f-${name}`;
+  const id = `${idPrefix}-${name}`;
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="font-semibold">

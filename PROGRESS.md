@@ -28,12 +28,26 @@ Live at https://signoff-sq88.vercel.app. Eden signed in there with an email link
   create customer → site → job → move across the board → blocked at Approved → another shop can't see it; invited installer only sees their job.
 - GitHub runs all of these on every push (the database ones start a throwaway Supabase on GitHub's machine).
 
-### Next: Phase 2 (Proof builder). Not started.
+### Phase 2: Proof builder. Built on branch `phase-2-proof-builder`, waiting for Eden to try it (not live yet).
+- Each job has a Proofs list. "Start a proof" makes Rev A; later revisions are B, C … Z, AA, and copy the previous one.
+- Upload artwork: PDF, AI (saved PDF-compatible), SVG, PNG, JPG up to 100 MB (50 MB is the Supabase free-plan limit). CorelDRAW files get a plain "export as PDF or SVG" message.
+- Set the real size (mm or inches; keep-shape lock). Low-resolution images (under 72 dpi at full size) get a warning.
+- To-scale drawing with dimension lines and a scale bar, using the same standard scale (1:1 … 1:500) as the printed proof.
+- Signs (size, qty, fixing) and their materials (coverage, colour code) for the title block.
+- Optional mock-up: drag/resize/rotate the artwork on a site photo.
+- "Create PDF": A3 landscape proof sheet with title block (logo, job, customer, site, revision, date, signs, materials, disclaimer), the mock-up page, and a last page with the artwork at its exact real size.
+- Approved revisions are locked by the database and can never be edited (approval itself comes in Phase 3).
+- Shop logo upload in Settings (owner only).
+- Database: migration `20261208000000_phase2_proofs.sql` (proofs, sign items, materials, file storage buckets with shop-only access, grants).
+- Tests: 93 unit, 33 database, 3 full browser tests (including making a proof and checking the PDF page sizes).
+- Still to do: match the layout to a real proof from Eden's shop.
 
 ## Fixes
 - 2026-12-07: Creating a shop looped back to the set-up page on the live site. Cause: hosted Supabase doesn't let the app reach new tables until they're explicitly granted (local test copies did). Fixed with migration `20261207000000_grant_api_access.sql`, and local Supabase now has `auto_expose_new_tables: false` so tests catch this in future. Each looped attempt created an extra empty shop.
 
 ## Decisions
+- 2026-12-07: PDFs are made in the browser (no server cost, works offline once loaded). SVG artwork is turned into a 150 dpi image for the PDF because PDFs can't hold SVG directly; PDF/AI artwork stays vector.
+- 2026-12-07: Unitless SVG sizes are read as screen pixels (96 per inch) for a starting size; the user always confirms the real size.
 - 2026-12-05: Use Supabase's **publishable key** (`sb_publishable_…`) rather than the legacy anon key.
 - 2026-12-05: Use the hosted Supabase project for development on Windows (no Docker needed). Tests use a throwaway local Supabase on GitHub.
 - 2026-12-05: Free plans for now. Supabase free projects pause after a week idle and have no backups; Vercel Hobby is non-commercial. Revisit before the Phase 6 trial.

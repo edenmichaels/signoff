@@ -1,0 +1,669 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
+import { useActionState, useRef, useState, useTransition } from "react";
+import { Field, FormMessage, SubmitButton, type FormState } from "@/components/form";
+import { fromMm, formatLength } from "@/lib/calc/units";
+import { createClient } from "@/lib/supabase/client";
+import {
+  ACCEPT_ATTRIBUTE,
+  AI_NOT_PDF_MESSAGE,
+  checkArtworkFile,
+  looksLikePdf,
+} from "@/lib/proofs/artwork-file";
+import { downloadBlob, fetchBytes, inspectArtwork, svgToPng } from "@/lib/proofs/browser";
+import { dpiWarning, effectiveDpi } from "@/lib/proofs/dpi";
+import { buildProofPdf, type EmbeddableArtwork, type MockupPlacement } from "@/lib/proofs/pdf";
+import { COVERAGES, COVERAGE_LABELS } from "@/lib/proofs/schema";
+import { buildTitleBlock } from "@/lib/proofs/title-block";
+import {
+  addMaterial,
+  createProof,
+  deleteDraftProof,
+  deleteMaterial,
+  deleteSignItem,
+  saveArtwork,
+  saveMockup,
+  savePlacement,
+  savePdfPath,
+  saveSignItem,
+  saveSize,
+} from "../actions";
+import type { BuilderData, BuilderItem } from "./types";
+
+const DrawingView = dynamic(() => import("./drawing-view"), {
+  ssr: false,
+  loading: () => <div className="h-72 rounded-lg border border-line bg-white" />,
+});
+const MockupEditor = dynamic(() => import("./mockup-editor"), {
+  ssr: false,
+  loading: () => <div className="h-72 rounded-lg border border-line bg-stone-200" />,
+});
+
+const STATUS_LABELS: Record<string, string> = {
+  draft: "Draft",
+  sent: "Sent to customer",
+  changes_requested: "Changes requested",
+  approved: "Approved",
+  superseded: "Replaced by a newer revision",
+};
+
+function Section({ title, children, id }: { title: string; children: React.ReactNode; id: string }) {
+  return (
+    <section aria-labelledby={id} className="card flex flex-col gap-4">
+      <h2 id={id} className="font-heading text-xl font-bold">
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+function round(n: number) {
+  return Math.round(n * 100) / 100;
+}
+
+export function ProofBuilder({ data }: { data: BuilderData }) {
+  const router = useRouter();
+  const { proof, shop, job, urls, canEdit } = data;
+  const units = shop.units;
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [, startTransition] = useTransition();
+
+  const hasArtwork = Boolean(urls.artwork && proof.artworkKind);
+  const hasSize = Boolean(proof.widthMm && proof.heightMm);
+  const dpi =
+    proof.pxWidth && proof.pxHeight && proof.widthMm && proof.heightMm
+      ? effectiveDpi({ widthPx: proof.pxWidth, heightPx: proof.pxHeight }, { widthMm: proof.widthMm, heightMm: proof.heightMm })
+      : null;
+  const warning = dpiWarning(dpi);
+  const aspect =
+    proof.widthMm && proof.heightMm
+      ? proof.widthMm / proof.heightMm
+      : proof.pxWidth && proof.pxHeight
+        ? proof.pxWidth / proof.pxHeight
+        : 1;
+
+  async function upload(file: File, name: string, contentType: string) {
+    const supabase = createClient();
+    const path = `${shop.id}/${job.id}/${proof.id}/${Date.now()}-${name}`;
+    const { error: upErr } = await supabase.storage.from("artwork").upload(path, file, { contentType, upsert: false });
+    if (upErr) {
+      throw new Error(
+        /maximum allowed size|too large|413/i.test(upErr.message)
+          ? "That file is bigger than your Supabase plan allows (50 MB on the free plan). Save a smaller copy."
+          : `Upload failed: ${upErr.message}`,
+      );
+    }
+    return path;
+  }
+
+  async function onArtwork(file: File) {
+    setError(null);
+    const check = checkArtworkFile(file);
+    if (!check.ok) {
+      setError(check.message);
+      return;
+    }
+    if (file.name.toLowerCase().endsWith(".ai") && !looksLikePdf(new Uint8Array(await file.slice(0, 4).arrayBuffer()))) {
+      setError(AI_NOT_PDF_MESSAGE);
+      return;
+    }
+    setBusy("Uploading artwork…");
+    try {
+      const info = await inspectArtwork(file, check.kind);
+      const safeName = file.name.replace(/[^\w.\-]+/g, "_");
+      const path = await upload(file, safeName, file.type || "application/octet-stream");
+      const previewPath = info.preview
+        ? await upload(new File([info.preview], "preview.png"), "preview.png", "image/png")
+        : null;
+      const result = await saveArtwork(job.id, proof.id, {
+        path,
+        name: file.name,
+        kind: check.kind,
+        pxWidth: info.pxWidth,
+        pxHeight: info.pxHeight,
+        previewPath,
+        suggestedWidthMm: info.suggestedMm?.widthMm ?? null,
+        suggestedHeightMm: info.suggestedMm?.heightMm ?? null,
+      });
+      if (!result.ok) throw new Error(result.message);
+      router.refresh();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Something went wrong with that file.");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function onExport() {
+    if (!urls.artwork || !proof.artworkKind || !proof.widthMm || !proof.heightMm) return;
+    setError(null);
+    setBusy("Making the PDF…");
+    try {
+      let artwork: EmbeddableArtwork;
+      const bytes = await fetchBytes(urls.artwork);
+      if (proof.artworkKind === "svg") {
+        // PDFs can't hold SVG directly, so draw it at about 150 dpi at full size (capped).
+        const px = Math.min(8000, Math.round((proof.widthMm / 25.4) * 150));
+        const png = await svgToPng(new TextDecoder().decode(bytes), px);
+        artwork = { kind: "png", bytes: await png.arrayBuffer() };
+      } else {
+        artwork = { kind: proof.artworkKind, bytes };
+      }
+      const mockup =
+        urls.mockupPhoto && proof.placement
+          ? {
+              photo: {
+                kind: (/\.png(\?|$)/i.test(urls.mockupPhoto) ? "png" : "jpg") as "png" | "jpg",
+                bytes: await fetchBytes(urls.mockupPhoto),
+              },
+              placement: proof.placement,
+            }
+          : null;
+      const logo = urls.logo && urls.logoKind ? { kind: urls.logoKind, bytes: await fetchBytes(urls.logo) } : null;
+
+      const titleBlock = buildTitleBlock({
+        shop: { name: shop.name, address: shop.address, units },
+        job: { jobNumber: job.number, title: job.title },
+        customer: { name: job.customer },
+        site: job.site ? { address: job.site } : null,
+        proof: { revision: proof.revision, date: new Date(), disclaimer: shop.disclaimer },
+        items: data.items.map((i) => ({
+          name: i.name,
+          widthMm: i.width_mm,
+          heightMm: i.height_mm,
+          qty: i.qty,
+          fixing: i.fixing,
+          materials: i.materials.map((m) => ({ name: m.material_name, coverage: m.coverage, colourCode: m.colour_code })),
+        })),
+      });
+      const pdf = await buildProofPdf({
+        artwork,
+        artworkSizeMm: { widthMm: proof.widthMm, heightMm: proof.heightMm },
+        mockup,
+        logo,
+        titleBlock,
+        jobTitle: job.title,
+      });
+      const filename = `${job.number} Rev ${proof.revision}.pdf`;
+      downloadBlob(pdf, filename);
+      if (canEdit) {
+        const path = await upload(new File([pdf as BlobPart], "proof.pdf"), `${job.number}-Rev${proof.revision}.pdf`, "application/pdf");
+        await savePdfPath(job.id, proof.id, path);
+        router.refresh();
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "The PDF couldn't be made.");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <p className="font-heading font-bold text-accent">{job.number}</p>
+          <h1 className="page-title">
+            Proof Rev {proof.revision}
+          </h1>
+          <p>
+            <span className="rounded-full bg-stone-200 px-3 py-1 text-sm font-semibold">
+              {STATUS_LABELS[proof.status] ?? proof.status}
+            </span>
+            {proof.locked ? <span className="ml-2 text-sm font-semibold text-muted">🔒 Locked</span> : null}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className="btn-primary" disabled={!hasArtwork || !hasSize || busy !== null} onClick={onExport}>
+            Create PDF
+          </button>
+          {urls.pdf ? (
+            <a href={urls.pdf} className="btn-secondary" target="_blank" rel="noreferrer">
+              Last PDF
+            </a>
+          ) : null}
+          {!canEdit && data.latestRevision === proof.revision && proof.status !== "draft" ? (
+            <form action={createProof.bind(null, job.id)}>
+              <button type="submit" className="btn-secondary">
+                Start next revision
+              </button>
+            </form>
+          ) : null}
+          {canEdit && proof.status === "draft" ? (
+            <form
+              action={deleteDraftProof.bind(null, job.id, proof.id)}
+              onSubmit={(e) => {
+                if (!window.confirm(`Delete draft Rev ${proof.revision}? This can't be undone.`)) e.preventDefault();
+              }}
+            >
+              <button type="submit" className="btn-secondary">
+                Delete draft
+              </button>
+            </form>
+          ) : null}
+        </div>
+      </div>
+
+      {proof.locked ? (
+        <p className="rounded-lg border border-line bg-white px-4 py-3">
+          Rev {proof.revision} was approved and is locked forever. To change anything, start the next revision.
+        </p>
+      ) : null}
+      {busy ? (
+        <p role="status" className="rounded-lg border border-accent bg-orange-50 px-4 py-3 font-semibold">
+          {busy}
+        </p>
+      ) : null}
+      {error ? (
+        <p role="alert" className="rounded-lg border border-danger bg-white px-4 py-3 font-semibold text-danger">
+          {error}
+        </p>
+      ) : null}
+
+      <Section title="1. Artwork" id="artwork-h">
+        {hasArtwork ? (
+          <p>
+            <span className="font-semibold">{proof.artworkName}</span>{" "}
+            <span className="text-muted">({proof.artworkKind?.toUpperCase()})</span>
+          </p>
+        ) : (
+          <p className="text-muted">Upload the artwork: PDF, AI (saved PDF-compatible), SVG, PNG or JPG, up to 100 MB.</p>
+        )}
+        {canEdit ? <ArtworkPicker onFile={onArtwork} disabled={busy !== null} replace={hasArtwork} /> : null}
+      </Section>
+
+      {hasArtwork ? (
+        <Section title="2. Real size" id="size-h">
+          {canEdit ? (
+            <SizeForm data={data} aspect={aspect} />
+          ) : hasSize ? (
+            <p className="font-semibold">
+              {formatLength(proof.widthMm!, units)} × {formatLength(proof.heightMm!, units)}
+            </p>
+          ) : null}
+          {warning ? (
+            <p role="alert" className="rounded-lg border border-danger bg-white px-3 py-2 font-semibold text-danger">
+              ⚠ {warning}
+            </p>
+          ) : dpi ? (
+            <p className="text-sm text-muted">Artwork resolution at full size: {Math.floor(dpi)} dpi.</p>
+          ) : null}
+          {hasSize ? (
+            <DrawingView imageUrl={urls.preview} widthMm={proof.widthMm!} heightMm={proof.heightMm!} units={units} />
+          ) : null}
+        </Section>
+      ) : null}
+
+      {hasSize ? (
+        <Section title="3. Signs and materials" id="items-h">
+          <p className="text-sm text-muted">
+            These go in the title block. The first sign follows the artwork size above.
+          </p>
+          {data.items.map((item) => (
+            <ItemCard key={item.id} item={item} data={data} />
+          ))}
+          {canEdit ? <NewItemForm data={data} /> : null}
+        </Section>
+      ) : null}
+
+      {hasSize ? (
+        <MockupSection data={data} aspect={aspect} upload={upload} setError={setError} startTransition={startTransition} />
+      ) : null}
+    </div>
+  );
+}
+
+function ArtworkPicker({ onFile, disabled, replace }: { onFile: (f: File) => void; disabled: boolean; replace: boolean }) {
+  const input = useRef<HTMLInputElement>(null);
+  return (
+    <div>
+      <label htmlFor="artwork-file" className="btn-secondary cursor-pointer">
+        {replace ? "Replace artwork" : "Choose artwork file"}
+      </label>
+      <input
+        ref={input}
+        id="artwork-file"
+        type="file"
+        accept={ACCEPT_ATTRIBUTE + ",.cdr"}
+        className="sr-only"
+        disabled={disabled}
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) onFile(f);
+          if (input.current) input.current.value = "";
+        }}
+      />
+    </div>
+  );
+}
+
+function tidyInit(n: number, units: string) {
+  return String(units === "mm" ? Math.round(n * 10) / 10 : Math.round(n * 100) / 100);
+}
+
+function SizeForm({ data, aspect }: { data: BuilderData; aspect: number }) {
+  const { proof, job, shop } = data;
+  const units = shop.units;
+  const [state, action] = useActionState<FormState, FormData>(saveSize.bind(null, job.id, proof.id), {});
+  const [lock, setLock] = useState(true);
+  const [w, setW] = useState(proof.widthMm ? tidyInit(fromMm(proof.widthMm, units), units) : "");
+  const [h, setH] = useState(proof.heightMm ? tidyInit(fromMm(proof.heightMm, units), units) : "");
+  const unitLabel = units === "mm" ? "mm" : "inches";
+  // Whole tenths of a mm (or hundredths of an inch) are plenty for signs.
+  const tidy = (n: number) => String(units === "mm" ? Math.round(n * 10) / 10 : Math.round(n * 100) / 100);
+
+  return (
+    <form action={action} className="flex flex-col gap-3" noValidate>
+      <FormMessage state={state} />
+      <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+        <Field name="width" label={`Width (${unitLabel})`} state={state} inputMode="decimal" required>
+          <input
+            id="f-width"
+            name="width"
+            inputMode="decimal"
+            className="field"
+            value={w}
+            onChange={(e) => {
+              setW(e.target.value);
+              const n = Number(e.target.value);
+              if (lock && n > 0) setH(tidy(n / aspect));
+            }}
+          />
+        </Field>
+        <Field name="height" label={`Height (${unitLabel})`} state={state} inputMode="decimal" required>
+          <input
+            id="f-height"
+            name="height"
+            inputMode="decimal"
+            className="field"
+            value={h}
+            onChange={(e) => {
+              setH(e.target.value);
+              const n = Number(e.target.value);
+              if (lock && n > 0) setW(tidy(n * aspect));
+            }}
+          />
+        </Field>
+        <SubmitButton>Save size</SubmitButton>
+      </div>
+      <label className="flex min-h-11 items-center gap-2">
+        <input type="checkbox" checked={lock} onChange={(e) => setLock(e.target.checked)} className="size-5 accent-accent" />
+        Keep the artwork&apos;s shape (change one side, the other follows)
+      </label>
+    </form>
+  );
+}
+
+function ItemCard({ item, data }: { item: BuilderItem; data: BuilderData }) {
+  const { job, proof, shop, canEdit } = data;
+  const [editing, setEditing] = useState(false);
+  const [pending, startTransition] = useTransition();
+  const router = useRouter();
+  return (
+    <div className="flex flex-col gap-3 rounded-lg border border-line p-3">
+      {editing && canEdit ? (
+        <ItemForm data={data} item={item} onDone={() => setEditing(false)} />
+      ) : (
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <p className="font-semibold">
+              {item.name} <span className="text-muted">× {item.qty}</span>
+            </p>
+            <p>
+              {formatLength(item.width_mm, shop.units)} × {formatLength(item.height_mm, shop.units)}
+            </p>
+            {item.fixing ? <p className="text-sm text-muted">Fixing: {item.fixing}</p> : null}
+          </div>
+          {canEdit ? (
+            <div className="flex gap-2">
+              <button type="button" className="btn-secondary" onClick={() => setEditing(true)}>
+                Edit
+              </button>
+              <button
+                type="button"
+                className="btn-secondary"
+                disabled={pending}
+                onClick={() => {
+                  if (!window.confirm(`Remove ${item.name} from this proof?`)) return;
+                  startTransition(async () => {
+                    await deleteSignItem(job.id, proof.id, item.id);
+                    router.refresh();
+                  });
+                }}
+              >
+                Remove
+              </button>
+            </div>
+          ) : null}
+        </div>
+      )}
+      <ul className="flex flex-col gap-1">
+        {item.materials.map((m) => (
+          <li key={m.id} className="flex items-center justify-between gap-2 rounded bg-stone-100 px-2 py-1">
+            <span>
+              {m.material_name} <span className="text-muted">({COVERAGE_LABELS[m.coverage].toLowerCase()}{m.coverage_pct ? `, ${m.coverage_pct}%` : ""})</span>
+              {m.colour_code ? <span className="font-semibold">: {m.colour_code}</span> : null}
+            </span>
+            {canEdit ? (
+              <button
+                type="button"
+                className="btn-secondary min-h-9 px-2 text-sm"
+                aria-label={`Remove ${m.material_name}`}
+                onClick={() =>
+                  startTransition(async () => {
+                    await deleteMaterial(job.id, proof.id, m.id);
+                    router.refresh();
+                  })
+                }
+              >
+                ✕
+              </button>
+            ) : null}
+          </li>
+        ))}
+        {item.materials.length === 0 ? <li className="text-sm text-muted">No materials yet.</li> : null}
+      </ul>
+      {canEdit ? <MaterialForm data={data} itemId={item.id} /> : null}
+    </div>
+  );
+}
+
+function ItemForm({ data, item, onDone }: { data: BuilderData; item?: BuilderItem; onDone?: () => void }) {
+  const { job, proof, shop } = data;
+  const [state, action] = useActionState<FormState, FormData>(async (prev, form) => {
+    const result = await saveSignItem(job.id, proof.id, item?.id ?? null, prev, form);
+    if (result.ok) onDone?.();
+    return result;
+  }, {});
+  const u = shop.units === "mm" ? "mm" : "in";
+  const px = `item-${item?.id ?? "new"}`;
+  return (
+    <form action={action} className="flex flex-col gap-3" noValidate key={item ? item.id : state.message}>
+      <FormMessage state={state} />
+      <div className="grid gap-3 sm:grid-cols-[2fr_1fr_1fr_80px]">
+        <Field idPrefix={px} name="name" label="Sign name" required state={state} defaultValue={item?.name ?? ""} />
+        <Field idPrefix={px} name="width" label={`Width (${u})`} required inputMode="decimal" state={state} defaultValue={item ? round(fromMm(item.width_mm, shop.units)) : ""} />
+        <Field idPrefix={px} name="height" label={`Height (${u})`} required inputMode="decimal" state={state} defaultValue={item ? round(fromMm(item.height_mm, shop.units)) : ""} />
+        <Field idPrefix={px} name="qty" label="Qty" required inputMode="numeric" state={state} defaultValue={item?.qty ?? 1} />
+      </div>
+      <Field idPrefix={px} name="fixing" label="Fixing" state={state} defaultValue={item?.fixing ?? ""} hint="e.g. Rivnuts to fascia, VHB tape, stand-offs" />
+      <div className="flex gap-2">
+        <SubmitButton>{item ? "Save sign" : "Add sign"}</SubmitButton>
+        {onDone ? (
+          <button type="button" className="btn-secondary" onClick={onDone}>
+            Cancel
+          </button>
+        ) : null}
+      </div>
+    </form>
+  );
+}
+
+function NewItemForm({ data }: { data: BuilderData }) {
+  const [open, setOpen] = useState(false);
+  return open ? (
+    <div className="rounded-lg border border-dashed border-line p-3">
+      <ItemForm data={data} onDone={() => setOpen(false)} />
+    </div>
+  ) : (
+    <button type="button" className="btn-secondary self-start" onClick={() => setOpen(true)}>
+      Add another sign
+    </button>
+  );
+}
+
+function MaterialForm({ data, itemId }: { data: BuilderData; itemId: string }) {
+  const { job, proof } = data;
+  const [open, setOpen] = useState(false);
+  const px = `mat-${itemId}`;
+  const [state, action] = useActionState<FormState, FormData>(addMaterial.bind(null, job.id, proof.id, itemId), {});
+  if (!open) {
+    return (
+      <button type="button" className="btn-secondary self-start" onClick={() => setOpen(true)}>
+        Add a material
+      </button>
+    );
+  }
+  return (
+    <form action={action} aria-label="New material" className="flex flex-col gap-3 rounded-lg border border-dashed border-line p-3" noValidate key={state.ok ? state.message : "m"}>
+      <FormMessage state={state} />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field idPrefix={px} name="material_name" label="Material" required state={state} hint="e.g. ACM 3 mm white, Cast vinyl" />
+        <Field idPrefix={px} name="colour_code" label="Colour code" state={state} hint="e.g. Oracal 951-031" />
+        <Field idPrefix={px} name="coverage" label="Covers" state={state}>
+          <select id={`${px}-coverage`} name="coverage" className="field" defaultValue={state.values?.coverage ?? "full_face"}>
+            {COVERAGES.map((c) => (
+              <option key={c} value={c}>
+                {COVERAGE_LABELS[c]}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field idPrefix={px} name="coverage_pct" label="Coverage % (cut lettering)" inputMode="decimal" state={state} hint="Rough share of the sign face the lettering covers" />
+      </div>
+      <div className="flex gap-2">
+        <SubmitButton>Add material</SubmitButton>
+        <button type="button" className="btn-secondary" onClick={() => setOpen(false)}>
+          Done
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function MockupSection({
+  data,
+  aspect,
+  upload,
+  setError,
+  startTransition,
+}: {
+  data: BuilderData;
+  aspect: number;
+  upload: (file: File, name: string, type: string) => Promise<string>;
+  setError: (s: string | null) => void;
+  startTransition: (fn: () => Promise<void>) => void;
+}) {
+  const { job, proof, urls, canEdit } = data;
+  const router = useRouter();
+  const [placement, setPlacement] = useState<MockupPlacement>(
+    proof.placement ?? { x: 0.25, y: 0.3, width: 0.5, rotation: 0 },
+  );
+  const [saved, setSaved] = useState(true);
+  const [uploading, setUploading] = useState(false);
+
+  async function onPhoto(file: File) {
+    setError(null);
+    const ext = file.name.split(".").pop()?.toLowerCase();
+    if (!["jpg", "jpeg", "png"].includes(ext ?? "")) {
+      setError("Site photos need to be JPG or PNG. On iPhone, set the camera to 'Most Compatible' or share the photo as JPG.");
+      return;
+    }
+    setUploading(true);
+    try {
+      const path = await upload(file, `site-photo.${ext === "png" ? "png" : "jpg"}`, file.type || "image/jpeg");
+      const r = await saveMockup(job.id, proof.id, path, placement);
+      if (!r.ok) throw new Error(r.message);
+      router.refresh();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Upload failed.");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  return (
+    <Section title="4. Mock-up on a site photo (optional)" id="mockup-h">
+      {urls.mockupPhoto ? (
+        <>
+          {canEdit ? <p className="text-sm text-muted">Drag the artwork into place. Use the corners to resize and the top handle to rotate.</p> : null}
+          <MockupEditor
+            photoUrl={urls.mockupPhoto}
+            artworkUrl={urls.preview}
+            aspect={aspect}
+            placement={placement}
+            readOnly={!canEdit}
+            onChange={(p) => {
+              setPlacement(p);
+              setSaved(false);
+            }}
+          />
+          {canEdit ? (
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                className="btn-primary"
+                disabled={saved}
+                onClick={() =>
+                  startTransition(async () => {
+                    const r = await savePlacement(job.id, proof.id, placement);
+                    if (r.ok) setSaved(true);
+                    else setError(r.message);
+                    router.refresh();
+                  })
+                }
+              >
+                {saved ? "Position saved" : "Save position"}
+              </button>
+              <PhotoPicker onFile={onPhoto} label="Change photo" disabled={uploading} />
+            </div>
+          ) : null}
+        </>
+      ) : canEdit ? (
+        <>
+          <p className="text-muted">Add a photo of the site and place the artwork on it so the customer can picture it.</p>
+          <PhotoPicker onFile={onPhoto} label={uploading ? "Uploading…" : "Choose site photo"} disabled={uploading} />
+        </>
+      ) : (
+        <p className="text-muted">No mock-up for this revision.</p>
+      )}
+    </Section>
+  );
+}
+
+function PhotoPicker({ onFile, label, disabled }: { onFile: (f: File) => void; label: string; disabled: boolean }) {
+  return (
+    <div>
+      <label htmlFor="site-photo" className="btn-secondary cursor-pointer">
+        {label}
+      </label>
+      <input
+        id="site-photo"
+        type="file"
+        accept="image/jpeg,image/png"
+        capture="environment"
+        className="sr-only"
+        disabled={disabled}
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) onFile(f);
+          e.target.value = "";
+        }}
+      />
+    </div>
+  );
+}

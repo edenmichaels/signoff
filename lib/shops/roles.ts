@@ -20,4 +20,5 @@ export const can = {
   manageCustomers: (r: Role) => r === "owner" || r === "office",
   createJobs: (r: Role) => r === "owner" || r === "office",
   seeAllJobs: (r: Role) => r !== "installer",
+  editProofs: (r: Role) => r !== "installer",
 };

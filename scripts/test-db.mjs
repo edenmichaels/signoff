@@ -13,7 +13,7 @@ const values = Object.fromEntries(
 // `node scripts/test-db.mjs e2e` runs the browser tests; otherwise the database tests.
 const e2e = process.argv[2] === "e2e";
 const args = e2e
-  ? ["playwright", "test", "--config", "playwright.db.config.ts", ...process.argv.slice(3)]
+  ? ["playwright", "test", "--config", process.env.PW_DB_CONFIG ?? "playwright.db.config.ts", ...process.argv.slice(3)]
   : ["vitest", "run", "--config", "vitest.db.config.ts", ...process.argv.slice(2)];
 
 const result = spawnSync(

@@ -4,6 +4,7 @@ import { requireShop } from "@/lib/data/session";
 import { ROLES, ROLE_LABELS, can } from "@/lib/shops/roles";
 import { createClient } from "@/lib/supabase/server";
 import { cancelInvite, changeRole, removeMember } from "./actions";
+import { LogoForm } from "./logo-form";
 import { InviteForm, ShopSettingsForm } from "./settings-forms";
 
 export const metadata: Metadata = { title: "Settings" };
@@ -22,6 +23,9 @@ export default async function SettingsPage() {
       .is("accepted_at", null)
       .order("created_at"),
   ]);
+  const logoUrl = active.shop.logo_path
+    ? (await supabase.storage.from("shop-assets").createSignedUrl(active.shop.logo_path, 3600)).data?.signedUrl ?? null
+    : null;
 
   return (
     <main className="page">
@@ -32,6 +36,7 @@ export default async function SettingsPage() {
           Shop
         </h2>
         <ShopSettingsForm shop={active.shop} />
+        <LogoForm shopId={active.shop.id} logoUrl={logoUrl} />
       </section>
 
       <section aria-labelledby="team-h" className="flex flex-col gap-3">
