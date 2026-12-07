@@ -44,7 +44,7 @@ In Supabase: **Authentication → URL Configuration**
 ```powershell
 npx supabase login
 npx supabase link --project-ref YOUR_PROJECT_REF
-npm run db:push
+npm run db:push   # adds new tables to your real Supabase database
 ```
 
 `YOUR_PROJECT_REF` is the code in your Supabase URL: `https://THIS-PART.supabase.co`. When asked, enter the database password you saved when creating the project.
