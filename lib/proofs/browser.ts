@@ -1,5 +1,7 @@
 "use client";
 
+import { sniffImage } from "./pdf";
+
 import type { ArtworkKind } from "./artwork-file";
 import { ptToMm } from "./scale";
 
@@ -127,4 +129,24 @@ export function downloadBlob(bytes: Uint8Array, filename: string) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+/**
+ * Makes sure image bytes are a real PNG or JPEG. Anything else the browser can open
+ * (WebP, HEIC on Safari, a PNG saved with a .jpg name…) is redrawn as PNG.
+ */
+export async function toPngOrJpg(bytes: ArrayBuffer): Promise<ArrayBuffer> {
+  if (sniffImage(bytes)) return bytes;
+  let bitmap: ImageBitmap;
+  try {
+    bitmap = await createImageBitmap(new Blob([bytes]));
+  } catch {
+    throw new Error("One of the images can't be opened. Save it as PNG or JPG and upload it again.");
+  }
+  const canvas = document.createElement("canvas");
+  canvas.width = bitmap.width;
+  canvas.height = bitmap.height;
+  canvas.getContext("2d")!.drawImage(bitmap, 0, 0);
+  bitmap.close();
+  return (await canvasToPng(canvas)).arrayBuffer();
 }

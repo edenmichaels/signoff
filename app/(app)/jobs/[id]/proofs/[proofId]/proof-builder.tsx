@@ -12,7 +12,7 @@ import {
   checkArtworkFile,
   looksLikePdf,
 } from "@/lib/proofs/artwork-file";
-import { downloadBlob, fetchBytes, inspectArtwork, svgToPng } from "@/lib/proofs/browser";
+import { downloadBlob, fetchBytes, inspectArtwork, svgToPng, toPngOrJpg } from "@/lib/proofs/browser";
 import { dpiWarning, effectiveDpi } from "@/lib/proofs/dpi";
 import { buildProofPdf, type EmbeddableArtwork, type MockupPlacement } from "@/lib/proofs/pdf";
 import { COVERAGES, COVERAGE_LABELS } from "@/lib/proofs/schema";
@@ -151,19 +151,19 @@ export function ProofBuilder({ data }: { data: BuilderData }) {
         const png = await svgToPng(new TextDecoder().decode(bytes), px);
         artwork = { kind: "png", bytes: await png.arrayBuffer() };
       } else {
-        artwork = { kind: proof.artworkKind, bytes };
+        artwork = proof.artworkKind === "pdf" ? { kind: "pdf", bytes } : { kind: "png", bytes: await toPngOrJpg(bytes) };
       }
       const mockup =
         urls.mockupPhoto && proof.placement
           ? {
               photo: {
                 kind: (/\.png(\?|$)/i.test(urls.mockupPhoto) ? "png" : "jpg") as "png" | "jpg",
-                bytes: await fetchBytes(urls.mockupPhoto),
+                bytes: await toPngOrJpg(await fetchBytes(urls.mockupPhoto)),
               },
               placement: proof.placement,
             }
           : null;
-      const logo = urls.logo && urls.logoKind ? { kind: urls.logoKind, bytes: await fetchBytes(urls.logo) } : null;
+      const logo = urls.logo && urls.logoKind ? { kind: urls.logoKind, bytes: await toPngOrJpg(await fetchBytes(urls.logo)) } : null;
 
       const titleBlock = buildTitleBlock({
         shop: { name: shop.name, address: shop.address, units },

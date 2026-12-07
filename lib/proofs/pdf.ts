@@ -14,6 +14,21 @@ import { PDF_MAX_PT, chooseScale, mmToPt, ptToMm, scaleBarLengthMm } from "./sca
 import type { TitleBlock } from "./title-block";
 
 /** Artwork the PDF can embed. SVGs are turned into PNG in the browser first. */
+/** Works out from the file's first bytes whether it is really a PNG or a JPEG (file names can lie). */
+export function sniffImage(bytes: Uint8Array | ArrayBuffer): "png" | "jpg" | null {
+  const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return "png";
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "jpg";
+  return null;
+}
+
+async function embedImage(doc: PDFDocument, bytes: Uint8Array | ArrayBuffer, what: string): Promise<PDFImage> {
+  const kind = sniffImage(bytes);
+  if (kind === "png") return doc.embedPng(bytes);
+  if (kind === "jpg") return doc.embedJpg(bytes);
+  throw new Error(`The ${what} isn't a PNG or JPG the PDF can use. Save it as PNG or JPG and upload it again.`);
+}
+
 export type EmbeddableArtwork = { kind: "pdf" | "png" | "jpg"; bytes: Uint8Array | ArrayBuffer };
 
 /** Where the artwork sits on the site photo, as fractions of the photo (0–1). */
@@ -47,7 +62,7 @@ async function embedArtwork(doc: PDFDocument, art: EmbeddableArtwork): Promise<D
         page.drawPage(embedded, { x, y, width, height, rotate: degrees(rotate) }),
     };
   }
-  const image: PDFImage = art.kind === "png" ? await doc.embedPng(art.bytes) : await doc.embedJpg(art.bytes);
+  const image: PDFImage = await embedImage(doc, art.bytes, "artwork");
   return {
     draw: (page, x, y, width, height, rotate = 0) =>
       page.drawImage(image, { x, y, width, height, rotate: degrees(rotate) }),
@@ -225,9 +240,7 @@ export async function buildProofPdf(input: ProofPdfInput): Promise<Uint8Array> {
   };
   const artwork = await embedArtwork(doc, input.artwork);
   const logo = input.logo
-    ? input.logo.kind === "png"
-      ? await doc.embedPng(input.logo.bytes)
-      : await doc.embedJpg(input.logo.bytes)
+    ? await embedImage(doc, input.logo.bytes, "logo")
     : null;
   const { widthMm, heightMm } = input.artworkSizeMm;
 
@@ -280,10 +293,7 @@ export async function buildProofPdf(input: ProofPdfInput): Promise<Uint8Array> {
 
   // ---- Page 2: mock-up on the site photo (indicative only)
   if (input.mockup) {
-    const photo =
-      input.mockup.photo.kind === "png"
-        ? await doc.embedPng(input.mockup.photo.bytes)
-        : await doc.embedJpg(input.mockup.photo.bytes);
+    const photo = await embedImage(doc, input.mockup.photo.bytes, "site photo");
     const page = doc.addPage([A3.w, A3.h]);
     page.drawText("Mock-up on site photo (for illustration, not to scale)", {
       x: MARGIN,

@@ -79,3 +79,41 @@ describe("proofSheetScale", () => {
     expect(proofSheetScale({ widthMm: 12000, heightMm: 900 })).toBe(50);
   });
 });
+
+describe("images whose name doesn't match what they really are", () => {
+  it("recognises PNG and JPEG from their bytes", async () => {
+    const { sniffImage } = await import("@/lib/proofs/pdf");
+    expect(sniffImage(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d]))).toBe("png");
+    expect(sniffImage(new Uint8Array([0xff, 0xd8, 0xff, 0xe0]))).toBe("jpg");
+    expect(sniffImage(new TextEncoder().encode("<html>"))).toBeNull();
+  });
+
+  it("embeds a PNG even when it is labelled as a JPG", async () => {
+    // A 1×1 PNG
+    const png = Uint8Array.from(Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64"));
+    const input: ProofPdfInput = {
+      artwork: { kind: "jpg", bytes: png },
+      artworkSizeMm: { widthMm: 500, heightMm: 500 },
+      mockup: null,
+      logo: { kind: "jpg", bytes: png },
+      titleBlock: {
+        shopName: "Demo Signs", shopAddress: null, fields: [], items: [], disclaimer: "Colours on screen are approximate.",
+      },
+      jobTitle: "Test",
+    };
+    const pdf = await PDFDocument.load(await buildProofPdf(input));
+    expect(pdf.getPageCount()).toBe(2);
+  });
+
+  it("gives a plain message when an image isn't PNG or JPEG", async () => {
+    const input = {
+      artwork: { kind: "jpg", bytes: new TextEncoder().encode("not an image") },
+      artworkSizeMm: { widthMm: 500, heightMm: 500 },
+      mockup: null,
+      logo: null,
+      titleBlock: { shopName: "Demo Signs", shopAddress: null, fields: [], items: [], disclaimer: "x" },
+      jobTitle: "Test",
+    } as ProofPdfInput;
+    await expect(buildProofPdf(input)).rejects.toThrow(/isn't a PNG or JPG/);
+  });
+});
