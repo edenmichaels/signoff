@@ -32,9 +32,12 @@ export function LoginForm({ next }: { next: string }) {
     });
 
     if (error) {
+      const tooMany = error.status === 429 || /rate limit|security purposes/i.test(error.message);
       setStatus({
         kind: "error",
-        message: "We couldn't send the link. Wait a minute and try again.",
+        message: tooMany
+          ? "Too many sign-in emails have been sent recently. Try again in an hour, or use the newest link already in your inbox."
+          : "We couldn't send the link. Wait a minute and try again.",
       });
       return;
     }
