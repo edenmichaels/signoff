@@ -28,7 +28,7 @@ Live at https://signoff-sq88.vercel.app. Eden signed in there with an email link
   create customer → site → job → move across the board → blocked at Approved → another shop can't see it; invited installer only sees their job.
 - GitHub runs all of these on every push (the database ones start a throwaway Supabase on GitHub's machine).
 
-### Phase 2: Proof builder. Built on branch `phase-2-proof-builder`, waiting for Eden to try it (not live yet).
+### Phase 2: Proof builder. DONE 2026-12-08 (live). Proof sheet layout is a placeholder until Eden describes the shop's own design.
 - Each job has a Proofs list. "Start a proof" makes Rev A; later revisions are B, C … Z, AA, and copy the previous one.
 - Upload artwork: PDF, AI (saved PDF-compatible), SVG, PNG, JPG up to 100 MB (50 MB is the Supabase free-plan limit). CorelDRAW files get a plain "export as PDF or SVG" message.
 - Set the real size (mm or inches; keep-shape lock). Low-resolution images (under 72 dpi at full size) get a warning.
@@ -40,12 +40,26 @@ Live at https://signoff-sq88.vercel.app. Eden signed in there with an email link
 - Shop logo upload in Settings (owner only).
 - Database: migration `20261208000000_phase2_proofs.sql` (proofs, sign items, materials, file storage buckets with shop-only access, grants).
 - Tests: 93 unit, 33 database, 3 full browser tests (including making a proof and checking the PDF page sizes).
-- Still to do: match the layout to a real proof from Eden's shop.
+- Later: match the proof sheet layout to Eden's shop design (Eden will describe it).
+
+### Phase 3: Customer approval. Built on branch `phase-3-approval`, not live yet.
+- "Send to the customer" on a proof makes a private link (32 random bytes; only a SHA-256 hash is stored). It's shown once to copy or share, and can be emailed. Links expire after the shop's set days and can be turned off.
+- Sending makes the PDF from what's on screen and freezes the revision: sent proofs can't be edited, only replaced by a new revision. Sending a newer revision replaces older unanswered ones and turns off their links.
+- Customer page `/a/<token>` (no login, phone-first): proof, finished size, signs and materials, mock-up, PDF download, changes asked for on earlier revisions. Approve = full name + tick + button (3 taps). Ask for changes = tap the proof to drop numbered pins, write comments.
+- Approving locks the revision forever, replaces every earlier revision, and moves the job to Approved. Approving a replaced, expired, turned-off or already-answered revision is refused by the database.
+- Approval history (views, approvals with name/time/IP/browser, change requests) can't be changed or deleted, even by an admin. Shown on the job page.
+- Emails (Resend): link to the customer, notice to the shop's owner/office/designers, one reminder to the customer after N days (Settings, 0 = off), run daily at 8 am Brisbane by Vercel Cron. Without RESEND_API_KEY nothing is emailed and the shop copies the link instead.
+- Needs on Vercel: SUPABASE_SECRET_KEY (required), RESEND_API_KEY + EMAIL_FROM + CRON_SECRET (for email).
+- Database: migration `20261209000000_phase3_approval.sql` (approval_links, approval_events, shops.approval_reminder_days, tighter proof rules).
+- Tests: 122 unit, 48 database, 5 full browser tests (including asking for changes on Rev A and approving Rev B on a phone).
 
 ## Fixes
 - 2026-12-07: Creating a shop looped back to the set-up page on the live site. Cause: hosted Supabase doesn't let the app reach new tables until they're explicitly granted (local test copies did). Fixed with migration `20261207000000_grant_api_access.sql`, and local Supabase now has `auto_expose_new_tables: false` so tests catch this in future. Each looped attempt created an extra empty shop.
 
 ## Decisions
+- 2026-12-08: The customer page talks to the database through the server with the secret key; the approval functions can't be called with the public key, so the IP address saved with an approval is the one the server saw.
+- 2026-12-08: Approval tokens aren't stored, so a lost link can't be shown again: make a new one. Reminders carry a fresh link for the same proof with the same expiry.
+- 2026-12-08: Shops have no time zone setting yet; shop-side times show in Brisbane time, customer-side times in the customer's own phone time. Add a shop time zone before other shops join.
 - 2026-12-07: PDFs are made in the browser (no server cost, works offline once loaded). SVG artwork is turned into a 150 dpi image for the PDF because PDFs can't hold SVG directly; PDF/AI artwork stays vector.
 - 2026-12-07: Unitless SVG sizes are read as screen pixels (96 per inch) for a starting size; the user always confirms the real size.
 - 2026-12-05: Use Supabase's **publishable key** (`sb_publishable_…`) rather than the legacy anon key.

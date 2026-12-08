@@ -45,3 +45,13 @@ describe("safeNextPath", () => {
     },
   );
 });
+
+describe("customer approval links", () => {
+  it("open without signing in", () => {
+    expect(authRedirect("/a/abc123", false)).toBeNull();
+  });
+  it("don't open up similar-looking pages", () => {
+    expect(authRedirect("/about", false)).toBe("/login?next=%2Fabout");
+    expect(authRedirect("/a", false)).toBeNull();
+  });
+});

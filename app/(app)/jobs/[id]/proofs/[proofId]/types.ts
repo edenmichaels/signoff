@@ -49,4 +49,9 @@ export type BuilderData = {
   items: BuilderItem[];
   latestRevision: string;
   canEdit: boolean;
+  /** Office/designer can send, even after the proof stops being editable. */
+  canSend: boolean;
+  customerEmail: string | null;
+  emailReady: boolean;
+  links: { id: string; createdAt: string; expiresAt: string; revoked: boolean; emailedTo: string | null }[];
 };

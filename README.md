@@ -29,6 +29,7 @@ In the Supabase dashboard for your `signoff` project:
 
 - **Project Settings → Data API**: copy the **Project URL** into `NEXT_PUBLIC_SUPABASE_URL`.
 - **Project Settings → API Keys**: copy the **Publishable key** (starts `sb_publishable_`) into `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+- On the same page, under **Secret keys**, copy a secret key (starts `sb_secret_`) into `SUPABASE_SECRET_KEY`. Keep it private: it can read every shop's data. The customer approval page needs it.
 
 Save and close Notepad. `.env.local` is never uploaded to GitHub.
 
@@ -86,7 +87,7 @@ npx supabase stop
 ## Putting it online (Vercel)
 
 1. Go to <https://vercel.com/new> and import the `signoff` repository.
-2. Under **Environment Variables**, add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` with the same values as `.env.local`.
+2. Under **Environment Variables**, add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` with the same values as `.env.local`. For emails, also add `RESEND_API_KEY`, `EMAIL_FROM` and `CRON_SECRET` (see `.env.example`).
 3. Click **Deploy**. When it's done, copy your `https://….vercel.app` address.
 4. In Supabase **Authentication → URL Configuration**, set **Site URL** to that address and add `https://….vercel.app/**` to **Redirect URLs**.
 

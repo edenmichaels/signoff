@@ -21,6 +21,11 @@ export const shopSettingsSchema = z.object({
     .int({ error: "Use whole days." })
     .min(1, { error: "At least 1 day." })
     .max(365, { error: "At most 365 days." }),
+  approval_reminder_days: z.coerce
+    .number()
+    .int({ error: "Use whole days." })
+    .min(0, { error: "Use 0 to turn reminders off." })
+    .max(60, { error: "At most 60 days." }),
   proof_disclaimer: optionalText(1000),
 });
 export type ShopSettings = z.infer<typeof shopSettingsSchema>;

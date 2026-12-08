@@ -30,6 +30,9 @@ const result = spawnSync(
       // The app under test talks to the local Supabase too.
       NEXT_PUBLIC_SUPABASE_URL: values.API_URL,
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: values.PUBLISHABLE_KEY || values.ANON_KEY,
+      SUPABASE_SECRET_KEY: values.SECRET_KEY || values.SERVICE_ROLE_KEY,
+      // Emails are never sent from tests.
+      RESEND_API_KEY: "",
     },
   },
 );

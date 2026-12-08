@@ -1,5 +1,5 @@
-/** Pages anyone can open without signing in. Customer approval links will be added here in Phase 3. */
-const PUBLIC_PATHS = ["/login", "/auth/callback", "/auth/error"] as const;
+/** Pages anyone can open without signing in. /a/… is the customer approval page; /api/cron checks its own secret. */
+const PUBLIC_PATHS = ["/login", "/auth/callback", "/auth/error", "/a", "/api/cron"] as const;
 
 export function isPublicPath(pathname: string): boolean {
   return PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));

@@ -30,6 +30,7 @@ import {
   saveSignItem,
   saveSize,
 } from "../actions";
+import { sendProofToCustomer, turnOffLink } from "../approval-actions";
 import type { BuilderData, BuilderItem } from "./types";
 
 const DrawingView = dynamic(() => import("./drawing-view"), {
@@ -138,65 +139,95 @@ export function ProofBuilder({ data }: { data: BuilderData }) {
     }
   }
 
+  /** Builds the proof PDF in the browser. */
+  async function buildPdf(): Promise<Uint8Array> {
+    if (!urls.artwork || !proof.artworkKind || !proof.widthMm || !proof.heightMm) {
+      throw new Error("Add the artwork and its size first.");
+    }
+    let artwork: EmbeddableArtwork;
+    const bytes = await fetchBytes(urls.artwork);
+    if (proof.artworkKind === "svg") {
+      // PDFs can't hold SVG directly, so draw it at about 150 dpi at full size (capped).
+      const px = Math.min(8000, Math.round((proof.widthMm / 25.4) * 150));
+      const png = await svgToPng(new TextDecoder().decode(bytes), px);
+      artwork = { kind: "png", bytes: await png.arrayBuffer() };
+    } else {
+      artwork = proof.artworkKind === "pdf" ? { kind: "pdf", bytes } : { kind: "png", bytes: await toPngOrJpg(bytes) };
+    }
+    const mockup =
+      urls.mockupPhoto && proof.placement
+        ? {
+            photo: { kind: "jpg" as const, bytes: await toPngOrJpg(await fetchBytes(urls.mockupPhoto)) },
+            placement: proof.placement,
+          }
+        : null;
+    const logo = urls.logo && urls.logoKind ? { kind: urls.logoKind, bytes: await toPngOrJpg(await fetchBytes(urls.logo)) } : null;
+
+    const titleBlock = buildTitleBlock({
+      shop: { name: shop.name, address: shop.address, units },
+      job: { jobNumber: job.number, title: job.title },
+      customer: { name: job.customer },
+      site: job.site ? { address: job.site } : null,
+      proof: { revision: proof.revision, date: new Date(), disclaimer: shop.disclaimer },
+      items: data.items.map((i) => ({
+        name: i.name,
+        widthMm: i.width_mm,
+        heightMm: i.height_mm,
+        qty: i.qty,
+        fixing: i.fixing,
+        materials: i.materials.map((m) => ({ name: m.material_name, coverage: m.coverage, colourCode: m.colour_code })),
+      })),
+    });
+    return buildProofPdf({
+      artwork,
+      artworkSizeMm: { widthMm: proof.widthMm, heightMm: proof.heightMm },
+      mockup,
+      logo,
+      titleBlock,
+      jobTitle: job.title,
+    });
+  }
+
+  /** Keeps a copy of the PDF with the proof (only while it's still a draft). */
+  async function storePdf(pdf: Uint8Array) {
+    const path = await upload(new File([pdf as BlobPart], "proof.pdf"), `${job.number}-Rev${proof.revision}.pdf`, "application/pdf");
+    const r = await savePdfPath(job.id, proof.id, path);
+    if (!r.ok) throw new Error(r.message);
+  }
+
   async function onExport() {
-    if (!urls.artwork || !proof.artworkKind || !proof.widthMm || !proof.heightMm) return;
     setError(null);
     setBusy("Making the PDF…");
     try {
-      let artwork: EmbeddableArtwork;
-      const bytes = await fetchBytes(urls.artwork);
-      if (proof.artworkKind === "svg") {
-        // PDFs can't hold SVG directly, so draw it at about 150 dpi at full size (capped).
-        const px = Math.min(8000, Math.round((proof.widthMm / 25.4) * 150));
-        const png = await svgToPng(new TextDecoder().decode(bytes), px);
-        artwork = { kind: "png", bytes: await png.arrayBuffer() };
-      } else {
-        artwork = proof.artworkKind === "pdf" ? { kind: "pdf", bytes } : { kind: "png", bytes: await toPngOrJpg(bytes) };
-      }
-      const mockup =
-        urls.mockupPhoto && proof.placement
-          ? {
-              photo: {
-                kind: (/\.png(\?|$)/i.test(urls.mockupPhoto) ? "png" : "jpg") as "png" | "jpg",
-                bytes: await toPngOrJpg(await fetchBytes(urls.mockupPhoto)),
-              },
-              placement: proof.placement,
-            }
-          : null;
-      const logo = urls.logo && urls.logoKind ? { kind: urls.logoKind, bytes: await toPngOrJpg(await fetchBytes(urls.logo)) } : null;
-
-      const titleBlock = buildTitleBlock({
-        shop: { name: shop.name, address: shop.address, units },
-        job: { jobNumber: job.number, title: job.title },
-        customer: { name: job.customer },
-        site: job.site ? { address: job.site } : null,
-        proof: { revision: proof.revision, date: new Date(), disclaimer: shop.disclaimer },
-        items: data.items.map((i) => ({
-          name: i.name,
-          widthMm: i.width_mm,
-          heightMm: i.height_mm,
-          qty: i.qty,
-          fixing: i.fixing,
-          materials: i.materials.map((m) => ({ name: m.material_name, coverage: m.coverage, colourCode: m.colour_code })),
-        })),
-      });
-      const pdf = await buildProofPdf({
-        artwork,
-        artworkSizeMm: { widthMm: proof.widthMm, heightMm: proof.heightMm },
-        mockup,
-        logo,
-        titleBlock,
-        jobTitle: job.title,
-      });
-      const filename = `${job.number} Rev ${proof.revision}.pdf`;
-      downloadBlob(pdf, filename);
+      const pdf = await buildPdf();
+      downloadBlob(pdf, `${job.number} Rev ${proof.revision}.pdf`);
       if (canEdit) {
-        const path = await upload(new File([pdf as BlobPart], "proof.pdf"), `${job.number}-Rev${proof.revision}.pdf`, "application/pdf");
-        await savePdfPath(job.id, proof.id, path);
+        await storePdf(pdf);
         router.refresh();
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : "The PDF couldn't be made.");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function onSend(input: { email: string; emailIt: boolean }) {
+    setError(null);
+    try {
+      if (canEdit) {
+        // The customer gets the PDF too, made from exactly what's on screen now.
+        setBusy("Making the PDF…");
+        await storePdf(await buildPdf());
+      }
+      setBusy(input.emailIt ? "Sending…" : "Making the link…");
+      const r = await sendProofToCustomer(job.id, proof.id, input);
+      if (!r.ok) throw new Error(r.message);
+      router.refresh();
+      return r;
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "The proof couldn't be sent.");
+      return null;
     } finally {
       setBusy(null);
     }
@@ -313,6 +344,8 @@ export function ProofBuilder({ data }: { data: BuilderData }) {
       {hasSize ? (
         <MockupSection data={data} aspect={aspect} upload={upload} setError={setError} startTransition={startTransition} />
       ) : null}
+
+      {hasArtwork && hasSize && data.canSend ? <SendSection data={data} busy={busy !== null} onSend={onSend} /> : null}
     </div>
   );
 }
@@ -666,4 +699,162 @@ function PhotoPicker({ onFile, label, disabled }: { onFile: (f: File) => void; l
       />
     </div>
   );
+}
+
+function SendSection({
+  data,
+  busy,
+  onSend,
+}: {
+  data: BuilderData;
+  busy: boolean;
+  onSend: (input: { email: string; emailIt: boolean }) => Promise<{ url: string; emailed: boolean; emailNote: string | null } | null>;
+}) {
+  const { proof, job, links } = data;
+  const router = useRouter();
+  const [email, setEmail] = useState(data.customerEmail ?? "");
+  const [emailIt, setEmailIt] = useState(data.emailReady && Boolean(data.customerEmail));
+  const [result, setResult] = useState<{ url: string; emailed: boolean; emailNote: string | null } | null>(null);
+  const [copied, setCopied] = useState(false);
+  const canSendNow = proof.status === "draft" || proof.status === "sent";
+  const now = new Date();
+
+  return (
+    <Section title="5. Send to the customer" id="send-h">
+      {canSendNow ? (
+        <>
+          <p className="text-muted">
+            {proof.status === "draft"
+              ? "This makes a private link where the customer can view the proof on their phone and approve it or ask for changes. Once sent, this revision can't be edited."
+              : "Need another link (for example, the old one was lost)? Make a new one here."}
+          </p>
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="send-email" className="font-semibold">
+                Customer email
+              </label>
+              <input
+                id="send-email"
+                type="email"
+                inputMode="email"
+                className="field"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="name@example.com"
+              />
+            </div>
+            <label className="flex min-h-11 items-center gap-2">
+              <input
+                type="checkbox"
+                className="size-5 accent-accent"
+                checked={emailIt}
+                disabled={!data.emailReady}
+                onChange={(e) => setEmailIt(e.target.checked)}
+              />
+              Email the link to them
+              {!data.emailReady ? <span className="text-sm text-muted">(email isn&apos;t set up yet, so copy the link instead)</span> : null}
+            </label>
+            <button
+              type="button"
+              className="btn-primary self-start"
+              disabled={busy}
+              onClick={async () => {
+                setCopied(false);
+                const r = await onSend({ email, emailIt });
+                if (r) setResult(r);
+              }}
+            >
+              {proof.status === "draft" ? (emailIt ? "Send to customer" : "Make the customer link") : "Make a new link"}
+            </button>
+          </div>
+        </>
+      ) : (
+        <p className="text-muted">
+          {proof.status === "approved"
+            ? "This revision is approved."
+            : proof.status === "changes_requested"
+              ? "The customer asked for changes. Start the next revision to make them."
+              : "A newer revision has replaced this one."}
+        </p>
+      )}
+
+      {result ? (
+        <div className="flex flex-col gap-2 rounded-lg border border-accent bg-orange-50 p-3" role="status">
+          <p className="font-semibold">
+            {result.emailed ? "Emailed to the customer. " : ""}Here is the customer&apos;s link. It is only shown once, so copy it now.
+          </p>
+          {result.emailNote ? <p className="text-danger">{result.emailNote}</p> : null}
+          <input aria-label="Customer link" readOnly value={result.url} className="field font-mono text-sm" onFocus={(e) => e.target.select()} />
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={async () => {
+                await navigator.clipboard.writeText(result.url);
+                setCopied(true);
+              }}
+            >
+              {copied ? "Copied" : "Copy link"}
+            </button>
+            {typeof navigator !== "undefined" && "share" in navigator ? (
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() =>
+                  navigator.share({ title: `${job.number} Rev ${proof.revision}`, text: "Here's your sign proof to check:", url: result.url }).catch(() => {})
+                }
+              >
+                Share…
+              </button>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
+      {links.length > 0 ? (
+        <div className="flex flex-col gap-2">
+          <h3 className="font-semibold">Links for Rev {proof.revision}</h3>
+          <ul className="flex flex-col gap-2">
+            {links.map((l) => {
+              const state = l.revoked ? "Turned off" : new Date(l.expiresAt) <= now ? "Expired" : "Working";
+              return (
+                <li key={l.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-white px-3 py-2">
+                  <span>
+                    Made {formatWhen(l.createdAt)}
+                    {l.emailedTo ? `, emailed to ${l.emailedTo}` : ""}.{" "}
+                    <span className="text-muted">
+                      {state}
+                      {state === "Working" ? ` until ${formatWhen(l.expiresAt)}` : ""}
+                    </span>
+                  </span>
+                  {state === "Working" ? (
+                    <button
+                      type="button"
+                      className="btn-secondary"
+                      onClick={async () => {
+                        await turnOffLink(job.id, proof.id, l.id);
+                        router.refresh();
+                      }}
+                    >
+                      Turn off
+                    </button>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ) : null}
+    </Section>
+  );
+}
+
+function formatWhen(iso: string) {
+  return new Intl.DateTimeFormat("en-AU", {
+    day: "numeric",
+    month: "short",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "Australia/Brisbane",
+  }).format(new Date(iso));
 }

@@ -32,9 +32,19 @@ export function ShopSettingsForm({ shop }: { shop: Tables<"shops"> }) {
           state={state}
           defaultValue={shop.approval_expiry_days}
         />
+        <Field
+          name="approval_reminder_days"
+          label="Remind the customer after (days)"
+          type="number"
+          min={0}
+          max={60}
+          state={state}
+          defaultValue={shop.approval_reminder_days}
+          hint="0 turns reminders off"
+        />
       </div>
       <TextArea name="proof_disclaimer" label="Proof disclaimer" state={state} defaultValue={shop.proof_disclaimer} />
-      <p className="text-sm text-muted">Logo upload and default waste % per material arrive with proofs and materials.</p>
+      <p className="text-sm text-muted">Default waste % per material arrives with materials (Phase 4).</p>
       <div>
         <SubmitButton>Save settings</SubmitButton>
       </div>

@@ -12,10 +12,17 @@ const goodShop = {
   tax_rate: "10",
   units: "mm",
   approval_expiry_days: "14",
+  approval_reminder_days: "3",
   proof_disclaimer: "Colours on screen are approximate.",
 };
 
 describe("shop settings", () => {
+  it("reminder days can be 0 (off) up to 60", () => {
+    expect(shopSettingsSchema.safeParse({ ...goodShop, approval_reminder_days: "0" }).success).toBe(true);
+    expect(shopSettingsSchema.safeParse({ ...goodShop, approval_reminder_days: "-1" }).success).toBe(false);
+    expect(shopSettingsSchema.safeParse({ ...goodShop, approval_reminder_days: "61" }).success).toBe(false);
+  });
+
   it("accepts good settings and tidies them", () => {
     const r = shopSettingsSchema.parse(goodShop);
     expect(r.currency).toBe("AUD");

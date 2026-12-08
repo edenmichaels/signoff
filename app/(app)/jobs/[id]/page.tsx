@@ -18,6 +18,16 @@ const PROOF_STATUS_LABELS = {
   superseded: "Replaced",
 } as const;
 
+function formatWhen(iso: string) {
+  return new Intl.DateTimeFormat("en-AU", {
+    day: "numeric",
+    month: "short",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "Australia/Brisbane",
+  }).format(new Date(iso));
+}
+
 export const metadata: Metadata = { title: "Job" };
 
 export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
@@ -37,6 +47,14 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
     .select("id, revision, status, locked, created_at, artwork_width_mm, artwork_height_mm")
     .eq("job_id", job.id)
     .order("created_at", { ascending: false });
+  const { data: events } = await supabase
+    .from("approval_events")
+    .select("id, action, customer_name, comment, created_at, proof:proofs!inner(revision, job_id)")
+    .eq("proof.job_id", job.id)
+    .order("created_at", { ascending: false })
+    .limit(200);
+  const answers = (events ?? []).filter((e) => e.action !== "viewed");
+  const views = (events ?? []).filter((e) => e.action === "viewed");
   const options = editable ? await getJobFormOptions(active.shop.id) : null;
 
   return (
@@ -128,6 +146,34 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
           <p className="text-muted">No proofs yet.</p>
         )}
       </section>
+
+      {answers.length > 0 || views.length > 0 ? (
+        <section aria-labelledby="history-h" className="flex flex-col gap-3">
+          <h2 id="history-h" className="font-heading text-xl font-bold">
+            Approval history
+          </h2>
+          {views.length > 0 ? (
+            <p className="text-muted">
+              The customer has opened the proof {views.length === 1 ? "once" : `${views.length} times`}, last on{" "}
+              {formatWhen(views[0].created_at)}.
+            </p>
+          ) : null}
+          {answers.length > 0 ? (
+            <ul className="flex flex-col gap-2">
+              {answers.map((e) => (
+                <li key={e.id} className="card flex flex-col gap-1">
+                  <p className="font-semibold">
+                    {e.action === "approved" ? "✓ Approved" : "Changes asked for"}: Rev {e.proof.revision}
+                    {e.customer_name ? ` by ${e.customer_name}` : ""}
+                  </p>
+                  {e.comment ? <p>{e.comment}</p> : null}
+                  <p className="text-sm text-muted">{formatWhen(e.created_at)}</p>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </section>
+      ) : null}
 
       {editable && options ? (
         <section aria-labelledby="edit-h" className="flex flex-col gap-3">

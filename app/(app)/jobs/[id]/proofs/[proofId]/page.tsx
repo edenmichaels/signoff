@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireShop } from "@/lib/data/session";
+import { emailConfigured } from "@/lib/email/send";
+import { can } from "@/lib/shops/roles";
 import { createClient } from "@/lib/supabase/server";
 import { ProofBuilder } from "./proof-builder";
 import type { BuilderData } from "./types";
@@ -15,7 +17,7 @@ export default async function ProofPage({ params }: PageProps<"/jobs/[id]/proofs
   const { active } = await requireShop();
   const supabase = await createClient();
 
-  const [{ data: proof }, { data: job }, { data: revisions }] = await Promise.all([
+  const [{ data: proof }, { data: job }, { data: revisions }, { data: links }] = await Promise.all([
     supabase
       .from("proofs")
       .select("*, sign_items(*, sign_item_materials(*))")
@@ -24,10 +26,15 @@ export default async function ProofPage({ params }: PageProps<"/jobs/[id]/proofs
       .maybeSingle(),
     supabase
       .from("jobs")
-      .select("id, job_number, title, customer:customers(name), site:sites(address)")
+      .select("id, job_number, title, customer:customers(name, email), site:sites(address)")
       .eq("id", id)
       .maybeSingle(),
     supabase.from("proofs").select("revision").eq("job_id", id),
+    supabase
+      .from("approval_links")
+      .select("id, created_at, expires_at, revoked, emailed_to")
+      .eq("proof_id", proofId)
+      .order("created_at", { ascending: false }),
   ]);
   if (!proof || !job) notFound();
 
@@ -106,7 +113,17 @@ export default async function ProofPage({ params }: PageProps<"/jobs/[id]/proofs
           })),
       })),
     latestRevision,
-    canEdit: active.role !== "installer" && !proof.locked && proof.status !== "superseded",
+    canEdit: can.editProofs(active.role) && proof.status === "draft",
+    canSend: can.editProofs(active.role),
+    customerEmail: job.customer?.email ?? null,
+    emailReady: emailConfigured(),
+    links: (links ?? []).map((l) => ({
+      id: l.id,
+      createdAt: l.created_at,
+      expiresAt: l.expires_at,
+      revoked: l.revoked,
+      emailedTo: l.emailed_to,
+    })),
   };
 
   return (
