@@ -2,7 +2,7 @@
 
 Quoting MVP. Proofs, approval and materials already exist; quotes don't yet. Each task is under about 1 hour. Work top to bottom with `/next-task`.
 
-- [ ] 1. Quote maths: pure functions in `lib/calc/quote.ts` for material cost (from saved buy prices + waste %), labour (hours × rate), markup % and tax, all in cents. Unit tests with real sign-shop numbers. *(Ask Eden first: rounding rule and whether markup applies to labour.)*
+- [x] 1. Quote maths: pure functions in `lib/calc/quote.ts` for material cost (from saved buy prices + waste %), labour (hours × rate), markup % and tax, all in cents. Unit tests with real sign-shop numbers. *(Ask Eden first: rounding rule and whether markup applies to labour.)*
 - [ ] 2. Quote line schema: Zod schema in `lib/quotes/schema.ts` for a quote line (sign type, width × height mm, qty, material, vinyl m², labour hours). Unit tests for valid/invalid input.
 - [ ] 3. Shop pricing settings: labour rate per hour and default markup % on the Settings page. *(Ask Eden first: needs a migration adding columns to `shops`.)*
 - [ ] 4. Quotes table: migration for `quotes` + `quote_lines` with `shop_id`, RLS and grants, linked to a job. *(Ask Eden first: new tables.)*
