@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useActionState, useRef, useState, useTransition } from "react";
 import { Field, FormMessage, SubmitButton, type FormState } from "@/components/form";
 import { formatLength, fromMm, type Units } from "@/lib/calc/units";
-import { deleteQuoteLine, saveQuoteLine, applyCurrentRates } from "./quote-actions";
+import { applyCurrentRates, deleteQuoteLine, fillQuoteFromProof, saveQuoteLine, type FromProofResult } from "./quote-actions";
 
 export type QuoteLine = {
   id: string;
@@ -25,8 +25,23 @@ const round = (n: number) => Math.round(n * 100) / 100;
 
 export function QuoteLines({ jobId, units, lines, products }: { jobId: string; units: Units; lines: QuoteLine[]; products: ProductOption[] }) {
   const [adding, setAdding] = useState(false);
+  const [fromProof, setFromProof] = useState<FromProofResult | null>(null);
+  const [filling, startFill] = useTransition();
+  const router = useRouter();
   return (
     <div className="flex flex-col gap-2">
+      {fromProof ? (
+        <div role={fromProof.ok ? "status" : "alert"} className={`rounded-lg border px-3 py-2 ${fromProof.ok ? "border-green-700" : "border-danger text-danger"}`}>
+          <p className="font-semibold">{fromProof.message}</p>
+          {fromProof.notes?.length ? (
+            <ul className="list-disc pl-5 text-sm">
+              {fromProof.notes.map((n) => (
+                <li key={n}>{n}</li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      ) : null}
       {lines.length > 0 ? (
         <ul className="flex flex-col gap-2">
           {lines.map((line) => (
@@ -36,15 +51,31 @@ export function QuoteLines({ jobId, units, lines, products }: { jobId: string; u
           ))}
         </ul>
       ) : (
-        <p className="text-muted">No quote yet. Add a line for each sign you&apos;re pricing.</p>
+        <p className="text-muted">No quote yet. Start from the proof to get a line for each sign, or add lines by hand.</p>
       )}
       {adding ? (
         <div className="card">
           <LineForm jobId={jobId} units={units} products={products} onDone={() => setAdding(false)} />
         </div>
       ) : (
-        <div>
-          <button type="button" className={lines.length ? "btn-secondary" : "btn-primary"} onClick={() => setAdding(true)}>
+        <div className="flex flex-wrap gap-2">
+          {lines.length === 0 ? (
+            <button
+              type="button"
+              className="btn-primary"
+              disabled={filling}
+              onClick={() =>
+                startFill(async () => {
+                  const result = await fillQuoteFromProof(jobId);
+                  setFromProof(result);
+                  if (result.ok) router.refresh();
+                })
+              }
+            >
+              Start from the proof
+            </button>
+          ) : null}
+          <button type="button" className="btn-secondary" onClick={() => setAdding(true)}>
             Add a line
           </button>
         </div>

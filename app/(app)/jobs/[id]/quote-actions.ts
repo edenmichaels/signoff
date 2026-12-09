@@ -6,6 +6,7 @@ import type { FormState } from "@/components/form";
 import { friendlyDbError } from "@/lib/data/action-helpers";
 import { requireShop } from "@/lib/data/session";
 import { fieldErrors, formToObject } from "@/lib/forms";
+import { linesFromProof } from "@/lib/quotes/from-proof";
 import { quoteLineSchema } from "@/lib/quotes/schema";
 import { can } from "@/lib/shops/roles";
 import { createClient } from "@/lib/supabase/server";
@@ -22,6 +23,18 @@ async function officeContext(jobId: string) {
   const supabase = await createClient();
   const { data: quote } = await supabase.from("quotes").select("id").eq("job_id", jobId).maybeSingle();
   return { user, supabase, quoteId: quote?.id ?? null };
+}
+
+type Ctx = Awaited<ReturnType<typeof officeContext>>;
+
+/** Makes the job's quote with the shop's current rates. */
+async function startQuote(supabase: Ctx["supabase"], shop: Ctx["user"]["active"]["shop"], jobId: string): Promise<{ id: string } | { error: string }> {
+  const { data, error } = await supabase
+    .from("quotes")
+    .insert({ shop_id: shop.id, job_id: jobId, labour_rate_minor: shop.labour_rate_minor, markup_pct: shop.markup_pct, tax_rate: shop.tax_rate })
+    .select("id")
+    .single();
+  return error ? { error: friendlyDbError(error.message) } : { id: data.id };
 }
 
 /** Adds a line (making the job's quote first if needed, with the shop's current rates) or saves changes to one. */
@@ -43,22 +56,64 @@ export async function saveQuoteLine(jobId: string, lineId: string | null, _prev:
     if (error) return { ok: false, message: friendlyDbError(error.message), values };
     if (!data.length) return { ok: false, message: NOT_FOUND, values };
   } else {
-    let id = quoteId;
-    if (!id) {
-      const { data, error } = await supabase
-        .from("quotes")
-        .insert({ shop_id: shop.id, job_id: jobId, labour_rate_minor: shop.labour_rate_minor, markup_pct: shop.markup_pct, tax_rate: shop.tax_rate })
-        .select("id")
-        .single();
-      if (error) return { ok: false, message: friendlyDbError(error.message), values };
-      id = data.id;
-    }
+    const made = quoteId ? { id: quoteId } : await startQuote(supabase, shop, jobId);
+    if ("error" in made) return { ok: false, message: made.error, values };
+    const id = made.id;
     const { data: last } = await supabase.from("quote_lines").select("position").eq("quote_id", id).order("position", { ascending: false }).limit(1).maybeSingle();
     const { error } = await supabase.from("quote_lines").insert({ ...parsed.data, shop_id: shop.id, quote_id: id, position: (last?.position ?? -1) + 1 });
     if (error) return { ok: false, message: friendlyDbError(error.message), values };
   }
   revalidatePath(`/jobs/${jobId}`);
   return { ok: true, message: lineId ? "Line saved." : "Line added." };
+}
+
+export type FromProofResult = { ok: boolean; message: string; notes?: string[] };
+
+/** Starts an empty quote with one line per sign on the approved proof (or the latest one if none is approved). */
+export async function fillQuoteFromProof(jobId: string): Promise<FromProofResult> {
+  const { user, supabase, quoteId } = await officeContext(jobId);
+  if (quoteId) {
+    const { count, error } = await supabase.from("quote_lines").select("id", { count: "exact", head: true }).eq("quote_id", quoteId);
+    if (error) return { ok: false, message: friendlyDbError(error.message) };
+    if (count) return { ok: false, message: "This quote already has lines. Remove them first, or add more by hand." };
+  }
+  const { data: proofs, error: proofsError } = await supabase
+    .from("proofs")
+    .select("revision, status, created_at, sign_items(name, width_mm, height_mm, qty, sort, sign_item_materials(product_id, material_name, coverage, coverage_pct))")
+    .eq("job_id", jobId)
+    .neq("status", "superseded")
+    .order("created_at", { ascending: false });
+  if (proofsError) return { ok: false, message: friendlyDbError(proofsError.message) };
+  const proof = proofs.find((p) => p.status === "approved") ?? proofs[0];
+  if (!proof) return { ok: false, message: "This job has no proof yet. Add the signs on a proof first, or add lines by hand." };
+  if (!proof.sign_items.length) return { ok: false, message: `Rev ${proof.revision} has no signs yet. Add them on the proof first.` };
+
+  const { lines, notes } = linesFromProof(
+    [...proof.sign_items]
+      .sort((a, b) => a.sort - b.sort)
+      .map((i) => ({
+        name: i.name,
+        widthMm: Number(i.width_mm),
+        heightMm: Number(i.height_mm),
+        qty: i.qty,
+        materials: i.sign_item_materials.map((m) => ({
+          productId: m.product_id,
+          name: m.material_name,
+          coverage: m.coverage,
+          coveragePct: m.coverage_pct === null ? null : Number(m.coverage_pct),
+        })),
+      })),
+  );
+  const shop = user.active.shop;
+  const made = quoteId ? { id: quoteId } : await startQuote(supabase, shop, jobId);
+  if ("error" in made) return { ok: false, message: made.error };
+  const { error } = await supabase
+    .from("quote_lines")
+    .insert(lines.map((l, position) => ({ ...l, shop_id: shop.id, quote_id: made.id, position })));
+  if (error) return { ok: false, message: friendlyDbError(error.message) };
+  revalidatePath(`/jobs/${jobId}`);
+  const source = proof.status === "approved" ? `approved Rev ${proof.revision}` : `Rev ${proof.revision} (not approved yet)`;
+  return { ok: true, message: `Added ${lines.length} line${lines.length === 1 ? "" : "s"} from ${source}. Add the labour hours to each line.`, notes };
 }
 
 /** Replaces the quote's labour rate, markup and tax rate with the ones in Settings now. */
