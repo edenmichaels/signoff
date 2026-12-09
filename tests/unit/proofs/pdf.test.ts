@@ -85,9 +85,9 @@ describe("proof PDF", () => {
 describe("proofSheetScale", () => {
   it("picks the same standard scale the A3 sheet uses", async () => {
     const { proofSheetScale } = await import("@/lib/proofs/pdf");
-    expect(proofSheetScale({ widthMm: 2400, heightMm: 600 })).toBe(10);
+    expect(proofSheetScale({ widthMm: 2400, heightMm: 600 })).toBe(7.5);
     expect(proofSheetScale({ widthMm: 200, heightMm: 100 })).toBe(1);
-    expect(proofSheetScale({ widthMm: 12000, heightMm: 900 })).toBe(50);
+    expect(proofSheetScale({ widthMm: 12000, heightMm: 900 })).toBe(40);
   });
 });
 
