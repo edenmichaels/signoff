@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireShop } from "@/lib/data/session";
 import { emailConfigured } from "@/lib/email/send";
+import { initialsFrom } from "@/lib/proofs/title-block";
 import { can } from "@/lib/shops/roles";
 import { createClient } from "@/lib/supabase/server";
 import { ProofBuilder } from "./proof-builder";
@@ -14,7 +15,7 @@ const HOUR = 60 * 60;
 
 export default async function ProofPage({ params }: PageProps<"/jobs/[id]/proofs/[proofId]">) {
   const { id, proofId } = await params;
-  const { active } = await requireShop();
+  const { active, email } = await requireShop();
   const supabase = await createClient();
 
   const [{ data: proof }, { data: job }, { data: revisions }, { data: links }] = await Promise.all([
@@ -26,7 +27,7 @@ export default async function ProofPage({ params }: PageProps<"/jobs/[id]/proofs
       .maybeSingle(),
     supabase
       .from("jobs")
-      .select("id, job_number, title, customer:customers(name, email), site:sites(address)")
+      .select("id, job_number, title, customer:customers(name, email, contact_name, phone), site:sites(address)")
       .eq("id", id)
       .maybeSingle(),
     supabase.from("proofs").select("revision").eq("job_id", id),
@@ -68,6 +69,8 @@ export default async function ProofPage({ params }: PageProps<"/jobs/[id]/proofs
       number: job.job_number,
       title: job.title,
       customer: job.customer?.name ?? "",
+      customerContact: job.customer?.contact_name ?? null,
+      customerPhone: job.customer?.phone ?? null,
       site: job.site?.address ?? null,
     },
     proof: {
@@ -112,6 +115,7 @@ export default async function ProofPage({ params }: PageProps<"/jobs/[id]/proofs
             colour_code: m.colour_code,
           })),
       })),
+    preparedBy: initialsFrom(email),
     latestRevision,
     canEdit: can.editProofs(active.role) && proof.status === "draft",
     canSend: can.editProofs(active.role),

@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { buildTitleBlock, type TitleBlockInput } from "@/lib/proofs/title-block";
+import { buildTitleBlock, initialsFrom, type TitleBlockInput } from "@/lib/proofs/title-block";
 
 const input: TitleBlockInput = {
   shop: { name: "Demo Signs", address: "1 Main St, Brisbane", units: "mm" },
   job: { jobNumber: "J-2026-0007", title: "Shopfront fascia" },
-  customer: { name: "Bean There Cafe" },
+  customer: { name: "Bean There Cafe", contactName: "Sam Lee", phone: "0400 111 222" },
+  preparedBy: "JM",
   site: { address: "12 Example St, Brisbane" },
   proof: { revision: "B", date: new Date("2026-12-08T03:00:00Z"), disclaimer: "Colours on screen are approximate." },
   items: [
@@ -62,15 +63,54 @@ describe("title block", () => {
     expect(block.items[0].fixing).toBe("Rivnuts to fascia");
   });
 
-  it("always shows the colour disclaimer", () => {
+  it("always shows a colour warning, and the shop's own footer text", () => {
+    expect(block.colourNote.join(" ")).toMatch(/Colours may vary/);
     expect(block.disclaimer).toContain("Colours on screen are approximate");
-    const custom = buildTitleBlock({ ...input, proof: { ...input.proof, disclaimer: "Check spelling." } });
-    expect(custom.disclaimer).toContain("Check spelling.");
-    expect(custom.disclaimer).toContain("Colours on screen are approximate");
+    const custom = buildTitleBlock({
+      ...input,
+      proof: { ...input.proof, disclaimer: "This design and artwork shall remain the property of Demo Signs." },
+    });
+    expect(custom.disclaimer).toBe("This design and artwork shall remain the property of Demo Signs.");
+    expect(custom.colourNote.join(" ")).toMatch(/Colours may vary/);
+  });
+
+  it("fills the bottom strip like the shop's own proof template", () => {
+    expect(block.strip).toEqual({
+      client: "Bean There Cafe",
+      location: "12 Example St, Brisbane",
+      preparedBy: "JM",
+      date: "08/12/2026",
+      contact: "Sam Lee 0400 111 222",
+      version: "Rev B",
+      jobNumber: "J-2026-0007",
+    });
+  });
+
+  it("names the shop in the proof-read warning", () => {
+    expect(block.proofReadNote).toContain("Demo Signs will not be liable");
+  });
+
+  it("leaves blanks rather than making things up", () => {
+    const b = buildTitleBlock({ ...input, site: null, preparedBy: null, customer: { name: "Bean There Cafe" } });
+    expect(b.strip.location).toBe("");
+    expect(b.strip.preparedBy).toBe("");
+    expect(b.strip.contact).toBe("");
   });
 
   it("uses inches when the shop works in inches", () => {
     const b = buildTitleBlock({ ...input, shop: { ...input.shop, units: "in" } });
     expect(b.items[0].size).toBe('94.49" × 23.62"');
+  });
+});
+
+describe("initials for 'Prepared by'", () => {
+  it.each([
+    ["jake.morris@iguanasigns.com.au", "JM"],
+    ["jake_morris@x.com", "JM"],
+    ["jm@x.com", "JM"],
+    ["eden@x.com", "ED"],
+    ["", ""],
+  ])("%s → %s", (email, initials) => {
+    expect(initialsFrom(email)).toBe(initials);
   });
 });

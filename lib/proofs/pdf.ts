@@ -46,11 +46,11 @@ export type ProofPdfInput = {
 const INK = rgb(0.11, 0.1, 0.09);
 const MUTED = rgb(0.34, 0.33, 0.31);
 const LINE = rgb(0.75, 0.74, 0.72);
-const ACCENT = rgb(0.76, 0.25, 0.05);
 
 const A3 = { w: mmToPt(420), h: mmToPt(297) };
 const MARGIN = mmToPt(10);
-const SIDEBAR = mmToPt(110);
+/** Height of the bottom strip (details table + small print). */
+const STRIP_H = mmToPt(33);
 
 type Drawable = { draw: (page: PDFPage, x: number, y: number, w: number, h: number, rotate?: number) => void };
 
@@ -129,97 +129,168 @@ function drawDimension(
   }
 }
 
-function drawSidebar(
-  page: PDFPage,
-  fonts: { regular: PDFFont; bold: PDFFont },
-  tb: TitleBlock,
-  logo: PDFImage | null,
-  scaleText: string,
-) {
-  const x = A3.w - MARGIN - SIDEBAR;
-  const inner = SIDEBAR - 16;
-  let y = A3.h - MARGIN;
-  page.drawRectangle({ x, y: MARGIN, width: SIDEBAR, height: A3.h - 2 * MARGIN, borderColor: INK, borderWidth: 1 });
+type Fonts = { regular: PDFFont; bold: PDFFont; italic: PDFFont };
 
-  const pad = 8;
-  y -= pad;
+const RED = rgb(0.86, 0.1, 0.1);
+const GREY_CELL = rgb(0.9, 0.9, 0.9);
+const BLACK = rgb(0.07, 0.07, 0.07);
+
+/** Draws text shrunk to fit a width, if needed. */
+function fitText(page: PDFPage, text: string, font: PDFFont, size: number, x: number, y: number, maxW: number, color = INK) {
+  const safe = pdfSafe(text);
+  let s = size;
+  while (s > 5 && font.widthOfTextAtSize(safe, s) > maxW) s -= 0.25;
+  page.drawText(safe, { x, y, size: s, font, color });
+}
+
+/**
+ * The bottom strip, laid out like the shop's usual proof sheet:
+ * red colour warning, logo block, Client / Location / Prepared by / Date / Contact / Rev,
+ * a "Please proof read" box, and the shop's small print along the bottom.
+ */
+function drawStrip(page: PDFPage, fonts: Fonts, tb: TitleBlock, logo: PDFImage | null, pageNo: number, pageCount: number) {
+  const mm = mmToPt;
+  const left = MARGIN;
+  const right = A3.w - MARGIN;
+  const bottom = MARGIN;
+  const top = bottom + STRIP_H;
+  const footerH = mm(5.5);
+  const rowsBottom = bottom + footerH;
+  const rowH = (top - rowsBottom) / 3;
+
+  // Red colour warning, centred above the strip.
+  tb.colourNote.forEach((line, i) => {
+    const size = 8;
+    const safe = pdfSafe(line);
+    const w = fonts.italic.widthOfTextAtSize(safe, size);
+    page.drawText(safe, { x: (A3.w - w) / 2, y: top + mm(6.5) - i * (size + 2.5), size, font: fonts.italic, color: RED });
+  });
+
+  // Thick rule across the top.
+  page.drawLine({ start: { x: left, y: top }, end: { x: right, y: top }, thickness: 2, color: BLACK });
+
+  // Logo block: black, rounded bottom-left corner.
+  const logoW = mm(60);
+  const r = mm(4);
+  const h = top - bottom;
+  page.drawSvgPath(`M0,0 H${logoW} V${h} H${r} Q0,${h} 0,${h - r} Z`, { x: left, y: top, color: BLACK });
   if (logo) {
-    const maxH = mmToPt(22);
-    const ratio = Math.min(inner / logo.width, maxH / logo.height);
-    const h = logo.height * ratio;
-    page.drawImage(logo, { x: x + pad, y: y - h, width: logo.width * ratio, height: h });
-    y -= h + 6;
+    const pad = mm(4);
+    const ratio = Math.min((logoW - 2 * pad) / logo.width, (h - 2 * pad) / logo.height);
+    const w = logo.width * ratio;
+    const lh = logo.height * ratio;
+    page.drawImage(logo, { x: left + (logoW - w) / 2, y: bottom + (h - lh) / 2, width: w, height: lh });
+  } else {
+    const lines = wrap(tb.shopName.toUpperCase(), fonts.bold, 16, logoW - mm(8));
+    lines.slice(0, 3).forEach((line, i) => {
+      const w = fonts.bold.widthOfTextAtSize(line, 16);
+      page.drawText(line, { x: left + (logoW - w) / 2, y: bottom + h / 2 + (lines.length - 1) * 9 - i * 18 - 5, size: 16, font: fonts.bold, color: rgb(1, 1, 1) });
+    });
   }
-  page.drawText(pdfSafe(tb.shopName), { x: x + pad, y: y - 14, size: 14, font: fonts.bold, color: INK });
-  y -= 18;
-  if (tb.shopAddress) {
-    for (const line of wrap(tb.shopAddress, fonts.regular, 8, inner)) {
-      page.drawText(line, { x: x + pad, y: y - 9, size: 8, font: fonts.regular, color: MUTED });
+
+  // Table of details.
+  const tableL = left + logoW;
+  const boxW = mm(92);
+  const tableR = right - boxW;
+  const labelW = mm(24);
+  const cellPad = mm(2.5);
+  const textY = (rowTop: number) => rowTop - rowH / 2 - 3.5;
+  const cell = (x: number, w: number, rowTop: number, label: string, grey: boolean, font = fonts.regular) => {
+    if (grey) page.drawRectangle({ x, y: rowTop - rowH, width: w, height: rowH, color: GREY_CELL });
+    fitText(page, label, font, 10, x + cellPad, textY(rowTop), w - 2 * cellPad);
+  };
+  const row1 = top;
+  const row2 = top - rowH;
+  const row3 = top - 2 * rowH;
+  cell(tableL, labelW, row1, "Client", true);
+  cell(tableL + labelW, tableR - tableL - labelW, row1, tb.strip.client, false);
+  cell(tableL, labelW, row2, "Location", true);
+  cell(tableL + labelW, tableR - tableL - labelW, row2, tb.strip.location, false);
+  // Row 3: Prepared by | initials | Date | date | Contact | contact | Rev - Pg
+  const cols = [
+    { w: labelW, text: "Prepared by", grey: true },
+    { w: mm(12), text: tb.strip.preparedBy, grey: false },
+    { w: mm(14), text: "Date", grey: true },
+    { w: mm(24), text: tb.strip.date, grey: false },
+    { w: mm(16), text: "Contact", grey: true },
+  ];
+  let cx = tableL;
+  for (const c of cols) {
+    cell(cx, c.w, row3, c.text, c.grey);
+    cx += c.w;
+  }
+  const verW = mm(30);
+  cell(cx, tableR - cx - verW, row3, tb.strip.contact, false);
+  cell(tableR - verW, verW, row3, `${tb.strip.version} - Pg ${pageNo} of ${pageCount}`, false, fonts.bold);
+  // Grid lines.
+  const grid = { thickness: 0.5, color: LINE };
+  for (const y of [row2, row3, rowsBottom]) page.drawLine({ start: { x: tableL, y }, end: { x: tableR, y }, ...grid });
+  page.drawLine({ start: { x: tableL + labelW, y: top }, end: { x: tableL + labelW, y: rowsBottom }, ...grid });
+  let gx = tableL;
+  for (const c of cols) {
+    gx += c.w;
+    page.drawLine({ start: { x: gx, y: row3 }, end: { x: gx, y: rowsBottom }, ...grid });
+  }
+  page.drawLine({ start: { x: tableR - verW, y: row3 }, end: { x: tableR - verW, y: rowsBottom }, ...grid });
+  page.drawLine({ start: { x: tableR, y: top }, end: { x: tableR, y: rowsBottom }, ...grid });
+
+  // Please proof read box.
+  const bx = tableR + cellPad;
+  const bw = boxW - 2 * cellPad;
+  page.drawText("PLEASE PROOF READ", { x: bx, y: top - 10, size: 9, font: fonts.regular, color: INK });
+  const size = 7;
+  const lead = "VERY IMPORTANT: ";
+  const leadW = fonts.regular.widthOfTextAtSize(lead, size);
+  const lines = wrap(lead + tb.proofReadNote, fonts.regular, size, bw);
+  lines.forEach((line, i) => {
+    const y = top - 19 - i * (size + 1.6);
+    if (i === 0 && line.startsWith(lead)) {
+      page.drawText(lead, { x: bx, y, size, font: fonts.regular, color: RED });
+      page.drawText(line.slice(lead.length), { x: bx + leadW + 1.5, y, size, font: fonts.regular, color: INK });
+    } else {
+      page.drawText(line, { x: bx, y, size, font: fonts.regular, color: INK });
+    }
+  });
+
+  // Small print along the bottom.
+  fitText(page, tb.disclaimer, fonts.regular, 8, tableL + cellPad, bottom + mm(1.6), right - tableL - 2 * cellPad, MUTED);
+}
+
+/** Job number, title, signs and materials: a compact block at the top left of the drawing space. */
+function drawJobNotes(page: PDFPage, fonts: Fonts, tb: TitleBlock, jobTitle: string, extra: string | null) {
+  let y = A3.h - MARGIN - 12;
+  page.drawText(pdfSafe(`${tb.strip.jobNumber}  ${jobTitle}`), { x: MARGIN, y, size: 12, font: fonts.bold, color: INK });
+  y -= 13;
+  if (extra) {
+    page.drawText(pdfSafe(extra), { x: MARGIN, y, size: 8, font: fonts.bold, color: MUTED });
+    y -= 12;
+  }
+  for (const item of tb.items) {
+    page.drawText(pdfSafe(`${item.name} ${item.qty}: ${item.size}${item.fixing ? `. Fixing: ${item.fixing}` : ""}`), {
+      x: MARGIN,
+      y,
+      size: 8,
+      font: fonts.bold,
+      color: INK,
+    });
+    y -= 10;
+    for (const m of item.materials) {
+      page.drawText(pdfSafe(`   ${m}`), { x: MARGIN, y, size: 8, font: fonts.regular, color: INK });
       y -= 10;
     }
   }
-  y -= 6;
-  page.drawLine({ start: { x, y }, end: { x: x + SIDEBAR, y }, thickness: 1, color: INK });
-  y -= 4;
-
-  for (const f of tb.fields) {
-    page.drawText(pdfSafe(f.label.toUpperCase()), { x: x + pad, y: y - 9, size: 6.5, font: fonts.bold, color: MUTED });
-    const lines = wrap(f.value, f.label === "Revision" ? fonts.bold : fonts.regular, 10, inner - 52);
-    lines.forEach((line, i) => {
-      page.drawText(line, {
-        x: x + pad + 52,
-        y: y - 10 - i * 12,
-        size: 10,
-        font: f.label === "Revision" || f.label === "Job" ? fonts.bold : fonts.regular,
-        color: f.label === "Revision" ? ACCENT : INK,
-      });
-    });
-    y -= Math.max(1, lines.length) * 12 + 4;
-  }
-  page.drawText(pdfSafe(scaleText), { x: x + pad, y: y - 9, size: 6.5, font: fonts.bold, color: MUTED });
-  y -= 16;
-  page.drawLine({ start: { x, y }, end: { x: x + SIDEBAR, y }, thickness: 1, color: INK });
-  y -= 6;
-
-  page.drawText("SIGNS", { x: x + pad, y: y - 9, size: 6.5, font: fonts.bold, color: MUTED });
-  y -= 14;
-  for (const item of tb.items) {
-    page.drawText(pdfSafe(`${item.name}  ${item.qty}`), { x: x + pad, y: y - 10, size: 10, font: fonts.bold, color: INK });
-    y -= 13;
-    page.drawText(pdfSafe(item.size), { x: x + pad, y: y - 9, size: 9, font: fonts.regular, color: INK });
-    y -= 12;
-    for (const m of item.materials) {
-      for (const line of wrap(`• ${m}`, fonts.regular, 8, inner)) {
-        page.drawText(line, { x: x + pad, y: y - 9, size: 8, font: fonts.regular, color: INK });
-        y -= 10;
-      }
-    }
-    if (item.fixing) {
-      for (const line of wrap(`Fixing: ${item.fixing}`, fonts.regular, 8, inner)) {
-        page.drawText(line, { x: x + pad, y: y - 9, size: 8, font: fonts.regular, color: MUTED });
-        y -= 10;
-      }
-    }
-    y -= 6;
-  }
-
-  // Disclaimer pinned to the bottom of the sidebar.
-  const lines = wrap(tb.disclaimer, fonts.regular, 7.5, inner);
-  let by = MARGIN + pad + lines.length * 9;
-  page.drawLine({ start: { x, y: by + 6 }, end: { x: x + SIDEBAR, y: by + 6 }, thickness: 1, color: INK });
-  for (const line of lines) {
-    page.drawText(line, { x: x + pad, y: by - 8, size: 7.5, font: fonts.regular, color: MUTED });
-    by -= 9;
-  }
+  return y;
 }
 
 function drawingArea() {
-  const dimSpace = mmToPt(18);
+  const dimSpace = mmToPt(16);
+  const notesSpace = mmToPt(30);
+  const bottom = MARGIN + STRIP_H + mmToPt(14) + dimSpace;
   return {
     x: MARGIN + dimSpace,
-    y: MARGIN + dimSpace + mmToPt(12),
-    w: A3.w - 2 * MARGIN - SIDEBAR - dimSpace - mmToPt(8),
-    h: A3.h - 2 * MARGIN - dimSpace - mmToPt(24),
+    y: bottom,
+    w: A3.w - 2 * MARGIN - dimSpace - mmToPt(6),
+    h: A3.h - MARGIN - notesSpace - bottom,
   };
 }
 
@@ -232,11 +303,12 @@ export function proofSheetScale(size: { widthMm: number; heightMm: number }): nu
 /** Builds the proof: A3 proof sheet, optional mock-up page, then the artwork at exact size. */
 export async function buildProofPdf(input: ProofPdfInput): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
-  doc.setTitle(pdfSafe(`${input.titleBlock.fields.find((f) => f.label === "Job")?.value ?? ""} ${input.jobTitle}`));
+  doc.setTitle(pdfSafe(`${input.titleBlock.strip.jobNumber} ${input.jobTitle} ${input.titleBlock.strip.version}`));
   doc.setCreator("SignOff");
   const fonts = {
     regular: await doc.embedFont(StandardFonts.Helvetica),
     bold: await doc.embedFont(StandardFonts.HelveticaBold),
+    italic: await doc.embedFont(StandardFonts.HelveticaOblique),
   };
   const artwork = await embedArtwork(doc, input.artwork);
   const logo = input.logo
@@ -253,7 +325,7 @@ export async function buildProofPdf(input: ProofPdfInput): Promise<Uint8Array> {
   const ox = area.x + (area.w - drawW) / 2;
   const oy = area.y + (area.h - drawH) / 2;
 
-  sheet.drawText(pdfSafe(input.jobTitle), { x: MARGIN, y: A3.h - MARGIN - 14, size: 16, font: fonts.bold, color: INK });
+  const sheetCount = input.mockup ? 2 : 1;
   artwork.draw(sheet, ox, oy, drawW, drawH);
   sheet.drawRectangle({ x: ox, y: oy, width: drawW, height: drawH, borderColor: LINE, borderWidth: 0.5 });
 
@@ -270,7 +342,7 @@ export async function buildProofPdf(input: ProofPdfInput): Promise<Uint8Array> {
   const barReal = scaleBarLengthMm(scale, 60);
   const barLen = mmToPt(barReal / scale);
   const bx = area.x;
-  const by = MARGIN + mmToPt(6);
+  const by = MARGIN + STRIP_H + mmToPt(16);
   const segments = 4;
   for (let i = 0; i < segments; i++) {
     sheet.drawRectangle({
@@ -289,26 +361,22 @@ export async function buildProofPdf(input: ProofPdfInput): Promise<Uint8Array> {
   const scaleText = `Scale 1:${scale} at A3`;
   sheet.drawText(scaleText, { x: bx + barLen + 24, y: by, size: 8, font: fonts.bold, color: INK });
 
-  drawSidebar(sheet, fonts, input.titleBlock, logo, scaleText.toUpperCase());
+  drawJobNotes(sheet, fonts, input.titleBlock, input.jobTitle, null);
+  drawStrip(sheet, fonts, input.titleBlock, logo, 1, sheetCount);
 
   // ---- Page 2: mock-up on the site photo (indicative only)
   if (input.mockup) {
     const photo = await embedImage(doc, input.mockup.photo.bytes, "site photo");
     const page = doc.addPage([A3.w, A3.h]);
-    page.drawText("Mock-up on site photo (for illustration, not to scale)", {
-      x: MARGIN,
-      y: A3.h - MARGIN - 14,
-      size: 14,
-      font: fonts.bold,
-      color: INK,
-    });
-    const maxW = A3.w - 2 * MARGIN - SIDEBAR - mmToPt(8);
-    const maxH = A3.h - 2 * MARGIN - mmToPt(14);
+    const notesBottom = drawJobNotes(page, fonts, input.titleBlock, input.jobTitle, "MOCK-UP ON SITE PHOTO (FOR ILLUSTRATION, NOT TO SCALE)");
+    const floor = MARGIN + STRIP_H + mmToPt(14);
+    const maxW = A3.w - 2 * MARGIN;
+    const maxH = Math.min(notesBottom - 6, A3.h - MARGIN - mmToPt(30)) - floor;
     const ratio = Math.min(maxW / photo.width, maxH / photo.height);
     const pw = photo.width * ratio;
     const ph = photo.height * ratio;
     const px = MARGIN + (maxW - pw) / 2;
-    const py = MARGIN + (maxH - ph) / 2;
+    const py = floor + (maxH - ph) / 2;
     page.drawImage(photo, { x: px, y: py, width: pw, height: ph });
     const { x, y, width, rotation } = input.mockup.placement;
     const aw = width * pw;
@@ -319,7 +387,7 @@ export async function buildProofPdf(input: ProofPdfInput): Promise<Uint8Array> {
     const phi = (-rotation * Math.PI) / 180;
     const topLeft = { x: px + x * pw, y: py + ph - y * ph };
     artwork.draw(page, topLeft.x + ah * Math.sin(phi), topLeft.y - ah * Math.cos(phi), aw, ah, -rotation);
-    drawSidebar(page, fonts, input.titleBlock, logo, "MOCK-UP");
+    drawStrip(page, fonts, input.titleBlock, logo, 2, sheetCount);
   }
 
   // ---- Last page: artwork at exact full size
