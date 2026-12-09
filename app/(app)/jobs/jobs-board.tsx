@@ -20,6 +20,8 @@ export type BoardJob = {
   customerName: string;
   assignedTo: string | null;
   assignedName: string | null;
+  /** Quote total incl. tax, ready to show. Null when there's no quote or the viewer can't see prices. */
+  quoteTotal: string | null;
 };
 
 export function JobsBoard({
@@ -203,6 +205,7 @@ function JobCard({
         <span className="font-semibold">{job.title}</span>
         <span className="text-sm text-muted">{job.customerName}</span>
       </Link>
+      {job.quoteTotal ? <p className="text-sm font-semibold">Quote {job.quoteTotal}</p> : null}
       {job.dueDate || job.assignedName ? (
         <p className="text-sm text-muted">
           {job.dueDate ? `Due ${job.dueDate}` : ""}

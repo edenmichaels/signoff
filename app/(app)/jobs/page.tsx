@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { formatMoney } from "@/lib/calc/money";
 import { requireShop } from "@/lib/data/session";
+import { loadQuoteTotals, type JobQuoteTotal } from "@/lib/quotes/load";
 import { can } from "@/lib/shops/roles";
 import { createClient } from "@/lib/supabase/server";
 import { JobsBoard, type BoardJob } from "./jobs-board";
@@ -10,7 +12,7 @@ export const metadata: Metadata = { title: "Jobs" };
 export default async function JobsPage() {
   const { active } = await requireShop();
   const supabase = await createClient();
-  const [{ data: jobs }, { data: members }] = await Promise.all([
+  const [{ data: jobs }, { data: members }, quoteTotals] = await Promise.all([
     supabase
       .from("jobs")
       .select("id, job_number, title, status, due_date, assigned_to, customer:customers(name)")
@@ -18,19 +20,24 @@ export default async function JobsPage() {
       .order("created_at", { ascending: false })
       .limit(500),
     supabase.from("shop_members").select("user_id, email").eq("shop_id", active.shop.id),
+    can.manageQuotes(active.role) ? loadQuoteTotals(supabase, active.shop) : Promise.resolve(new Map<string, JobQuoteTotal>()),
   ]);
 
   const people = Object.fromEntries((members ?? []).map((m) => [m.user_id, m.email ?? "Team member"]));
-  const boardJobs: BoardJob[] = (jobs ?? []).map((j) => ({
-    id: j.id,
-    jobNumber: j.job_number,
-    title: j.title,
-    status: j.status,
-    dueDate: j.due_date,
-    customerName: j.customer?.name ?? "",
-    assignedTo: j.assigned_to,
-    assignedName: j.assigned_to ? (people[j.assigned_to] ?? "Team member") : null,
-  }));
+  const boardJobs: BoardJob[] = (jobs ?? []).map((j) => {
+    const quote = quoteTotals.get(j.id);
+    return {
+      id: j.id,
+      jobNumber: j.job_number,
+      title: j.title,
+      status: j.status,
+      dueDate: j.due_date,
+      customerName: j.customer?.name ?? "",
+      assignedTo: j.assigned_to,
+      assignedName: j.assigned_to ? (people[j.assigned_to] ?? "Team member") : null,
+      quoteTotal: quote ? `${formatMoney(quote.totalMinor, active.shop.currency)}${quote.complete ? "" : " (not all priced)"}` : null,
+    };
+  });
 
   return (
     <main className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-4 px-4 py-6">

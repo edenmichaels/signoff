@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { formatMoney } from "@/lib/calc/money";
 import { getJobFormOptions } from "@/lib/data/job-options";
 import { requireShop } from "@/lib/data/session";
 import { JOB_STATUS_LABELS } from "@/lib/jobs/status";
+import { loadQuoteTotals } from "@/lib/quotes/load";
 import { can } from "@/lib/shops/roles";
 import { createClient } from "@/lib/supabase/server";
 import { updateJob } from "../actions";
@@ -58,16 +60,23 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
   const answers = (events ?? []).filter((e) => e.action !== "viewed");
   const views = (events ?? []).filter((e) => e.action === "viewed");
   const options = editable ? await getJobFormOptions(active.shop.id) : null;
+  const quote = can.manageQuotes(active.role) ? (await loadQuoteTotals(supabase, active.shop, job.id)).get(job.id) : undefined;
 
   return (
     <main className="page">
       <div className="flex flex-col gap-1">
         <p className="font-heading font-bold text-accent">{job.job_number}</p>
         <h1 className="page-title">{job.title}</h1>
-        <p>
+        <p className="flex flex-wrap items-center gap-2">
           <span className="rounded-full bg-stone-200 px-3 py-1 text-sm font-semibold">
             {JOB_STATUS_LABELS[job.status]}
           </span>
+          {quote ? (
+            <a href="#quote-h" className="rounded-full border border-line px-3 py-1 text-sm font-semibold hover:border-accent">
+              Quote {formatMoney(quote.totalMinor, active.shop.currency)}
+              {quote.complete ? "" : " (not all priced)"}
+            </a>
+          ) : null}
         </p>
       </div>
 

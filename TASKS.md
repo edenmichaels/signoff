@@ -10,4 +10,4 @@ Quoting MVP. Proofs, approval and materials already exist; quotes don't yet. Eac
 - [x] 5b. Quote pricing and live total: material cost counted like "Work out materials" (the line's product gives sheets / roll metres / lengths with waste, × saved price), vinyl m² priced from a vinyl product picked on the line (small change to `quote_lines`), plus labour, markup and tax from task 1's maths. Plain-language errors.
 - [x] 6. Fill a quote from the proof: "Use proof sizes" pre-fills lines from the latest proof's signs and materials.
 - [x] 7. Quote PDF: one-page A4 quote (shop logo, customer, lines, tax, total) using the existing pdf-lib setup.
-- [ ] 8. Show the quote total on the job page and jobs board card, so staff see the price next to approval status.
+- [x] 8. Show the quote total on the job page and jobs board card, so staff see the price next to approval status.

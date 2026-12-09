@@ -1,7 +1,6 @@
 import { formatMoney } from "@/lib/calc/money";
 import { formatLength } from "@/lib/calc/units";
-import { quoteTotals } from "@/lib/calc/quote";
-import { quoteMaterials, type PricedProduct } from "@/lib/calc/quote-lines";
+import { PRICED_PRODUCT_COLUMNS, priceQuote, toPricedProduct } from "@/lib/quotes/totals";
 import { can, type Role } from "@/lib/shops/roles";
 import type { Tables } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
@@ -24,26 +23,11 @@ export async function QuoteSection({ job, role, shop }: { job: QuoteJob; role: R
       .maybeSingle(),
     supabase
       .from("products")
-      .select(
-        "id, name, active, price_minor, price_unit, roll_width_mm, roll_length_m, sheet_w_mm, sheet_h_mm, length_mm, category:material_categories(name, sold_by, default_waste_pct)",
-      )
+      .select(PRICED_PRODUCT_COLUMNS)
       .eq("shop_id", shop.id)
       .order("name"),
   ]);
-  const num = (v: number | null) => (v === null ? null : Number(v));
-  const products: PricedProduct[] = (productRows ?? []).map((p) => ({
-    id: p.id,
-    name: p.name,
-    soldBy: p.category?.sold_by ?? "unit",
-    priceUnit: p.price_unit,
-    wastePct: Number(p.category?.default_waste_pct ?? 0),
-    rollWidthMm: num(p.roll_width_mm),
-    rollLengthM: num(p.roll_length_m),
-    sheetWMm: num(p.sheet_w_mm),
-    sheetHMm: num(p.sheet_h_mm),
-    lengthMm: num(p.length_mm),
-    priceMinor: p.price_minor,
-  }));
+  const products = (productRows ?? []).map(toPricedProduct);
   const inUse = new Set((quote?.quote_lines ?? []).flatMap((l) => [l.product_id, l.vinyl_product_id]));
   const options: ProductOption[] = (productRows ?? [])
     .filter((p) => p.active || inUse.has(p.id))
@@ -64,29 +48,7 @@ export async function QuoteSection({ job, role, shop }: { job: QuoteJob; role: R
       labour_hours: Number(l.labour_hours),
     }));
 
-  const priced = quoteMaterials(
-    lines.map((l) => ({
-      signType: l.sign_type,
-      widthMm: l.width_mm,
-      heightMm: l.height_mm,
-      qty: l.qty,
-      productId: l.product_id,
-      vinylM2: l.vinyl_m2,
-      vinylProductId: l.vinyl_product_id,
-    })),
-    products,
-    { kerfMm: Number(shop.kerf_mm) },
-  );
-  const totals =
-    quote && lines.length
-      ? quoteTotals({
-          materials: priced.materials,
-          labourHours: lines.reduce((sum, l) => sum + l.labour_hours, 0),
-          labourRateMinor: quote.labour_rate_minor,
-          markupPct: Number(quote.markup_pct),
-          taxRatePct: Number(quote.tax_rate),
-        })
-      : null;
+  const priced = quote ? priceQuote(quote, products, { kerfMm: Number(shop.kerf_mm) }) : null;
   const money = (minor: number) => formatMoney(minor, shop.currency);
   const ratesOutOfDate =
     !!quote &&
@@ -95,7 +57,7 @@ export async function QuoteSection({ job, role, shop }: { job: QuoteJob; role: R
       Number(quote.tax_rate) !== Number(shop.tax_rate));
 
   const logoUrl =
-    totals && shop.logo_path ? ((await supabase.storage.from("shop-assets").createSignedUrl(shop.logo_path, 60 * 60)).data?.signedUrl ?? null) : null;
+    priced && shop.logo_path ? ((await supabase.storage.from("shop-assets").createSignedUrl(shop.logo_path, 60 * 60)).data?.signedUrl ?? null) : null;
 
   return (
     <section aria-labelledby="quote-h" className="flex flex-col gap-3">
@@ -103,25 +65,25 @@ export async function QuoteSection({ job, role, shop }: { job: QuoteJob; role: R
         Quote
       </h2>
       <QuoteLines jobId={jobId} units={shop.units} lines={lines} products={options} />
-      {quote && totals ? (
+      {quote && priced ? (
         <div className="card flex flex-col gap-2" aria-label="Quote total">
           <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1">
             <dt>Materials (at cost)</dt>
-            <dd className="text-right">{money(totals.materialCostMinor)}</dd>
+            <dd className="text-right">{money(priced.totals.materialCostMinor)}</dd>
             <dt>Markup on materials ({Number(quote.markup_pct)}%)</dt>
-            <dd className="text-right">{money(totals.markupMinor)}</dd>
+            <dd className="text-right">{money(priced.totals.markupMinor)}</dd>
             <dt>
-              Labour ({lines.reduce((sum, l) => sum + l.labour_hours, 0)} h at {money(quote.labour_rate_minor)}/h)
+              Labour ({priced.labourHours} h at {money(quote.labour_rate_minor)}/h)
             </dt>
-            <dd className="text-right">{money(totals.labourMinor)}</dd>
+            <dd className="text-right">{money(priced.totals.labourMinor)}</dd>
             <dt className="font-semibold">Subtotal</dt>
-            <dd className="text-right font-semibold">{money(totals.subtotalMinor)}</dd>
+            <dd className="text-right font-semibold">{money(priced.totals.subtotalMinor)}</dd>
             <dt>
               {shop.tax_name} ({Number(quote.tax_rate)}%)
             </dt>
-            <dd className="text-right">{money(totals.taxMinor)}</dd>
+            <dd className="text-right">{money(priced.totals.taxMinor)}</dd>
             <dt className="font-heading text-lg font-bold">Total</dt>
-            <dd className="text-right font-heading text-lg font-bold">{money(totals.totalMinor)}</dd>
+            <dd className="text-right font-heading text-lg font-bold">{money(priced.totals.totalMinor)}</dd>
           </dl>
           {priced.notes.length ? (
             <div role="note" className="rounded-lg border border-danger px-3 py-2 text-danger">
@@ -146,9 +108,9 @@ export async function QuoteSection({ job, role, shop }: { job: QuoteJob; role: R
                 material: l.material_name,
               })),
               totals: {
-                subtotal: money(totals.subtotalMinor),
-                tax: money(totals.taxMinor),
-                total: money(totals.totalMinor),
+                subtotal: money(priced.totals.subtotalMinor),
+                tax: money(priced.totals.taxMinor),
+                total: money(priced.totals.totalMinor),
                 taxLabel: `${shop.tax_name} (${Number(quote.tax_rate)}%)`,
               },
             }}
