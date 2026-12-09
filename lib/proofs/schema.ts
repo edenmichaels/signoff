@@ -2,12 +2,12 @@ import { z } from "zod";
 import { toMm, type Units } from "@/lib/calc/units";
 import { optionalText, requiredText, optionalUuid } from "@/lib/forms";
 
-const length = (label: string) =>
+export const length = (label: string) =>
   z.coerce
     .number({ error: `${label} must be a number.` })
     .gt(0, { error: `${label} must be more than 0.` });
 
-const MAX_MM = 100_000;
+export const MAX_MM = 100_000;
 
 export const sizeSchema = (units: Units) =>
   z
