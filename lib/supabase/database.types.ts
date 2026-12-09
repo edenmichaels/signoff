@@ -329,19 +329,25 @@ isOneToOne: false
                   ]
                 },"quote_lines": {
                   Row: {
-                    "created_at": string,"height_mm": number,"id": string,"labour_hours": number,"material_name": string,"position": number,"product_id": string | null,"qty": number,"quote_id": string,"shop_id": string,"sign_type": string,"updated_at": string,"vinyl_m2": number,"width_mm": number
+                    "created_at": string,"height_mm": number,"id": string,"labour_hours": number,"material_name": string,"position": number,"product_id": string | null,"qty": number,"quote_id": string,"shop_id": string,"sign_type": string,"updated_at": string,"vinyl_m2": number,"vinyl_product_id": string | null,"width_mm": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"height_mm": number,"id"?: string,"labour_hours"?: number,"material_name": string,"position"?: number,"product_id"?: string | null,"qty": number,"quote_id": string,"shop_id": string,"sign_type": string,"updated_at"?: string,"vinyl_m2"?: number,"width_mm": number
+                    "created_at"?: string,"height_mm": number,"id"?: string,"labour_hours"?: number,"material_name": string,"position"?: number,"product_id"?: string | null,"qty": number,"quote_id": string,"shop_id": string,"sign_type": string,"updated_at"?: string,"vinyl_m2"?: number,"vinyl_product_id"?: string | null,"width_mm": number
                   }
                   Update: {
-                    "created_at"?: string,"height_mm"?: number,"id"?: string,"labour_hours"?: number,"material_name"?: string,"position"?: number,"product_id"?: string | null,"qty"?: number,"quote_id"?: string,"shop_id"?: string,"sign_type"?: string,"updated_at"?: string,"vinyl_m2"?: number,"width_mm"?: number
+                    "created_at"?: string,"height_mm"?: number,"id"?: string,"labour_hours"?: number,"material_name"?: string,"position"?: number,"product_id"?: string | null,"qty"?: number,"quote_id"?: string,"shop_id"?: string,"sign_type"?: string,"updated_at"?: string,"vinyl_m2"?: number,"vinyl_product_id"?: string | null,"width_mm"?: number
                   }
                   Relationships: [
                     {
       foreignKeyName: "quote_lines_product_id_shop_id_fkey"
       columns: ["product_id","shop_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id","shop_id"]
+    },{
+      foreignKeyName: "quote_lines_vinyl_product_fk"
+      columns: ["vinyl_product_id","shop_id"]
 isOneToOne: false
       referencedRelation: "products"
       referencedColumns: ["id","shop_id"]

@@ -22,6 +22,7 @@ describe("quote line form check", () => {
       product_id: null,
       material_name: "3 mm ACM",
       vinyl_m2: 1.44,
+      vinyl_product_id: null,
       labour_hours: 2.5,
       width_mm: 2400,
       height_mm: 600,

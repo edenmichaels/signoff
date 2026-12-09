@@ -1,10 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useActionState, useState, useTransition } from "react";
+import { useActionState, useRef, useState, useTransition } from "react";
 import { Field, FormMessage, SubmitButton, type FormState } from "@/components/form";
 import { formatLength, fromMm, type Units } from "@/lib/calc/units";
-import { deleteQuoteLine, saveQuoteLine } from "./quote-actions";
+import { deleteQuoteLine, saveQuoteLine, applyCurrentRates } from "./quote-actions";
 
 export type QuoteLine = {
   id: string;
@@ -12,14 +12,18 @@ export type QuoteLine = {
   width_mm: number;
   height_mm: number;
   qty: number;
+  product_id: string | null;
   material_name: string;
   vinyl_m2: number;
+  vinyl_product_id: string | null;
   labour_hours: number;
 };
 
+export type ProductOption = { id: string; name: string; category: string; isRoll: boolean };
+
 const round = (n: number) => Math.round(n * 100) / 100;
 
-export function QuoteLines({ jobId, units, lines }: { jobId: string; units: Units; lines: QuoteLine[] }) {
+export function QuoteLines({ jobId, units, lines, products }: { jobId: string; units: Units; lines: QuoteLine[]; products: ProductOption[] }) {
   const [adding, setAdding] = useState(false);
   return (
     <div className="flex flex-col gap-2">
@@ -27,7 +31,7 @@ export function QuoteLines({ jobId, units, lines }: { jobId: string; units: Unit
         <ul className="flex flex-col gap-2">
           {lines.map((line) => (
             <li key={line.id}>
-              <LineCard jobId={jobId} units={units} line={line} />
+              <LineCard jobId={jobId} units={units} line={line} products={products} />
             </li>
           ))}
         </ul>
@@ -36,7 +40,7 @@ export function QuoteLines({ jobId, units, lines }: { jobId: string; units: Unit
       )}
       {adding ? (
         <div className="card">
-          <LineForm jobId={jobId} units={units} onDone={() => setAdding(false)} />
+          <LineForm jobId={jobId} units={units} products={products} onDone={() => setAdding(false)} />
         </div>
       ) : (
         <div>
@@ -49,7 +53,7 @@ export function QuoteLines({ jobId, units, lines }: { jobId: string; units: Unit
   );
 }
 
-function LineCard({ jobId, units, line }: { jobId: string; units: Units; line: QuoteLine }) {
+function LineCard({ jobId, units, line, products }: { jobId: string; units: Units; line: QuoteLine; products: ProductOption[] }) {
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -57,10 +61,11 @@ function LineCard({ jobId, units, line }: { jobId: string; units: Units; line: Q
   if (editing) {
     return (
       <div className="card">
-        <LineForm jobId={jobId} units={units} line={line} onDone={() => setEditing(false)} />
+        <LineForm jobId={jobId} units={units} line={line} products={products} onDone={() => setEditing(false)} />
       </div>
     );
   }
+  const vinylName = products.find((p) => p.id === line.vinyl_product_id)?.name;
   return (
     <div className="card flex flex-wrap items-start justify-between gap-2">
       <div>
@@ -71,7 +76,7 @@ function LineCard({ jobId, units, line }: { jobId: string; units: Units; line: Q
           {formatLength(line.width_mm, units)} × {formatLength(line.height_mm, units)}, {line.material_name}
         </p>
         <p className="text-sm text-muted">
-          Vinyl {line.vinyl_m2} m² · Labour {line.labour_hours} h
+          Vinyl {line.vinyl_m2} m²{vinylName ? ` (${vinylName})` : ""} · Labour {line.labour_hours} h
         </p>
         {error ? (
           <p role="alert" className="text-sm text-danger">
@@ -103,13 +108,48 @@ function LineCard({ jobId, units, line }: { jobId: string; units: Units; line: Q
   );
 }
 
-function LineForm({ jobId, units, line, onDone }: { jobId: string; units: Units; line?: QuoteLine; onDone: () => void }) {
+function ProductSelect({
+  id,
+  name,
+  products,
+  defaultValue,
+  emptyLabel,
+  onPick,
+}: {
+  id: string;
+  name: string;
+  products: ProductOption[];
+  defaultValue: string;
+  emptyLabel: string;
+  onPick?: (p: ProductOption | undefined) => void;
+}) {
+  return (
+    <select id={id} name={name} className="field" defaultValue={defaultValue} onChange={(e) => onPick?.(products.find((p) => p.id === e.target.value))}>
+      <option value="">{emptyLabel}</option>
+      {[...new Set(products.map((p) => p.category))].map((cat) => (
+        <optgroup key={cat} label={cat}>
+          {products
+            .filter((p) => p.category === cat)
+            .map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+        </optgroup>
+      ))}
+    </select>
+  );
+}
+
+function LineForm({ jobId, units, line, products, onDone }: { jobId: string; units: Units; line?: QuoteLine; products: ProductOption[]; onDone: () => void }) {
+  const nameRef = useRef<HTMLInputElement>(null);
   const [state, action] = useActionState<FormState, FormData>(async (prev, form) => {
     const result = await saveQuoteLine(jobId, line?.id ?? null, prev, form);
     if (result.ok) onDone();
     return result;
   }, {});
   const px = `quote-${line?.id ?? "new"}`;
+  const rolls = products.filter((p) => p.isRoll);
   return (
     <form action={action} className="flex flex-col gap-3" noValidate>
       <FormMessage state={state} />
@@ -119,10 +159,46 @@ function LineForm({ jobId, units, line, onDone }: { jobId: string; units: Units;
         <Field idPrefix={px} name="height" label={`Height (${units})`} required inputMode="decimal" state={state} defaultValue={line ? round(fromMm(line.height_mm, units)) : ""} />
         <Field idPrefix={px} name="qty" label="Qty" required inputMode="numeric" state={state} defaultValue={line?.qty ?? 1} />
       </div>
-      <div className="grid gap-3 sm:grid-cols-[2fr_1fr_1fr]">
-        <Field idPrefix={px} name="material_name" label="Material" required state={state} defaultValue={line?.material_name ?? ""} hint="e.g. 3 mm ACM" />
-        <Field idPrefix={px} name="vinyl_m2" label="Vinyl (m²)" inputMode="decimal" state={state} defaultValue={line?.vinyl_m2 ?? ""} hint="Leave blank if none" />
-        <Field idPrefix={px} name="labour_hours" label="Labour (hours)" inputMode="decimal" state={state} defaultValue={line?.labour_hours ?? ""} hint="Leave blank if none" />
+      <div className="grid gap-3 sm:grid-cols-2">
+        {products.length > 0 ? (
+          <Field idPrefix={px} name="product_id" label="Material from your list" state={state} hint="Gets priced from your saved buy price">
+            <ProductSelect
+              id={`${px}-product_id`}
+              name="product_id"
+              products={products}
+              defaultValue={state.values?.product_id ?? line?.product_id ?? ""}
+              emptyLabel="Not on the list (won't be priced)"
+              onPick={(p) => {
+                if (p && nameRef.current) nameRef.current.value = p.name;
+              }}
+            />
+          </Field>
+        ) : null}
+        <Field
+          idPrefix={px}
+          name="material_name"
+          label="Material name"
+          required={products.length === 0}
+          state={state}
+          defaultValue={line?.material_name ?? ""}
+          hint="What the customer sees, e.g. 3 mm ACM white"
+          ref={nameRef}
+        />
+      </div>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <Field idPrefix={px} name="vinyl_m2" label="Vinyl for this line (m²)" inputMode="decimal" state={state} defaultValue={line?.vinyl_m2 || ""} hint="All signs on the line together. Blank if none" />
+        {rolls.length > 0 ? (
+          <Field idPrefix={px} name="vinyl_product_id" label="Which vinyl" state={state}>
+            <ProductSelect
+              id={`${px}-vinyl_product_id`}
+              name="vinyl_product_id"
+              products={rolls}
+              defaultValue={state.values?.vinyl_product_id ?? line?.vinyl_product_id ?? ""}
+              emptyLabel="Choose a vinyl"
+            />
+          </Field>
+        ) : null}
+        <Field idPrefix={px} name="labour_hours" label="Labour for this line (hours)" inputMode="decimal" state={state} defaultValue={line?.labour_hours || ""} hint="Design, production and install. Blank if none" />
       </div>
       <div className="flex gap-2">
         <SubmitButton>{line ? "Save line" : "Add line"}</SubmitButton>
@@ -131,5 +207,41 @@ function LineForm({ jobId, units, line, onDone }: { jobId: string; units: Units;
         </button>
       </div>
     </form>
+  );
+}
+
+export function RatesNote({ jobId, outOfDate, noLabourRate, taxName }: { jobId: string; outOfDate: boolean; noLabourRate: boolean; taxName: string }) {
+  const [pending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
+  return (
+    <div className="flex flex-col gap-2 text-sm text-muted">
+      <p>Buy prices are today&apos;s, ex {taxName}. Labour rate, markup and tax are the ones from when this quote was started.</p>
+      {noLabourRate && !outOfDate ? <p>The labour rate is 0. Set it in Settings, then come back and use the new rates.</p> : null}
+      {outOfDate ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <p>Your Settings have different rates now.</p>
+          <button
+            type="button"
+            className="btn-secondary"
+            disabled={pending}
+            onClick={() =>
+              startTransition(async () => {
+                const result = await applyCurrentRates(jobId);
+                if (result.ok) router.refresh();
+                else setError(result.message);
+              })
+            }
+          >
+            Use today&apos;s rates
+          </button>
+        </div>
+      ) : null}
+      {error ? (
+        <p role="alert" className="text-danger">
+          {error}
+        </p>
+      ) : null}
+    </div>
   );
 }

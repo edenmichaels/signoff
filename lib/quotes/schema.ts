@@ -27,6 +27,7 @@ export const quoteLineSchema = (units: Units) =>
       product_id: optionalUuid,
       material_name: requiredText("Material", 160),
       vinyl_m2: amountOrZero("Vinyl m²", 10_000),
+      vinyl_product_id: optionalUuid,
       labour_hours: amountOrZero("Labour hours", 1_000),
     })
     .transform(({ width, height, ...rest }) => ({

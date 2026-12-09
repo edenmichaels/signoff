@@ -177,7 +177,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
         </section>
       ) : null}
 
-      <QuoteSection jobId={job.id} role={active.role} units={active.shop.units} />
+      <QuoteSection jobId={job.id} role={active.role} shop={active.shop} />
 
       <MaterialsSection job={job} role={active.role} currency={active.shop.currency} />
 

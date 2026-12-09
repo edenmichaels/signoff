@@ -29,6 +29,11 @@ export async function saveQuoteLine(jobId: string, lineId: string | null, _prev:
   const { user, supabase, quoteId } = await officeContext(jobId);
   const shop = user.active.shop;
   const values = formToObject(form);
+  if (values.product_id && !values.material_name?.trim()) {
+    // Picked from the product list: use the product's name.
+    const { data: product } = await supabase.from("products").select("name").eq("id", values.product_id).maybeSingle();
+    if (product) values.material_name = product.name;
+  }
   const parsed = quoteLineSchema(shop.units).safeParse(values);
   if (!parsed.success) return { ok: false, message: "Check the line details.", errors: fieldErrors(parsed.error), values };
 
@@ -54,6 +59,20 @@ export async function saveQuoteLine(jobId: string, lineId: string | null, _prev:
   }
   revalidatePath(`/jobs/${jobId}`);
   return { ok: true, message: lineId ? "Line saved." : "Line added." };
+}
+
+/** Replaces the quote's labour rate, markup and tax rate with the ones in Settings now. */
+export async function applyCurrentRates(jobId: string): Promise<QuoteResult> {
+  const { user, supabase, quoteId } = await officeContext(jobId);
+  if (!quoteId) return { ok: false, message: "This job has no quote yet. Add a line first." };
+  const shop = user.active.shop;
+  const { error } = await supabase
+    .from("quotes")
+    .update({ labour_rate_minor: shop.labour_rate_minor, markup_pct: shop.markup_pct, tax_rate: shop.tax_rate })
+    .eq("id", quoteId);
+  if (error) return { ok: false, message: friendlyDbError(error.message) };
+  revalidatePath(`/jobs/${jobId}`);
+  return { ok: true };
 }
 
 export async function deleteQuoteLine(jobId: string, lineId: string): Promise<QuoteResult> {
