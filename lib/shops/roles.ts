@@ -23,4 +23,5 @@ export const can = {
   editProofs: (r: Role) => r !== "installer",
   seeMaterials: (r: Role) => r !== "installer",
   manageMaterials: (r: Role) => r === "owner" || r === "office",
+  manageQuotes: (r: Role) => r === "owner" || r === "office",
 };

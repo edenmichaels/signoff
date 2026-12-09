@@ -10,6 +10,7 @@ import { updateJob } from "../actions";
 import { createProof } from "./proofs/actions";
 import { JobForm } from "../job-form";
 import { MaterialsSection } from "./materials-section";
+import { QuoteSection } from "./quote-section";
 
 const PROOF_STATUS_LABELS = {
   draft: "Draft",
@@ -176,6 +177,8 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
         </section>
       ) : null}
 
+      <QuoteSection jobId={job.id} role={active.role} units={active.shop.units} />
+
       <MaterialsSection job={job} role={active.role} currency={active.shop.currency} />
 
       {editable && options ? (
@@ -193,7 +196,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
       ) : null}
 
       <section className="card text-muted" aria-label="Coming soon">
-        Quotes, install and photos will appear here in later phases.
+        Install and photos will appear here in later phases.
       </section>
     </main>
   );
