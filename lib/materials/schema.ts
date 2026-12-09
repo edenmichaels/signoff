@@ -34,6 +34,12 @@ export const supplierSchema = z.object({
   website: optionalText(300),
   address: optionalText(500),
   notes: optionalText(2000),
+  /** Set when the supplier was picked from the map finder. */
+  osm_id: z
+    .string()
+    .optional()
+    .transform((v) => (v ? v : null))
+    .pipe(z.string().regex(/^(node|way|relation)\/\d+$/, { error: "Bad map listing." }).nullable()),
 });
 export type SupplierInput = z.infer<typeof supplierSchema>;
 

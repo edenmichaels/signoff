@@ -467,14 +467,14 @@ isOneToOne: false
                   ]
                 },"suppliers": {
                   Row: {
-                    "address": string | null,"branch": string | null,"created_at": string,"email": string,"id": string,"name": string,"notes": string | null,"phone": string,"shop_id": string,"source": Database["public"]['Enums']["supplier_source"],"updated_at": string,"website": string | null
+                    "address": string | null,"branch": string | null,"created_at": string,"email": string,"favourite": boolean,"id": string,"name": string,"notes": string | null,"osm_id": string | null,"phone": string,"shop_id": string,"source": Database["public"]['Enums']["supplier_source"],"updated_at": string,"website": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"branch"?: string | null,"created_at"?: string,"email": string,"id"?: string,"name": string,"notes"?: string | null,"phone": string,"shop_id": string,"source"?: Database["public"]['Enums']["supplier_source"],"updated_at"?: string,"website"?: string | null
+                    "address"?: string | null,"branch"?: string | null,"created_at"?: string,"email": string,"favourite"?: boolean,"id"?: string,"name": string,"notes"?: string | null,"osm_id"?: string | null,"phone": string,"shop_id": string,"source"?: Database["public"]['Enums']["supplier_source"],"updated_at"?: string,"website"?: string | null
                   }
                   Update: {
-                    "address"?: string | null,"branch"?: string | null,"created_at"?: string,"email"?: string,"id"?: string,"name"?: string,"notes"?: string | null,"phone"?: string,"shop_id"?: string,"source"?: Database["public"]['Enums']["supplier_source"],"updated_at"?: string,"website"?: string | null
+                    "address"?: string | null,"branch"?: string | null,"created_at"?: string,"email"?: string,"favourite"?: boolean,"id"?: string,"name"?: string,"notes"?: string | null,"osm_id"?: string | null,"phone"?: string,"shop_id"?: string,"source"?: Database["public"]['Enums']["supplier_source"],"updated_at"?: string,"website"?: string | null
                   }
                   Relationships: [
                     {

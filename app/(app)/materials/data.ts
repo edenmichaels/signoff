@@ -11,7 +11,7 @@ export async function productFormData() {
   const supabase = await createClient();
   const [{ data: categories }, { data: suppliers }] = await Promise.all([
     supabase.from("material_categories").select("id, name, group, sold_by").eq("shop_id", active.shop.id).order("sort"),
-    supabase.from("suppliers").select("id, name").eq("shop_id", active.shop.id).order("name"),
+    supabase.from("suppliers").select("id, name").eq("shop_id", active.shop.id).order("favourite", { ascending: false }).order("name"),
   ]);
   return { active, supabase, categories: categories ?? [], suppliers: suppliers ?? [] };
 }

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { requireShop } from "@/lib/data/session";
 import { can } from "@/lib/shops/roles";
 import { createClient } from "@/lib/supabase/server";
+import { setFavourite } from "../actions";
 
 export const metadata: Metadata = { title: "Suppliers" };
 
@@ -13,8 +14,9 @@ export default async function SuppliersPage() {
   const supabase = await createClient();
   const { data: suppliers } = await supabase
     .from("suppliers")
-    .select("id, name, branch, phone, email, products(count)")
+    .select("id, name, branch, phone, email, favourite, products(count)")
     .eq("shop_id", active.shop.id)
+    .order("favourite", { ascending: false })
     .order("name");
 
   return (
@@ -25,6 +27,9 @@ export default async function SuppliersPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="page-title">Suppliers</h1>
         <div className="flex gap-2">
+          <Link href="/materials/suppliers/find" className="btn-secondary">
+            Find suppliers nearby
+          </Link>
           <Link href="/materials/import" className="btn-secondary">
             Import from a spreadsheet
           </Link>
@@ -38,6 +43,9 @@ export default async function SuppliersPage() {
           <table className="table">
             <thead>
               <tr>
+                <th>
+                  <span className="sr-only">Favourite</span>
+                </th>
                 <th>Supplier</th>
                 <th>Phone</th>
                 <th>Orders email</th>
@@ -47,6 +55,18 @@ export default async function SuppliersPage() {
             <tbody>
               {suppliers.map((s) => (
                 <tr key={s.id}>
+                  <td>
+                    <form action={setFavourite.bind(null, s.id, !s.favourite)}>
+                      <button
+                        type="submit"
+                        className={`text-2xl leading-none ${s.favourite ? "text-amber-500" : "text-stone-400 hover:text-amber-500"}`}
+                        aria-label={s.favourite ? `Unstar ${s.name}` : `Star ${s.name} as a favourite`}
+                        aria-pressed={s.favourite}
+                      >
+                        {s.favourite ? "★" : "☆"}
+                      </button>
+                    </form>
+                  </td>
                   <td>
                     <Link href={`/materials/suppliers/${s.id}`} className="font-semibold text-accent underline-offset-2 hover:underline">
                       {s.name}
@@ -72,7 +92,7 @@ export default async function SuppliersPage() {
       ) : (
         <div className="card text-center">
           <p className="font-semibold">No suppliers yet.</p>
-          <p className="text-muted">Add the places you buy vinyl, ACM and fixings from, with a phone number and orders email.</p>
+          <p className="text-muted">Add the places you buy vinyl, ACM and fixings from, with a phone number and orders email, or find them nearby on the map.</p>
         </div>
       )}
     </main>

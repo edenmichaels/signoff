@@ -1,8 +1,8 @@
 # SignOff progress
 
-## Current phase: 4 (Materials and ordering), built on branch `phase-4-materials`, waiting for Eden
+## Current: Phases 3 and 4 live (2026-12-09). Extra: nearby supplier finder on branch `supplier-finder`, waiting for Eden
 
-Phases 0, 1 and 2 are done and live. Phase 3 (approval links) and Phase 4 are finished on their branches and **not yet merged or applied to the real database**. Phase 4 is built on top of Phase 3, so they go live together.
+Phases 0 to 4 are live. Eden asked for a supplier finder by postcode and radius; it's built on its own branch, not live yet.
 
 ### Phase 0 (Setup): DONE 2026-12-07
 Live at https://signoff-sq88.vercel.app. Eden signed in there with an email link.
@@ -65,10 +65,17 @@ Live at https://signoff-sq88.vercel.app. Eden signed in there with an email link
 - Database: migration `20261210000000_phase4_materials.sql` (material_categories, suppliers, products, material_orders, material_order_lines, job_materials, jobs.is_outdoor/is_curved, shops.kerf_mm).
 - Tests: 177 unit, 58 database, 6 full browser tests (including "approving a proof produces a correct order list").
 
+### Extra: Nearby supplier finder. Built on branch `supplier-finder`, not live yet.
+- Suppliers > Find suppliers nearby: postcode, distance (5 to 100 km) and type (sign supplies, acrylic/plastics, aluminium/metal, print/display). Lists matching businesses from OpenStreetMap, nearest first, with phone, website and address when the map has them, plus a button that runs the same search in Google Maps.
+- "Save" fills in a new supplier from the map; the orders email still has to be typed. Saved ones are starred as favourites. Stars can be turned on or off on the Suppliers list; favourites are listed first everywhere.
+- Database: migration `20261211000000_supplier_favourites.sql` (suppliers.favourite, suppliers.osm_id).
+- Tests: 183 unit, 58 database, 7 full browser tests (the finder test uses a fake map service).
+
 ## Fixes
 - 2026-12-07: Creating a shop looped back to the set-up page on the live site. Cause: hosted Supabase doesn't let the app reach new tables until they're explicitly granted (local test copies did). Fixed with migration `20261207000000_grant_api_access.sql`, and local Supabase now has `auto_expose_new_tables: false` so tests catch this in future. Each looped attempt created an extra empty shop.
 
 ## Decisions
+- 2026-12-09: Supplier finder uses free OpenStreetMap (Nominatim for the postcode, Overpass for businesses) instead of Google Places: Google needed a billing account with a prepayment, which Eden didn't want. Google Maps is offered as a link only.
 - 2026-12-09: Material waste is a % per material type (shop owner sets it in Settings), not per product. Rolled products priced per roll need a roll length.
 - 2026-12-09: Working materials out again only replaces lines not yet on an order; ordered lines stay as they were.
 - 2026-12-08: The customer page talks to the database through the server with the secret key; the approval functions can't be called with the public key, so the IP address saved with an approval is the one the server saw.

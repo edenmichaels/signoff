@@ -5,6 +5,9 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { FormState } from "@/components/form";
 import { friendlyDbError, parseForm } from "@/lib/data/action-helpers";
+import { fieldErrors, formToObject } from "@/lib/forms";
+import { finderSchema, googleMapsUrl, type FoundSupplier } from "@/lib/suppliers/finder";
+import { findNearbySuppliers } from "@/lib/suppliers/osm";
 import { requireShop } from "@/lib/data/session";
 import { productFromRow, supplierFromRow } from "@/lib/materials/csv";
 import { productRow, productSchema, supplierSchema } from "@/lib/materials/schema";
@@ -21,7 +24,10 @@ export async function createSupplier(_prev: FormState, form: FormData): Promise<
   const parsed = parseForm(supplierSchema, form);
   if (parsed.error) return parsed.error;
   const { shopId, supabase } = await officeContext();
-  const { error } = await supabase.from("suppliers").insert({ ...parsed.data, shop_id: shopId });
+  const fromMap = Boolean(parsed.data.osm_id);
+  const { error } = await supabase
+    .from("suppliers")
+    .insert({ ...parsed.data, shop_id: shopId, source: fromMap ? "directory" : "manual", favourite: fromMap });
   if (error) return { ok: false, message: friendlyDbError(error.message), values: Object.fromEntries(form) as never };
   revalidatePath("/materials", "layout");
   redirect("/materials/suppliers");
@@ -31,7 +37,9 @@ export async function updateSupplier(id: string, _prev: FormState, form: FormDat
   const parsed = parseForm(supplierSchema, form);
   if (parsed.error) return parsed.error;
   const { shopId, supabase } = await officeContext();
-  const { error } = await supabase.from("suppliers").update(parsed.data).eq("id", id).eq("shop_id", shopId);
+  const { osm_id: _ignored, ...rest } = parsed.data;
+  void _ignored;
+  const { error } = await supabase.from("suppliers").update(rest).eq("id", id).eq("shop_id", shopId);
   if (error) return { ok: false, message: friendlyDbError(error.message) };
   revalidatePath("/materials", "layout");
   return { ok: true, message: "Supplier saved." };
@@ -123,4 +131,36 @@ export async function importProducts(rows: Record<string, string>[]): Promise<Im
   }
   revalidatePath("/materials", "layout");
   return { ok: true, message: `${added} product${added === 1 ? "" : "s"} saved.`, added, skipped };
+}
+
+export async function setFavourite(id: string, favourite: boolean): Promise<void> {
+  const { shopId, supabase } = await officeContext();
+  await supabase.from("suppliers").update({ favourite }).eq("id", id).eq("shop_id", shopId);
+  revalidatePath("/materials", "layout");
+}
+
+export type FinderState = {
+  message?: string;
+  errors?: Record<string, string>;
+  values?: Record<string, string>;
+  results?: (FoundSupplier & { saved: boolean })[];
+  googleUrl?: string;
+};
+
+export async function findSuppliers(_prev: FinderState, form: FormData): Promise<FinderState> {
+  const values = formToObject(form);
+  const parsed = finderSchema.safeParse(values);
+  if (!parsed.success) return { message: "Check the highlighted fields.", errors: fieldErrors(parsed.error), values };
+  const { shopId, supabase } = await officeContext();
+  const googleUrl = googleMapsUrl(parsed.data.type, parsed.data.postcode);
+  const found = await findNearbySuppliers(parsed.data);
+  if (!found.ok) return { message: found.message, values, googleUrl };
+  const { data: existing } = await supabase.from("suppliers").select("name, osm_id").eq("shop_id", shopId);
+  const names = new Set((existing ?? []).map((s) => s.name.trim().toLowerCase()));
+  const osmIds = new Set((existing ?? []).map((s) => s.osm_id).filter(Boolean));
+  return {
+    values,
+    googleUrl,
+    results: found.results.map((r) => ({ ...r, saved: osmIds.has(r.osmId) || names.has(r.name.toLowerCase()) })),
+  };
 }

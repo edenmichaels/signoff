@@ -33,6 +33,9 @@ const result = spawnSync(
       SUPABASE_SECRET_KEY: values.SECRET_KEY || values.SERVICE_ROLE_KEY,
       // Emails are never sent from tests.
       RESEND_API_KEY: "",
+      // The supplier finder talks to a fake map service started by the test.
+      OSM_NOMINATIM_URL: "http://127.0.0.1:3299",
+      OSM_OVERPASS_URL: "http://127.0.0.1:3299/overpass",
     },
   },
 );
