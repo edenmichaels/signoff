@@ -18,7 +18,7 @@ export default async function ProofPage({ params }: PageProps<"/jobs/[id]/proofs
   const { active, email } = await requireShop();
   const supabase = await createClient();
 
-  const [{ data: proof }, { data: job }, { data: revisions }, { data: links }] = await Promise.all([
+  const [{ data: proof }, { data: job }, { data: revisions }, { data: links }, { data: products }] = await Promise.all([
     supabase
       .from("proofs")
       .select("*, sign_items(*, sign_item_materials(*))")
@@ -36,6 +36,14 @@ export default async function ProofPage({ params }: PageProps<"/jobs/[id]/proofs
       .select("id, created_at, expires_at, revoked, emailed_to")
       .eq("proof_id", proofId)
       .order("created_at", { ascending: false }),
+    can.editProofs(active.role)
+      ? supabase
+          .from("products")
+          .select("id, name, colour_code, category:material_categories(name, sort)")
+          .eq("shop_id", active.shop.id)
+          .eq("active", true)
+          .order("name")
+      : Promise.resolve({ data: [] as never[] }),
   ]);
   if (!proof || !job) notFound();
 
@@ -109,12 +117,16 @@ export default async function ProofPage({ params }: PageProps<"/jobs/[id]/proofs
           .sort((a, b) => a.sort - b.sort || a.created_at.localeCompare(b.created_at))
           .map((m) => ({
             id: m.id,
+            product_id: m.product_id,
             material_name: m.material_name,
             coverage: m.coverage,
             coverage_pct: m.coverage_pct === null ? null : Number(m.coverage_pct),
             colour_code: m.colour_code,
           })),
       })),
+    products: [...(products ?? [])]
+      .sort((a, b) => (a.category?.sort ?? 0) - (b.category?.sort ?? 0) || a.name.localeCompare(b.name))
+      .map((p) => ({ id: p.id, name: p.colour_code ? `${p.name} (${p.colour_code})` : p.name, category: p.category?.name ?? "" })),
     preparedBy: initialsFrom(email),
     latestRevision,
     canEdit: can.editProofs(active.role) && proof.status === "draft",

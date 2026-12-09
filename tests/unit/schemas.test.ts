@@ -95,3 +95,17 @@ describe("jobs", () => {
     expect(jobSchema.parse({ title: "F", customer_id: id, due_date: "2026-12-24" }).due_date).toBe("2026-12-24");
   });
 });
+
+describe("job site conditions", () => {
+  const id = "0f3a9c1e-2b44-4c55-8d66-77e8f9a0b1c2";
+  it("treats jobs as outdoors and flat unless told otherwise", () => {
+    const r = jobSchema.parse({ title: "Fascia", customer_id: id });
+    expect(r.is_outdoor).toBe(true);
+    expect(r.is_curved).toBe(false);
+  });
+  it("reads indoor and curved", () => {
+    const r = jobSchema.parse({ title: "Van wrap", customer_id: id, is_outdoor: "indoor", is_curved: "yes" });
+    expect(r.is_outdoor).toBe(false);
+    expect(r.is_curved).toBe(true);
+  });
+});

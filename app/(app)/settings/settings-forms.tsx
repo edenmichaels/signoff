@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { Field, FormMessage, SubmitButton, TextArea, type FormState } from "@/components/form";
 import { ROLES, ROLE_HELP, ROLE_LABELS } from "@/lib/shops/roles";
 import type { Tables } from "@/lib/supabase/database.types";
-import { inviteMember, saveShopSettings } from "./actions";
+import { inviteMember, saveCategoryWaste, saveShopSettings } from "./actions";
 
 export function ShopSettingsForm({ shop }: { shop: Tables<"shops"> }) {
   const [state, action] = useActionState<FormState, FormData>(saveShopSettings, {});
@@ -42,9 +42,19 @@ export function ShopSettingsForm({ shop }: { shop: Tables<"shops"> }) {
           defaultValue={shop.approval_reminder_days}
           hint="0 turns reminders off"
         />
+        <Field
+          name="kerf_mm"
+          label="Saw blade width (mm)"
+          type="number"
+          step="0.1"
+          min={0}
+          max={20}
+          state={state}
+          defaultValue={shop.kerf_mm}
+          hint="Lost on each cut when working out aluminium lengths"
+        />
       </div>
       <TextArea name="proof_disclaimer" label="Proof disclaimer" state={state} defaultValue={shop.proof_disclaimer} />
-      <p className="text-sm text-muted">Default waste % per material arrives with materials (Phase 4).</p>
       <div>
         <SubmitButton>Save settings</SubmitButton>
       </div>
@@ -71,6 +81,34 @@ export function InviteForm() {
       </div>
       <div>
         <SubmitButton>Invite</SubmitButton>
+      </div>
+    </form>
+  );
+}
+
+export function CategoryWasteForm({ categories }: { categories: { id: string; name: string; wastePct: number }[] }) {
+  const [state, action] = useActionState<FormState, FormData>(saveCategoryWaste, {});
+  return (
+    <form action={action} className="card flex flex-col gap-4" noValidate aria-label="Material waste">
+      <FormMessage state={state} />
+      <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        {categories.map((c) => (
+          <Field
+            key={c.id}
+            idPrefix="waste"
+            name={`waste_${c.id}`}
+            label={`${c.name} waste %`}
+            type="number"
+            min={0}
+            max={100}
+            step="1"
+            state={state}
+            defaultValue={c.wastePct}
+          />
+        ))}
+      </div>
+      <div>
+        <SubmitButton>Save waste %</SubmitButton>
       </div>
     </form>
   );

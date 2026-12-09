@@ -21,4 +21,6 @@ export const can = {
   createJobs: (r: Role) => r === "owner" || r === "office",
   seeAllJobs: (r: Role) => r !== "installer",
   editProofs: (r: Role) => r !== "installer",
+  seeMaterials: (r: Role) => r !== "installer",
+  manageMaterials: (r: Role) => r === "owner" || r === "office",
 };

@@ -85,6 +85,9 @@ export const productSchema = z.object({
     .transform((v) => (v ? v : null)),
   install_notes: optionalText(2000),
   datasheet_url: optionalText(500),
+}).refine((p) => p.price_unit !== "per_roll" || p.roll_length_m !== null, {
+  error: "Enter the roll length so rolls can be worked out.",
+  path: ["roll_length_m"],
 });
 export type ProductInput = z.infer<typeof productSchema>;
 

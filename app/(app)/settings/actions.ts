@@ -1,8 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import type { FormState } from "@/components/form";
 import { friendlyDbError, parseForm } from "@/lib/data/action-helpers";
+import { formToObject } from "@/lib/forms";
 import { requireShop } from "@/lib/data/session";
 import { ROLES, can, type Role } from "@/lib/shops/roles";
 import { inviteSchema, shopSettingsSchema } from "@/lib/shops/schema";
@@ -79,4 +81,35 @@ export async function saveLogo(path: string | null): Promise<{ ok: boolean; mess
   if (error) return { ok: false, message: friendlyDbError(error.message) };
   revalidatePath("/", "layout");
   return { ok: true, message: path ? "Logo saved." : "Logo removed." };
+}
+
+const wastePct = z.coerce
+  .number({ error: "Enter a number." })
+  .min(0, { error: "Can't be below 0%." })
+  .max(100, { error: "Can't be over 100%." });
+
+export async function saveCategoryWaste(_prev: FormState, form: FormData): Promise<FormState> {
+  const shopId = await ownerShopId();
+  const values = formToObject(form);
+  const errors: Record<string, string> = {};
+  const updates: { id: string; pct: number }[] = [];
+  for (const [key, raw] of Object.entries(values)) {
+    const id = key.startsWith("waste_") ? key.slice(6) : null;
+    if (!id || !z.uuid().safeParse(id).success) continue;
+    const r = wastePct.safeParse(raw === "" ? undefined : raw);
+    if (!r.success) errors[key] = r.error.issues[0]?.message ?? "Check this.";
+    else updates.push({ id, pct: r.data });
+  }
+  if (Object.keys(errors).length) return { ok: false, message: "Check the highlighted fields.", errors, values };
+  const supabase = await createClient();
+  for (const u of updates) {
+    const { error } = await supabase
+      .from("material_categories")
+      .update({ default_waste_pct: u.pct })
+      .eq("id", u.id)
+      .eq("shop_id", shopId);
+    if (error) return { ok: false, message: friendlyDbError(error.message), values };
+  }
+  revalidatePath("/settings");
+  return { ok: true, message: "Waste % saved." };
 }

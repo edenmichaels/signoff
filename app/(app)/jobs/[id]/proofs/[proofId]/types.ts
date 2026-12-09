@@ -4,6 +4,7 @@ import type { Coverage } from "@/lib/proofs/title-block";
 
 export type BuilderMaterial = {
   id: string;
+  product_id: string | null;
   material_name: string;
   coverage: Coverage;
   coverage_pct: number | null;
@@ -57,6 +58,8 @@ export type BuilderData = {
     pdf: string | null;
   };
   items: BuilderItem[];
+  /** The shop's product list, for linking materials so they can be worked out and ordered. */
+  products: { id: string; name: string; category: string }[];
   latestRevision: string;
   canEdit: boolean;
   /** Office/designer can send, even after the proof stops being editable. */

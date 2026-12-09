@@ -1,0 +1,174 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { formatMoney } from "@/lib/calc/money";
+import { requireShop } from "@/lib/data/session";
+import { PRICE_UNIT_LABELS } from "@/lib/materials/schema";
+import { productSize } from "@/lib/materials/format";
+import { can } from "@/lib/shops/roles";
+import { createClient } from "@/lib/supabase/server";
+import { setProductActive } from "./actions";
+
+export const metadata: Metadata = { title: "Materials" };
+
+export default async function MaterialsPage({ searchParams }: PageProps<"/materials">) {
+  const { active } = await requireShop();
+  if (!can.seeMaterials(active.role)) redirect("/jobs");
+  const manage = can.manageMaterials(active.role);
+  const sp = await searchParams;
+  const pick = (v: unknown) => (typeof v === "string" && v ? v : null);
+  const supplierFilter = pick(sp.supplier);
+  const showHidden = sp.hidden === "1";
+
+  const supabase = await createClient();
+  const [{ data: categories }, { data: suppliers }] = await Promise.all([
+    supabase.from("material_categories").select("id, name, sold_by").eq("shop_id", active.shop.id).order("sort"),
+    supabase.from("suppliers").select("id, name").eq("shop_id", active.shop.id).order("name"),
+  ]);
+  const categoryId = pick(sp.category) ?? categories?.[0]?.id ?? null;
+  const category = categories?.find((c) => c.id === categoryId) ?? null;
+
+  let query = supabase
+    .from("products")
+    .select("*, supplier:suppliers(name)")
+    .eq("shop_id", active.shop.id)
+    .order("name")
+    .limit(500);
+  if (categoryId) query = query.eq("category_id", categoryId);
+  if (supplierFilter) query = query.eq("supplier_id", supplierFilter);
+  if (!showHidden) query = query.eq("active", true);
+  const { data: products } = await query;
+
+  const href = (params: Record<string, string | null>) => {
+    const merged = { category: categoryId, supplier: supplierFilter, hidden: showHidden ? "1" : null, ...params };
+    const q = new URLSearchParams(Object.entries(merged).filter((e): e is [string, string] => Boolean(e[1])));
+    return `/materials?${q}`;
+  };
+  const dateFmt = new Intl.DateTimeFormat("en-AU", { timeZone: "Australia/Brisbane", day: "2-digit", month: "2-digit", year: "numeric" });
+
+  return (
+    <main className="page">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="page-title">Materials</h1>
+        {manage ? (
+          <div className="flex flex-wrap gap-2">
+            <Link href="/materials/suppliers" className="btn-secondary">
+              Suppliers
+            </Link>
+            <Link href="/materials/import" className="btn-secondary">
+              Import from a spreadsheet
+            </Link>
+            <Link href={`/materials/products/new${categoryId ? `?category=${categoryId}` : ""}`} className="btn-primary">
+              Add product
+            </Link>
+          </div>
+        ) : null}
+      </div>
+
+      <nav aria-label="Material types" className="flex flex-wrap gap-1">
+        {(categories ?? []).map((c) => (
+          <Link
+            key={c.id}
+            href={href({ category: c.id })}
+            aria-current={c.id === categoryId ? "page" : undefined}
+            className={`rounded-full border px-3 py-1 text-sm font-semibold ${
+              c.id === categoryId ? "border-accent bg-accent text-white" : "border-line bg-white hover:border-accent"
+            }`}
+          >
+            {c.name}
+          </Link>
+        ))}
+      </nav>
+
+      <form className="flex flex-wrap items-end gap-3" aria-label="Filter products">
+        {categoryId ? <input type="hidden" name="category" value={categoryId} /> : null}
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="supplier" className="font-semibold">
+            Supplier
+          </label>
+          <select id="supplier" name="supplier" defaultValue={supplierFilter ?? ""} className="field">
+            <option value="">All suppliers</option>
+            {(suppliers ?? []).map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
+          </select>
+        </div>
+        <label className="flex items-center gap-2 pb-2">
+          <input type="checkbox" name="hidden" value="1" defaultChecked={showHidden} /> Show hidden products
+        </label>
+        <button type="submit" className="btn-secondary">
+          Filter
+        </button>
+      </form>
+
+      {products && products.length > 0 ? (
+        <div className="card overflow-x-auto p-0">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Supplier</th>
+                <th>Code</th>
+                <th>Size</th>
+                <th>Price</th>
+                <th>Price checked</th>
+                {manage ? (
+                  <th>
+                    <span className="sr-only">Actions</span>
+                  </th>
+                ) : null}
+              </tr>
+            </thead>
+            <tbody>
+              {products.map((p) => (
+                <tr key={p.id} className={p.active ? undefined : "opacity-60"}>
+                  <td>
+                    <span className="font-semibold">{p.name}</span>
+                    {p.colour_name || p.colour_code ? (
+                      <span className="block text-sm text-muted">{[p.colour_name, p.colour_code].filter(Boolean).join(" · ")}</span>
+                    ) : null}
+                    {!p.active ? <span className="block text-sm text-muted">Hidden</span> : null}
+                  </td>
+                  <td>{p.supplier?.name}</td>
+                  <td>{p.supplier_code}</td>
+                  <td>{productSize(p)}</td>
+                  <td className="whitespace-nowrap">
+                    {formatMoney(p.price_minor, active.shop.currency)} <span className="text-sm text-muted">{PRICE_UNIT_LABELS[p.price_unit]}</span>
+                  </td>
+                  <td>{dateFmt.format(new Date(p.price_updated_at))}</td>
+                  {manage ? (
+                    <td className="whitespace-nowrap">
+                      <div className="flex gap-2">
+                        <Link href={`/materials/products/${p.id}`} className="btn-secondary" aria-label={`Edit ${p.name}`}>
+                          Edit
+                        </Link>
+                        <form action={setProductActive.bind(null, p.id, !p.active)}>
+                          <button type="submit" className="btn-secondary" aria-label={`${p.active ? "Hide" : "Show"} ${p.name}`}>
+                            {p.active ? "Hide" : "Show"}
+                          </button>
+                        </form>
+                      </div>
+                    </td>
+                  ) : null}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div className="card text-center">
+          <p className="font-semibold">No {category?.name ?? ""} products yet.</p>
+          {manage ? (
+            <p className="text-muted">
+              {suppliers && suppliers.length > 0
+                ? "Add one, or import your price list from a spreadsheet."
+                : "Add your suppliers first, then their products."}
+            </p>
+          ) : null}
+        </div>
+      )}
+    </main>
+  );
+}

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { toMm, type Units } from "@/lib/calc/units";
-import { optionalText, requiredText } from "@/lib/forms";
+import { optionalText, requiredText, optionalUuid } from "@/lib/forms";
 
 const length = (label: string) =>
   z.coerce
@@ -44,6 +44,7 @@ export const COVERAGE_LABELS: Record<(typeof COVERAGES)[number], string> = {
 };
 
 export const materialSchema = z.object({
+  product_id: optionalUuid,
   material_name: requiredText("Material", 160),
   coverage: z.enum(COVERAGES, { error: "Choose what this material covers." }),
   colour_code: optionalText(120),

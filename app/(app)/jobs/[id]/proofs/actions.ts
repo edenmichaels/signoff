@@ -168,6 +168,11 @@ export async function addMaterial(
 ): Promise<FormState> {
   const { user, supabase } = await designerContext();
   const values = formToObject(form);
+  if (values.product_id && !values.material_name?.trim()) {
+    // Picked from the product list: use the product's name.
+    const { data: product } = await supabase.from("products").select("name").eq("id", values.product_id).maybeSingle();
+    if (product) values.material_name = product.name;
+  }
   const parsed = materialSchema.safeParse(values);
   if (!parsed.success) return { ok: false, message: "Check the material.", errors: fieldErrors(parsed.error), values };
   const { error } = await supabase

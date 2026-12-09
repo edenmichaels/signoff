@@ -18,7 +18,10 @@ export function JobForm({
   customers: Option[];
   sites: SiteOption[];
   people: Option[];
-  initial?: Partial<Record<"title" | "customer_id" | "site_id" | "due_date" | "assigned_to" | "notes", string | null>>;
+  initial?: Partial<Record<"title" | "customer_id" | "site_id" | "due_date" | "assigned_to" | "notes", string | null>> & {
+    is_outdoor?: boolean;
+    is_curved?: boolean;
+  };
   submitLabel: string;
 }) {
   const [state, formAction] = useActionState<FormState, FormData>(action, {});
@@ -78,6 +81,20 @@ export function JobForm({
                 {p.label}
               </option>
             ))}
+          </select>
+        </Field>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field name="is_outdoor" label="Where will the signs go?" state={state}>
+          <select id="f-is_outdoor" name="is_outdoor" className="field" defaultValue={state.values?.is_outdoor ?? (initial?.is_outdoor === false ? "indoor" : "outdoor")}>
+            <option value="outdoor">Outdoors</option>
+            <option value="indoor">Indoors</option>
+          </select>
+        </Field>
+        <Field name="is_curved" label="Curved surface or vehicle?" state={state}>
+          <select id="f-is_curved" name="is_curved" className="field" defaultValue={state.values?.is_curved ?? (initial?.is_curved ? "yes" : "no")}>
+            <option value="no">No, flat</option>
+            <option value="yes">Yes, curves or a vehicle</option>
           </select>
         </Field>
       </div>

@@ -5,7 +5,7 @@ import { ROLES, ROLE_LABELS, can } from "@/lib/shops/roles";
 import { createClient } from "@/lib/supabase/server";
 import { cancelInvite, changeRole, removeMember } from "./actions";
 import { LogoForm } from "./logo-form";
-import { InviteForm, ShopSettingsForm } from "./settings-forms";
+import { CategoryWasteForm, InviteForm, ShopSettingsForm } from "./settings-forms";
 
 export const metadata: Metadata = { title: "Settings" };
 
@@ -14,7 +14,7 @@ export default async function SettingsPage() {
   const { active } = user;
   if (!can.manageShop(active.role)) redirect("/jobs");
   const supabase = await createClient();
-  const [{ data: members }, { data: invites }] = await Promise.all([
+  const [{ data: members }, { data: invites }, { data: categories }] = await Promise.all([
     supabase.from("shop_members").select("id, user_id, email, role").eq("shop_id", active.shop.id).order("created_at"),
     supabase
       .from("shop_invites")
@@ -22,6 +22,11 @@ export default async function SettingsPage() {
       .eq("shop_id", active.shop.id)
       .is("accepted_at", null)
       .order("created_at"),
+    supabase
+      .from("material_categories")
+      .select("id, name, sold_by, default_waste_pct")
+      .eq("shop_id", active.shop.id)
+      .order("sort"),
   ]);
   const logoUrl = active.shop.logo_path
     ? (await supabase.storage.from("shop-assets").createSignedUrl(active.shop.logo_path, 3600)).data?.signedUrl ?? null
@@ -37,6 +42,18 @@ export default async function SettingsPage() {
         </h2>
         <ShopSettingsForm shop={active.shop} />
         <LogoForm shopId={active.shop.id} logoUrl={logoUrl} />
+      </section>
+
+      <section aria-labelledby="waste-h" className="flex flex-col gap-3">
+        <h2 id="waste-h" className="font-heading text-xl font-bold">
+          Material waste
+        </h2>
+        <p className="text-muted">
+          Extra added on top of what the signs need, for offcuts and weeding. Used when working out a job&apos;s materials.
+        </p>
+        <CategoryWasteForm
+          categories={(categories ?? []).map((c) => ({ id: c.id, name: c.name, wastePct: Number(c.default_waste_pct) }))}
+        />
       </section>
 
       <section aria-labelledby="team-h" className="flex flex-col gap-3">

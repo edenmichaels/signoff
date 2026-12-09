@@ -1,8 +1,8 @@
 # SignOff progress
 
-## Current phase: 1 (Shops, users, jobs, customers), built on branch `phase-1-shops-jobs`, waiting for Eden
+## Current phase: 4 (Materials and ordering), built on branch `phase-4-materials`, waiting for Eden
 
-Phase 0 is done and live. Phase 1 is finished on its own branch and **not yet merged or applied to the real database**.
+Phases 0, 1 and 2 are done and live. Phase 3 (approval links) and Phase 4 are finished on their branches and **not yet merged or applied to the real database**. Phase 4 is built on top of Phase 3, so they go live together.
 
 ### Phase 0 (Setup): DONE 2026-12-07
 Live at https://signoff-sq88.vercel.app. Eden signed in there with an email link.
@@ -53,10 +53,24 @@ Live at https://signoff-sq88.vercel.app. Eden signed in there with an email link
 - Database: migration `20261209000000_phase3_approval.sql` (approval_links, approval_events, shops.approval_reminder_days, tighter proof rules).
 - Tests: 122 unit, 48 database, 5 full browser tests (including asking for changes on Rev A and approving Rev B on a phone).
 
+### Phase 4: Materials and ordering. Built on branch `phase-4-materials` (on top of Phase 3), not live yet.
+- Materials page: products grouped by type (16 starting types: vinyl, print media, laminates, ACM, acrylic, aluminium lengths, LED, fixings…), filter by supplier, buy price with the date it last changed, hide old products. Designers can look, owner/office can change.
+- Suppliers: name, branch, phone and orders email (both required), website, address, notes.
+- Import from Excel (saved as CSV): suppliers and products, with a check screen that lists every row and why any would be skipped. Same name = update (so a new price list can be re-imported). Blank templates to download.
+- Proof builder: materials can be picked from the product list (linked ones get counted; typed ones still print on the proof but aren't ordered).
+- Jobs have "Where will the signs go?" (outdoors/indoors) and "Curved surface or vehicle?". The job page warns about indoor-only materials outdoors, printed media with no laminate outdoors, and calendered vinyl on curves.
+- Job page Materials: "Work out materials" from the approved proof (or the latest if none approved yet): vinyl metres (roll width, lettering coverage %, waste % per type), sheets (cut layout), aluminium lengths (saw blade width from Settings), each items. Tick what's already in the rack, then "Add to orders".
+- Orders: one open order per supplier that collects materials from every job until it's sent. Change quantities, remove lines, add a note, then email it (when email is set up), open it in your own email app with everything typed out, or call. Mark as emailed/phoned, then "It's arrived". Estimates use saved prices (ex tax); the supplier email has no prices.
+- Settings: saw blade width, and waste % for each material type.
+- Database: migration `20261210000000_phase4_materials.sql` (material_categories, suppliers, products, material_orders, material_order_lines, job_materials, jobs.is_outdoor/is_curved, shops.kerf_mm).
+- Tests: 177 unit, 58 database, 6 full browser tests (including "approving a proof produces a correct order list").
+
 ## Fixes
 - 2026-12-07: Creating a shop looped back to the set-up page on the live site. Cause: hosted Supabase doesn't let the app reach new tables until they're explicitly granted (local test copies did). Fixed with migration `20261207000000_grant_api_access.sql`, and local Supabase now has `auto_expose_new_tables: false` so tests catch this in future. Each looped attempt created an extra empty shop.
 
 ## Decisions
+- 2026-12-09: Material waste is a % per material type (shop owner sets it in Settings), not per product. Rolled products priced per roll need a roll length.
+- 2026-12-09: Working materials out again only replaces lines not yet on an order; ordered lines stay as they were.
 - 2026-12-08: The customer page talks to the database through the server with the secret key; the approval functions can't be called with the public key, so the IP address saved with an approval is the one the server saw.
 - 2026-12-08: Approval tokens aren't stored, so a lost link can't be shown again: make a new one. Reminders carry a fresh link for the same proof with the same expiry.
 - 2026-12-08: Shops have no time zone setting yet; shop-side times show in Brisbane time, customer-side times in the customer's own phone time. Add a shop time zone before other shops join.

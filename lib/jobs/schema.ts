@@ -17,5 +17,15 @@ export const jobSchema = z.object({
     .refine((v) => v === null || isRealDate(v), { error: "Enter a real date." }),
   assigned_to: optionalUuid,
   notes: optionalText(),
+  /** Used to warn about indoor-only materials and missing laminate. */
+  is_outdoor: z
+    .enum(["outdoor", "indoor"])
+    .optional()
+    .transform((v) => v !== "indoor"),
+  /** Curves and vehicles need cast vinyl. */
+  is_curved: z
+    .enum(["yes", "no"])
+    .optional()
+    .transform((v) => v === "yes"),
 });
 export type JobInput = z.infer<typeof jobSchema>;

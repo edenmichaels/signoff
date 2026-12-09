@@ -27,6 +27,13 @@ export const shopSettingsSchema = z.object({
     .min(0, { error: "Use 0 to turn reminders off." })
     .max(60, { error: "At most 60 days." }),
   proof_disclaimer: optionalText(1000),
+  kerf_mm: z.preprocess(
+    (v) => (v === undefined || v === "" ? 3 : v),
+    z.coerce
+      .number({ error: "Enter the saw blade width in mm." })
+      .min(0, { error: "Can't be below 0 mm." })
+      .max(20, { error: "At most 20 mm." }),
+  ),
 });
 export type ShopSettings = z.infer<typeof shopSettingsSchema>;
 

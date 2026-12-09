@@ -481,6 +481,9 @@ function ItemCard({ item, data }: { item: BuilderItem; data: BuilderData }) {
             <span>
               {m.material_name} <span className="text-muted">({COVERAGE_LABELS[m.coverage].toLowerCase()}{m.coverage_pct ? `, ${m.coverage_pct}%` : ""})</span>
               {m.colour_code ? <span className="font-semibold">: {m.colour_code}</span> : null}
+              {canEdit && !m.product_id && data.products.length > 0 ? (
+                <span className="block text-xs text-muted">Not from your product list, so it won&apos;t be counted for ordering.</span>
+              ) : null}
             </span>
             {canEdit ? (
               <button
@@ -554,6 +557,7 @@ function MaterialForm({ data, itemId }: { data: BuilderData; itemId: string }) {
   const { job, proof } = data;
   const [open, setOpen] = useState(false);
   const px = `mat-${itemId}`;
+  const nameRef = useRef<HTMLInputElement>(null);
   const [state, action] = useActionState<FormState, FormData>(addMaterial.bind(null, job.id, proof.id, itemId), {});
   if (!open) {
     return (
@@ -565,8 +569,35 @@ function MaterialForm({ data, itemId }: { data: BuilderData; itemId: string }) {
   return (
     <form action={action} aria-label="New material" className="flex flex-col gap-3 rounded-lg border border-dashed border-line p-3" noValidate key={state.ok ? state.message : "m"}>
       <FormMessage state={state} />
+      {data.products.length > 0 ? (
+        <Field idPrefix={px} name="product_id" label="From your product list" state={state} hint="Linked materials get worked out and ordered for you">
+          <select
+            id={`${px}-product_id`}
+            name="product_id"
+            className="field"
+            defaultValue={state.values?.product_id ?? ""}
+            onChange={(e) => {
+              const p = data.products.find((x) => x.id === e.target.value);
+              if (p && nameRef.current) nameRef.current.value = p.name;
+            }}
+          >
+            <option value="">Not on the list (type it below)</option>
+            {[...new Set(data.products.map((p) => p.category))].map((cat) => (
+              <optgroup key={cat} label={cat}>
+                {data.products
+                  .filter((p) => p.category === cat)
+                  .map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                    </option>
+                  ))}
+              </optgroup>
+            ))}
+          </select>
+        </Field>
+      ) : null}
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field idPrefix={px} name="material_name" label="Material" required state={state} hint="e.g. ACM 3 mm white, Cast vinyl" />
+        <Field idPrefix={px} name="material_name" label="Material" required={data.products.length === 0} state={state} hint="e.g. ACM 3 mm white, Cast vinyl" ref={nameRef} />
         <Field idPrefix={px} name="colour_code" label="Colour code" state={state} hint="e.g. Oracal 951-031" />
         <Field idPrefix={px} name="coverage" label="Covers" state={state}>
           <select id={`${px}-coverage`} name="coverage" className="field" defaultValue={state.values?.coverage ?? "full_face"}>

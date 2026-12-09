@@ -32,6 +32,7 @@ export function Field({
   required?: boolean;
   hint?: string;
   children?: ReactNode;
+  ref?: React.Ref<HTMLInputElement>;
 } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "name" | "defaultValue">) {
   const error = state?.errors?.[name];
   const value = state?.values?.[name] ?? defaultValue ?? "";

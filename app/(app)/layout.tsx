@@ -32,6 +32,8 @@ async function MainNav() {
   const links = [
     { href: "/jobs", label: "Jobs", show: true },
     { href: "/customers", label: "Customers", show: can.manageCustomers(active.role) },
+    { href: "/materials", label: "Materials", show: can.seeMaterials(active.role) },
+    { href: "/orders", label: "Orders", show: can.manageMaterials(active.role) },
     { href: "/settings", label: "Settings", show: can.manageShop(active.role) },
   ];
   return (
