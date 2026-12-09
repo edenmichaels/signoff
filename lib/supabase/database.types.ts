@@ -121,16 +121,54 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"jobs": {
+                },"job_materials": {
                   Row: {
-                    "assigned_to": string | null,"created_at": string,"customer_id": string,"due_date": string | null,"id": string,"job_number": string,"notes": string | null,"shop_id": string,"site_id": string | null,"status": Database["public"]['Enums']["job_status"],"title": string,"updated_at": string
+                    "created_at": string,"id": string,"in_rack": boolean,"job_id": string,"note": string | null,"order_line_id": string | null,"product_id": string,"proof_id": string | null,"qty": number,"shop_id": string,"unit": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "assigned_to"?: string | null,"created_at"?: string,"customer_id": string,"due_date"?: string | null,"id"?: string,"job_number"?: string,"notes"?: string | null,"shop_id": string,"site_id"?: string | null,"status"?: Database["public"]['Enums']["job_status"],"title": string,"updated_at"?: string
+                    "created_at"?: string,"id"?: string,"in_rack"?: boolean,"job_id": string,"note"?: string | null,"order_line_id"?: string | null,"product_id": string,"proof_id"?: string | null,"qty": number,"shop_id": string,"unit": string,"updated_at"?: string
                   }
                   Update: {
-                    "assigned_to"?: string | null,"created_at"?: string,"customer_id"?: string,"due_date"?: string | null,"id"?: string,"job_number"?: string,"notes"?: string | null,"shop_id"?: string,"site_id"?: string | null,"status"?: Database["public"]['Enums']["job_status"],"title"?: string,"updated_at"?: string
+                    "created_at"?: string,"id"?: string,"in_rack"?: boolean,"job_id"?: string,"note"?: string | null,"order_line_id"?: string | null,"product_id"?: string,"proof_id"?: string | null,"qty"?: number,"shop_id"?: string,"unit"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "job_materials_job_id_shop_id_fkey"
+      columns: ["job_id","shop_id"]
+isOneToOne: false
+      referencedRelation: "jobs"
+      referencedColumns: ["id","shop_id"]
+    },{
+      foreignKeyName: "job_materials_order_line_id_fkey"
+      columns: ["order_line_id"]
+isOneToOne: false
+      referencedRelation: "material_order_lines"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "job_materials_product_id_shop_id_fkey"
+      columns: ["product_id","shop_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id","shop_id"]
+    },{
+      foreignKeyName: "job_materials_shop_id_fkey"
+      columns: ["shop_id"]
+isOneToOne: false
+      referencedRelation: "shops"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"jobs": {
+                  Row: {
+                    "assigned_to": string | null,"created_at": string,"customer_id": string,"due_date": string | null,"id": string,"is_curved": boolean,"is_outdoor": boolean,"job_number": string,"notes": string | null,"shop_id": string,"site_id": string | null,"status": Database["public"]['Enums']["job_status"],"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assigned_to"?: string | null,"created_at"?: string,"customer_id": string,"due_date"?: string | null,"id"?: string,"is_curved"?: boolean,"is_outdoor"?: boolean,"job_number"?: string,"notes"?: string | null,"shop_id": string,"site_id"?: string | null,"status"?: Database["public"]['Enums']["job_status"],"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "assigned_to"?: string | null,"created_at"?: string,"customer_id"?: string,"due_date"?: string | null,"id"?: string,"is_curved"?: boolean,"is_outdoor"?: boolean,"job_number"?: string,"notes"?: string | null,"shop_id"?: string,"site_id"?: string | null,"status"?: Database["public"]['Enums']["job_status"],"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -150,6 +188,116 @@ isOneToOne: false
       columns: ["site_id","shop_id"]
 isOneToOne: false
       referencedRelation: "sites"
+      referencedColumns: ["id","shop_id"]
+    }
+                  ]
+                },"material_categories": {
+                  Row: {
+                    "created_at": string,"default_waste_pct": number,"group": Database["public"]['Enums']["material_group"],"id": string,"name": string,"shop_id": string,"sold_by": Database["public"]['Enums']["sold_by"],"sort": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"default_waste_pct"?: number,"group": Database["public"]['Enums']["material_group"],"id"?: string,"name": string,"shop_id": string,"sold_by": Database["public"]['Enums']["sold_by"],"sort"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"default_waste_pct"?: number,"group"?: Database["public"]['Enums']["material_group"],"id"?: string,"name"?: string,"shop_id"?: string,"sold_by"?: Database["public"]['Enums']["sold_by"],"sort"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "material_categories_shop_id_fkey"
+      columns: ["shop_id"]
+isOneToOne: false
+      referencedRelation: "shops"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"material_order_lines": {
+                  Row: {
+                    "created_at": string,"id": string,"line_total_minor": number,"order_id": string,"product_id": string,"qty": number,"shop_id": string,"unit": string,"unit_price_minor": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"line_total_minor": number,"order_id": string,"product_id": string,"qty": number,"shop_id": string,"unit": string,"unit_price_minor": number,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"line_total_minor"?: number,"order_id"?: string,"product_id"?: string,"qty"?: number,"shop_id"?: string,"unit"?: string,"unit_price_minor"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "material_order_lines_order_id_shop_id_fkey"
+      columns: ["order_id","shop_id"]
+isOneToOne: false
+      referencedRelation: "material_orders"
+      referencedColumns: ["id","shop_id"]
+    },{
+      foreignKeyName: "material_order_lines_product_id_shop_id_fkey"
+      columns: ["product_id","shop_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id","shop_id"]
+    },{
+      foreignKeyName: "material_order_lines_shop_id_fkey"
+      columns: ["shop_id"]
+isOneToOne: false
+      referencedRelation: "shops"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"material_orders": {
+                  Row: {
+                    "created_at": string,"id": string,"notes": string | null,"received_at": string | null,"sent_at": string | null,"sent_via": Database["public"]['Enums']["order_channel"] | null,"shop_id": string,"status": Database["public"]['Enums']["order_status"],"supplier_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"notes"?: string | null,"received_at"?: string | null,"sent_at"?: string | null,"sent_via"?: Database["public"]['Enums']["order_channel"] | null,"shop_id": string,"status"?: Database["public"]['Enums']["order_status"],"supplier_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"notes"?: string | null,"received_at"?: string | null,"sent_at"?: string | null,"sent_via"?: Database["public"]['Enums']["order_channel"] | null,"shop_id"?: string,"status"?: Database["public"]['Enums']["order_status"],"supplier_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "material_orders_shop_id_fkey"
+      columns: ["shop_id"]
+isOneToOne: false
+      referencedRelation: "shops"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "material_orders_supplier_id_shop_id_fkey"
+      columns: ["supplier_id","shop_id"]
+isOneToOne: false
+      referencedRelation: "suppliers"
+      referencedColumns: ["id","shop_id"]
+    }
+                  ]
+                },"products": {
+                  Row: {
+                    "active": boolean,"category_id": string,"colour_code": string | null,"colour_name": string | null,"created_at": string,"datasheet_url": string | null,"film_type": Database["public"]['Enums']["film_type"] | null,"id": string,"indoor_outdoor": Database["public"]['Enums']["indoor_outdoor"] | null,"install_notes": string | null,"length_mm": number | null,"life_years": number | null,"name": string,"needs_laminate_outdoors": boolean,"price_minor": number,"price_unit": Database["public"]['Enums']["price_unit"],"price_updated_at": string,"roll_length_m": number | null,"roll_width_mm": number | null,"sheet_h_mm": number | null,"sheet_w_mm": number | null,"shop_id": string,"supplier_code": string | null,"supplier_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"category_id": string,"colour_code"?: string | null,"colour_name"?: string | null,"created_at"?: string,"datasheet_url"?: string | null,"film_type"?: Database["public"]['Enums']["film_type"] | null,"id"?: string,"indoor_outdoor"?: Database["public"]['Enums']["indoor_outdoor"] | null,"install_notes"?: string | null,"length_mm"?: number | null,"life_years"?: number | null,"name": string,"needs_laminate_outdoors"?: boolean,"price_minor"?: number,"price_unit": Database["public"]['Enums']["price_unit"],"price_updated_at"?: string,"roll_length_m"?: number | null,"roll_width_mm"?: number | null,"sheet_h_mm"?: number | null,"sheet_w_mm"?: number | null,"shop_id": string,"supplier_code"?: string | null,"supplier_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "active"?: boolean,"category_id"?: string,"colour_code"?: string | null,"colour_name"?: string | null,"created_at"?: string,"datasheet_url"?: string | null,"film_type"?: Database["public"]['Enums']["film_type"] | null,"id"?: string,"indoor_outdoor"?: Database["public"]['Enums']["indoor_outdoor"] | null,"install_notes"?: string | null,"length_mm"?: number | null,"life_years"?: number | null,"name"?: string,"needs_laminate_outdoors"?: boolean,"price_minor"?: number,"price_unit"?: Database["public"]['Enums']["price_unit"],"price_updated_at"?: string,"roll_length_m"?: number | null,"roll_width_mm"?: number | null,"sheet_h_mm"?: number | null,"sheet_w_mm"?: number | null,"shop_id"?: string,"supplier_code"?: string | null,"supplier_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "products_category_id_shop_id_fkey"
+      columns: ["category_id","shop_id"]
+isOneToOne: false
+      referencedRelation: "material_categories"
+      referencedColumns: ["id","shop_id"]
+    },{
+      foreignKeyName: "products_shop_id_fkey"
+      columns: ["shop_id"]
+isOneToOne: false
+      referencedRelation: "shops"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "products_supplier_id_shop_id_fkey"
+      columns: ["supplier_id","shop_id"]
+isOneToOne: false
+      referencedRelation: "suppliers"
       referencedColumns: ["id","shop_id"]
     }
                   ]
@@ -221,14 +369,14 @@ isOneToOne: false
                   ]
                 },"shops": {
                   Row: {
-                    "address": string | null,"approval_expiry_days": number,"approval_reminder_days": number,"created_at": string,"currency": string,"id": string,"is_demo": boolean,"job_prefix": string,"logo_path": string | null,"name": string,"proof_disclaimer": string,"tax_name": string,"tax_rate": number,"units": Database["public"]['Enums']["length_units"],"updated_at": string
+                    "address": string | null,"approval_expiry_days": number,"approval_reminder_days": number,"created_at": string,"currency": string,"id": string,"is_demo": boolean,"job_prefix": string,"kerf_mm": number,"logo_path": string | null,"name": string,"proof_disclaimer": string,"tax_name": string,"tax_rate": number,"units": Database["public"]['Enums']["length_units"],"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"approval_expiry_days"?: number,"approval_reminder_days"?: number,"created_at"?: string,"currency"?: string,"id"?: string,"is_demo"?: boolean,"job_prefix"?: string,"logo_path"?: string | null,"name": string,"proof_disclaimer"?: string,"tax_name"?: string,"tax_rate"?: number,"units"?: Database["public"]['Enums']["length_units"],"updated_at"?: string
+                    "address"?: string | null,"approval_expiry_days"?: number,"approval_reminder_days"?: number,"created_at"?: string,"currency"?: string,"id"?: string,"is_demo"?: boolean,"job_prefix"?: string,"kerf_mm"?: number,"logo_path"?: string | null,"name": string,"proof_disclaimer"?: string,"tax_name"?: string,"tax_rate"?: number,"units"?: Database["public"]['Enums']["length_units"],"updated_at"?: string
                   }
                   Update: {
-                    "address"?: string | null,"approval_expiry_days"?: number,"approval_reminder_days"?: number,"created_at"?: string,"currency"?: string,"id"?: string,"is_demo"?: boolean,"job_prefix"?: string,"logo_path"?: string | null,"name"?: string,"proof_disclaimer"?: string,"tax_name"?: string,"tax_rate"?: number,"units"?: Database["public"]['Enums']["length_units"],"updated_at"?: string
+                    "address"?: string | null,"approval_expiry_days"?: number,"approval_reminder_days"?: number,"created_at"?: string,"currency"?: string,"id"?: string,"is_demo"?: boolean,"job_prefix"?: string,"kerf_mm"?: number,"logo_path"?: string | null,"name"?: string,"proof_disclaimer"?: string,"tax_name"?: string,"tax_rate"?: number,"units"?: Database["public"]['Enums']["length_units"],"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -246,6 +394,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "sign_item_materials_product_fk"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "sign_item_materials_shop_id_fkey"
       columns: ["shop_id"]
 isOneToOne: false
@@ -311,6 +465,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"suppliers": {
+                  Row: {
+                    "address": string | null,"branch": string | null,"created_at": string,"email": string,"id": string,"name": string,"notes": string | null,"phone": string,"shop_id": string,"source": Database["public"]['Enums']["supplier_source"],"updated_at": string,"website": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address"?: string | null,"branch"?: string | null,"created_at"?: string,"email": string,"id"?: string,"name": string,"notes"?: string | null,"phone": string,"shop_id": string,"source"?: Database["public"]['Enums']["supplier_source"],"updated_at"?: string,"website"?: string | null
+                  }
+                  Update: {
+                    "address"?: string | null,"branch"?: string | null,"created_at"?: string,"email"?: string,"id"?: string,"name"?: string,"notes"?: string | null,"phone"?: string,"shop_id"?: string,"source"?: Database["public"]['Enums']["supplier_source"],"updated_at"?: string,"website"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "suppliers_shop_id_fkey"
+      columns: ["shop_id"]
+isOneToOne: false
+      referencedRelation: "shops"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -319,6 +493,12 @@ isOneToOne: false
           Functions: {
             "accept_my_invites":
 { Args: Record<PropertyKey, never>; Returns: number
+                           },
+"add_default_categories":
+{ Args: { "p_shop": string }; Returns: undefined
+                           },
+"add_job_to_draft_orders":
+{ Args: { "p_job": string }; Returns: number
                            },
 "answerable_link":
 { Args: { "p_token_hash": string }; Returns: {
@@ -413,7 +593,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "approval_action": "viewed"|"approved"|"changes_requested","artwork_kind": "pdf"|"svg"|"png"|"jpg","job_status": "enquiry"|"quoted"|"proofing"|"approved"|"in_production"|"installed"|"invoiced"|"cancelled","length_units": "mm"|"in","material_coverage": "full_face"|"lettering"|"backing"|"frame","member_role": "owner"|"office"|"designer"|"installer","proof_status": "draft"|"sent"|"changes_requested"|"approved"|"superseded"
+            "approval_action": "viewed"|"approved"|"changes_requested","artwork_kind": "pdf"|"svg"|"png"|"jpg","film_type": "cast"|"calendered","indoor_outdoor": "indoor"|"outdoor"|"both","job_status": "enquiry"|"quoted"|"proofing"|"approved"|"in_production"|"installed"|"invoiced"|"cancelled","length_units": "mm"|"in","material_coverage": "full_face"|"lettering"|"backing"|"frame","material_group": "films"|"rigid"|"lengths"|"illumination"|"hardware","member_role": "owner"|"office"|"designer"|"installer","order_channel": "email"|"phone","order_status": "draft"|"sent"|"received","price_unit": "per_lm"|"per_roll"|"per_sheet"|"per_length"|"per_unit","proof_status": "draft"|"sent"|"changes_requested"|"approved"|"superseded","sold_by": "roll"|"sheet"|"length"|"unit","supplier_source": "manual"|"directory"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -533,7 +713,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "approval_action": ["viewed", "approved", "changes_requested"],"artwork_kind": ["pdf", "svg", "png", "jpg"],"job_status": ["enquiry", "quoted", "proofing", "approved", "in_production", "installed", "invoiced", "cancelled"],"length_units": ["mm", "in"],"material_coverage": ["full_face", "lettering", "backing", "frame"],"member_role": ["owner", "office", "designer", "installer"],"proof_status": ["draft", "sent", "changes_requested", "approved", "superseded"]
+            "approval_action": ["viewed", "approved", "changes_requested"],"artwork_kind": ["pdf", "svg", "png", "jpg"],"film_type": ["cast", "calendered"],"indoor_outdoor": ["indoor", "outdoor", "both"],"job_status": ["enquiry", "quoted", "proofing", "approved", "in_production", "installed", "invoiced", "cancelled"],"length_units": ["mm", "in"],"material_coverage": ["full_face", "lettering", "backing", "frame"],"material_group": ["films", "rigid", "lengths", "illumination", "hardware"],"member_role": ["owner", "office", "designer", "installer"],"order_channel": ["email", "phone"],"order_status": ["draft", "sent", "received"],"price_unit": ["per_lm", "per_roll", "per_sheet", "per_length", "per_unit"],"proof_status": ["draft", "sent", "changes_requested", "approved", "superseded"],"sold_by": ["roll", "sheet", "length", "unit"],"supplier_source": ["manual", "directory"]
           }
         }
 } as const
