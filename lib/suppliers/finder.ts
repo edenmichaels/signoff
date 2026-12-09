@@ -50,7 +50,7 @@ export function overpassQuery(centre: Point, radiusKm: number, type: FinderType)
   const around = `around:${Math.round(radiusKm * 1000)},${centre.lat.toFixed(5)},${centre.lon.toFixed(5)}`;
   const words = FINDER_TYPES[type].words.join("|");
   const extra = type === "signage" ? `nwr(${around})["craft"="signmaker"];` : "";
-  return `[out:json][timeout:25];(nwr(${around})["name"~"${words}",i]["highway"!~"."]["amenity"!~"^(school|place_of_worship|parking)$"];${extra});out center tags 200;`;
+  return `[out:json][timeout:12];(nwr(${around})["name"~"${words}",i]["highway"!~"."]["amenity"!~"^(school|place_of_worship|parking)$"];${extra});out center tags 200;`;
 }
 
 type OsmElement = {

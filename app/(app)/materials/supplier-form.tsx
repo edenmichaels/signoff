@@ -21,6 +21,7 @@ export function SupplierForm({
     <form action={formAction} className="card flex flex-col gap-4" noValidate>
       <FormMessage state={state} />
       {prefill?.osm_id ? <input type="hidden" name="osm_id" value={prefill.osm_id} /> : null}
+      {prefill?.favourite ? <input type="hidden" name="favourite" value="on" /> : null}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field name="name" label="Supplier name" required state={state} defaultValue={supplier?.name ?? prefill?.name} />
         <Field name="branch" label="Branch" state={state} defaultValue={supplier?.branch} hint="e.g. Brisbane" />

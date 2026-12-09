@@ -99,10 +99,7 @@ export function FinderForm({ defaultPostcode }: { defaultPostcode: string }) {
           ) : results ? (
             <p className="card text-muted">Nothing on OpenStreetMap for that. Try a bigger distance, or search Google Maps.</p>
           ) : null}
-          <p className="text-sm text-muted">
-            Found one on Google Maps? <Link href="/materials/suppliers/new" className="underline">Add it here</Link> with its phone
-            and orders email.
-          </p>
+          <p className="text-sm text-muted">Found one on Google Maps? Paste its link or details in the box below.</p>
         </section>
       ) : null}
     </div>
