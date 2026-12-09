@@ -25,6 +25,17 @@ async function baseInput(widthMm = 2400, heightMm = 600): Promise<ProofPdfInput>
       ],
       items: [{ name: "Fascia", size: `${widthMm} × ${heightMm} mm`, qty: "× 1", fixing: "Rivnuts", materials: ["ACM 3 mm (backing)"] }],
       disclaimer: "Colours on screen are approximate.",
+      strip: {
+        client: "Bean There Cafe",
+        location: "12 Example St",
+        preparedBy: "JM",
+        date: "08/12/2026",
+        contact: "Sam 0400 111 222",
+        version: "Rev A",
+        jobNumber: "J-2026-0001",
+      },
+      colourNote: ["Colours may vary."],
+      proofReadNote: "Please check all details carefully.",
     },
     jobTitle: "Shopfront fascia",
   };
@@ -98,6 +109,18 @@ describe("images whose name doesn't match what they really are", () => {
       logo: { kind: "jpg", bytes: png },
       titleBlock: {
         shopName: "Demo Signs", shopAddress: null, fields: [], items: [], disclaimer: "Colours on screen are approximate.",
+        strip: {
+        client: "Bean There Cafe",
+        location: "12 Example St",
+        preparedBy: "JM",
+        date: "08/12/2026",
+        contact: "Sam 0400 111 222",
+        version: "Rev A",
+        jobNumber: "J-2026-0001",
+      },
+      colourNote: ["Colours may vary."],
+      proofReadNote: "Please check all details carefully.",
+
       },
       jobTitle: "Test",
     };
@@ -111,7 +134,7 @@ describe("images whose name doesn't match what they really are", () => {
       artworkSizeMm: { widthMm: 500, heightMm: 500 },
       mockup: null,
       logo: null,
-      titleBlock: { shopName: "Demo Signs", shopAddress: null, fields: [], items: [], disclaimer: "x" },
+      titleBlock: { shopName: "Demo Signs", shopAddress: null, fields: [], items: [], disclaimer: "x", strip: {         client: "Bean There Cafe",         location: "12 Example St",         preparedBy: "JM",         date: "08/12/2026",         contact: "Sam 0400 111 222",         version: "Rev A",         jobNumber: "J-2026-0001",       },       colourNote: ["Colours may vary."],       proofReadNote: "Please check all details carefully.",  },
       jobTitle: "Test",
     } as ProofPdfInput;
     await expect(buildProofPdf(input)).rejects.toThrow(/isn't a PNG or JPG/);

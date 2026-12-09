@@ -168,7 +168,8 @@ export function ProofBuilder({ data }: { data: BuilderData }) {
       const titleBlock = buildTitleBlock({
         shop: { name: shop.name, address: shop.address, units },
         job: { jobNumber: job.number, title: job.title },
-        customer: { name: job.customer },
+        customer: { name: job.customer, contactName: job.customerContact, phone: job.customerPhone },
+        preparedBy: data.preparedBy,
         site: job.site ? { address: job.site } : null,
         proof: { revision: proof.revision, date: new Date(), disclaimer: shop.disclaimer },
         items: data.items.map((i) => ({

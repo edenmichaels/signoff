@@ -23,7 +23,17 @@ export type BuilderItem = {
 
 export type BuilderData = {
   shop: { id: string; name: string; address: string | null; units: Units; disclaimer: string };
-  job: { id: string; number: string; title: string; customer: string; site: string | null };
+  job: {
+    id: string;
+    number: string;
+    title: string;
+    customer: string;
+    customerContact: string | null;
+    customerPhone: string | null;
+    site: string | null;
+  };
+  /** Initials for "Prepared by" on the proof. */
+  preparedBy: string;
   proof: {
     id: string;
     revision: string;
