@@ -53,6 +53,22 @@ export function ShopSettingsForm({ shop }: { shop: Tables<"shops"> }) {
           defaultValue={shop.kerf_mm}
           hint="Lost on each cut when working out aluminium lengths"
         />
+        <Field
+          name="labour_rate"
+          label="Labour rate per hour (ex tax)"
+          inputMode="decimal"
+          state={state}
+          defaultValue={(shop.labour_rate_minor / 100).toFixed(2)}
+          hint="What you charge customers per hour, e.g. 85.00"
+        />
+        <Field
+          name="markup_pct"
+          label="Markup on materials %"
+          inputMode="decimal"
+          state={state}
+          defaultValue={shop.markup_pct}
+          hint="Added to material cost on quotes, e.g. 40"
+        />
       </div>
       <TextArea name="proof_disclaimer" label="Proof disclaimer" state={state} defaultValue={shop.proof_disclaimer} />
       <div>

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { parseMoneyToMinor } from "@/lib/calc/money";
 import { optionalText, requiredText } from "@/lib/forms";
 import { ROLES } from "./roles";
 
@@ -33,6 +34,28 @@ export const shopSettingsSchema = z.object({
       .number({ error: "Enter the saw blade width in mm." })
       .min(0, { error: "Can't be below 0 mm." })
       .max(20, { error: "At most 20 mm." }),
+  ),
+  labour_rate: z.preprocess(
+    (v) => (v === undefined || v === "" ? "0" : v),
+    z
+      .string()
+      .trim()
+      .transform((v, ctx) => {
+        const minor = parseMoneyToMinor(v);
+        if (minor === null) {
+          ctx.addIssue({ code: "custom", message: "Enter the hourly rate like 85.00." });
+          return z.NEVER;
+        }
+        return minor;
+      })
+      .refine((v) => v <= 10_000_000, { error: "At most 100,000 an hour." }),
+  ),
+  markup_pct: z.preprocess(
+    (v) => (v === undefined || v === "" ? 0 : v),
+    z.coerce
+      .number({ error: "Enter the markup as a number." })
+      .min(0, { error: "Markup can't be below 0%." })
+      .max(500, { error: "Markup can be at most 500%." }),
   ),
 });
 export type ShopSettings = z.infer<typeof shopSettingsSchema>;

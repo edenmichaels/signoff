@@ -48,6 +48,21 @@ describe("shop settings", () => {
     expect(shopSettingsSchema.safeParse({ ...goodShop, units: "cm" }).success).toBe(false);
   });
 
+  it("labour rate is typed in dollars and saved in cents", () => {
+    expect(shopSettingsSchema.parse({ ...goodShop, labour_rate: "85" }).labour_rate).toBe(8500);
+    expect(shopSettingsSchema.parse({ ...goodShop, labour_rate: "$92.50" }).labour_rate).toBe(9250);
+    expect(shopSettingsSchema.parse(goodShop).labour_rate).toBe(0);
+    const bad = shopSettingsSchema.safeParse({ ...goodShop, labour_rate: "eighty" });
+    expect(bad.success ? null : bad.error.issues[0].message).toBe("Enter the hourly rate like 85.00.");
+  });
+
+  it("markup on materials is 0 to 500%", () => {
+    expect(shopSettingsSchema.parse({ ...goodShop, markup_pct: "40" }).markup_pct).toBe(40);
+    expect(shopSettingsSchema.parse(goodShop).markup_pct).toBe(0);
+    expect(shopSettingsSchema.safeParse({ ...goodShop, markup_pct: "-5" }).success).toBe(false);
+    expect(shopSettingsSchema.safeParse({ ...goodShop, markup_pct: "501" }).success).toBe(false);
+  });
+
   it("keeps link expiry between 1 and 365 days", () => {
     expect(shopSettingsSchema.safeParse({ ...goodShop, approval_expiry_days: "0" }).success).toBe(false);
     expect(shopSettingsSchema.safeParse({ ...goodShop, approval_expiry_days: "400" }).success).toBe(false);

@@ -75,6 +75,7 @@ Live at https://signoff-sq88.vercel.app. Eden signed in there with an email link
 - 2026-12-07: Creating a shop looped back to the set-up page on the live site. Cause: hosted Supabase doesn't let the app reach new tables until they're explicitly granted (local test copies did). Fixed with migration `20261207000000_grant_api_access.sql`, and local Supabase now has `auto_expose_new_tables: false` so tests catch this in future. Each looped attempt created an extra empty shop.
 
 ## Decisions
+- 2026-12-09: Shops have a labour rate per hour (ex tax, cents) and a markup % on materials, set in Settings. Both start at 0 until the owner fills them in. Migration `20261212000000_quote_pricing.sql` needs `npm run db:push`.
 - 2026-12-09: Quotes: every step rounds to the nearest cent and the total is the exact sum. Markup % goes on materials only (the labour rate already includes margin). Tax is added once on the subtotal. Maths in `lib/calc/quote.ts`.
 - 2026-12-09: Supplier finder uses free OpenStreetMap (Nominatim for the postcode, Overpass for businesses) instead of Google Places: Google needed a billing account with a prepayment, which Eden didn't want. Google Maps is offered as a link only.
 - 2026-12-09: Material waste is a % per material type (shop owner sets it in Settings), not per product. Rolled products priced per roll need a roll length.

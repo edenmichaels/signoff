@@ -21,10 +21,10 @@ export async function saveShopSettings(_prev: FormState, form: FormData): Promis
   if (parsed.error) return parsed.error;
   const shopId = await ownerShopId();
   const supabase = await createClient();
-  const { proof_disclaimer, ...rest } = parsed.data;
+  const { proof_disclaimer, labour_rate, ...rest } = parsed.data;
   const { error } = await supabase
     .from("shops")
-    .update({ ...rest, proof_disclaimer: proof_disclaimer ?? "Colours on screen are approximate." })
+    .update({ ...rest, labour_rate_minor: labour_rate, proof_disclaimer: proof_disclaimer ?? "Colours on screen are approximate." })
     .eq("id", shopId);
   if (error) return { ok: false, message: friendlyDbError(error.message) };
   revalidatePath("/", "layout");
