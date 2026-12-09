@@ -327,6 +327,64 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"quote_lines": {
+                  Row: {
+                    "created_at": string,"height_mm": number,"id": string,"labour_hours": number,"material_name": string,"position": number,"product_id": string | null,"qty": number,"quote_id": string,"shop_id": string,"sign_type": string,"updated_at": string,"vinyl_m2": number,"width_mm": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"height_mm": number,"id"?: string,"labour_hours"?: number,"material_name": string,"position"?: number,"product_id"?: string | null,"qty": number,"quote_id": string,"shop_id": string,"sign_type": string,"updated_at"?: string,"vinyl_m2"?: number,"width_mm": number
+                  }
+                  Update: {
+                    "created_at"?: string,"height_mm"?: number,"id"?: string,"labour_hours"?: number,"material_name"?: string,"position"?: number,"product_id"?: string | null,"qty"?: number,"quote_id"?: string,"shop_id"?: string,"sign_type"?: string,"updated_at"?: string,"vinyl_m2"?: number,"width_mm"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "quote_lines_product_id_shop_id_fkey"
+      columns: ["product_id","shop_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id","shop_id"]
+    },{
+      foreignKeyName: "quote_lines_quote_id_shop_id_fkey"
+      columns: ["quote_id","shop_id"]
+isOneToOne: false
+      referencedRelation: "quotes"
+      referencedColumns: ["id","shop_id"]
+    },{
+      foreignKeyName: "quote_lines_shop_id_fkey"
+      columns: ["shop_id"]
+isOneToOne: false
+      referencedRelation: "shops"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"quotes": {
+                  Row: {
+                    "created_at": string,"id": string,"job_id": string,"labour_rate_minor": number,"markup_pct": number,"shop_id": string,"tax_rate": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"job_id": string,"labour_rate_minor": number,"markup_pct": number,"shop_id": string,"tax_rate": number,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"job_id"?: string,"labour_rate_minor"?: number,"markup_pct"?: number,"shop_id"?: string,"tax_rate"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "quotes_job_id_shop_id_fkey"
+      columns: ["job_id","shop_id"]
+isOneToOne: false
+      referencedRelation: "jobs"
+      referencedColumns: ["id","shop_id"]
+    },{
+      foreignKeyName: "quotes_shop_id_fkey"
+      columns: ["shop_id"]
+isOneToOne: false
+      referencedRelation: "shops"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"shop_invites": {
                   Row: {
                     "accepted_at": string | null,"created_at": string,"email": string,"id": string,"invited_by": string | null,"role": Database["public"]['Enums']["member_role"],"shop_id": string,"updated_at": string
