@@ -5,7 +5,11 @@ export const ptToMm = (pt: number) => (pt * 25.4) / 72;
 /** Largest page side a PDF allows without UserUnit (200 inches ≈ 5080 mm). */
 export const PDF_MAX_PT = 14400;
 
-const STANDARD_SCALES = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500];
+// Common drawing scales. Close steps, so the sign fills most of the sheet and stays readable.
+const STANDARD_SCALES = [
+  1, 1.5, 2, 2.5, 3, 4, 5, 6, 7.5, 8, 10, 12.5, 15, 20, 25, 30, 40, 50, 60, 75, 80, 100, 125, 150, 200, 250, 300, 400,
+  500,
+];
 
 /** Returns N for a 1:N drawing scale that fits the sign inside the area. */
 export function chooseScale(

@@ -1,10 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { chooseScale, scaleBarLengthMm, mmToPt, PDF_MAX_PT } from "@/lib/proofs/scale";
 
+describe("filling the sheet", () => {
+  it("a typical fascia fills at least 75% of the space, so it stays readable", () => {
+    for (const [w, h] of [[2400, 600], [3600, 900], [1200, 600], [6000, 1200], [900, 600], [4800, 1200]]) {
+      const area = { widthMm: 378, heightMm: 184 };
+      const n = chooseScale({ widthMm: w, heightMm: h }, area);
+      const fill = Math.max(w / n / area.widthMm, h / n / area.heightMm);
+      expect(fill).toBeLessThanOrEqual(1);
+      expect(fill).toBeGreaterThanOrEqual(0.75);
+    }
+  });
+});
+
 describe("drawing scale", () => {
   it("picks the biggest standard scale that fits the drawing area", () => {
     // 2400 x 600 sign in a 360 x 180 mm area: 1:10 gives 240 x 60 ✓
-    expect(chooseScale({ widthMm: 2400, heightMm: 600 }, { widthMm: 360, heightMm: 180 })).toBe(10);
+    expect(chooseScale({ widthMm: 2400, heightMm: 600 }, { widthMm: 360, heightMm: 180 })).toBe(7.5);
     // small sign fits 1:1
     expect(chooseScale({ widthMm: 200, heightMm: 100 }, { widthMm: 360, heightMm: 180 })).toBe(1);
     // 6000 x 1200 needs 1:20 (300 x 60)
