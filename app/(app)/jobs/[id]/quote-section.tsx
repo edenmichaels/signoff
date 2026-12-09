@@ -1,12 +1,17 @@
 import { formatMoney } from "@/lib/calc/money";
+import { formatLength } from "@/lib/calc/units";
 import { quoteTotals } from "@/lib/calc/quote";
 import { quoteMaterials, type PricedProduct } from "@/lib/calc/quote-lines";
 import { can, type Role } from "@/lib/shops/roles";
 import type { Tables } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 import { QuoteLines, RatesNote, type ProductOption, type QuoteLine } from "./quote-lines";
+import { QuotePdfButton } from "./quote-pdf-button";
 
-export async function QuoteSection({ jobId, role, shop }: { jobId: string; role: Role; shop: Tables<"shops"> }) {
+export type QuoteJob = { id: string; number: string; title: string; customerName: string; contactName: string | null; siteAddress: string | null };
+
+export async function QuoteSection({ job, role, shop }: { job: QuoteJob; role: Role; shop: Tables<"shops"> }) {
+  const jobId = job.id;
   if (!can.manageQuotes(role)) return null;
   const supabase = await createClient();
   const [{ data: quote }, { data: productRows }] = await Promise.all([
@@ -89,6 +94,9 @@ export async function QuoteSection({ jobId, role, shop }: { jobId: string; role:
       Number(quote.markup_pct) !== Number(shop.markup_pct) ||
       Number(quote.tax_rate) !== Number(shop.tax_rate));
 
+  const logoUrl =
+    totals && shop.logo_path ? ((await supabase.storage.from("shop-assets").createSignedUrl(shop.logo_path, 60 * 60)).data?.signedUrl ?? null) : null;
+
   return (
     <section aria-labelledby="quote-h" className="flex flex-col gap-3">
       <h2 id="quote-h" className="font-heading text-xl font-bold">
@@ -125,6 +133,26 @@ export async function QuoteSection({ jobId, role, shop }: { jobId: string; role:
               </ul>
             </div>
           ) : null}
+          <QuotePdfButton
+            logoUrl={logoUrl}
+            input={{
+              shop: { name: shop.name, address: shop.address, taxName: shop.tax_name },
+              job: { number: job.number, title: job.title },
+              customer: { name: job.customerName, contactName: job.contactName, siteAddress: job.siteAddress },
+              lines: lines.map((l) => ({
+                signType: l.sign_type,
+                size: `${formatLength(l.width_mm, shop.units)} × ${formatLength(l.height_mm, shop.units)}`,
+                qty: l.qty,
+                material: l.material_name,
+              })),
+              totals: {
+                subtotal: money(totals.subtotalMinor),
+                tax: money(totals.taxMinor),
+                total: money(totals.totalMinor),
+                taxLabel: `${shop.tax_name} (${Number(quote.tax_rate)}%)`,
+              },
+            }}
+          />
           <RatesNote jobId={jobId} outOfDate={ratesOutOfDate} noLabourRate={quote.labour_rate_minor === 0} taxName={shop.tax_name} />
         </div>
       ) : null}
