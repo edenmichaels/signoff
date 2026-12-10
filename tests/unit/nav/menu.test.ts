@@ -5,11 +5,11 @@ const labels = (role: Parameters<typeof menuLinksFor>[0]) => menuLinksFor(role).
 
 describe("menuLinksFor", () => {
   it("gives the owner every menu item", () => {
-    expect(labels("owner")).toEqual(["Jobs", "Customers", "Materials", "Orders", "Settings", "Help"]);
+    expect(labels("owner")).toEqual(["Jobs", "Dashboard", "Customers", "Materials", "Orders", "Settings", "Help"]);
   });
 
   it("gives office everything but Settings", () => {
-    expect(labels("office")).toEqual(["Jobs", "Customers", "Materials", "Orders", "Help"]);
+    expect(labels("office")).toEqual(["Jobs", "Dashboard", "Customers", "Materials", "Orders", "Help"]);
   });
 
   it("gives designers Jobs, Materials and Help", () => {

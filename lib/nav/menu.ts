@@ -1,12 +1,13 @@
 import { can, type Role } from "@/lib/shops/roles";
 
-export type MenuIcon = "jobs" | "customers" | "materials" | "orders" | "settings" | "help";
+export type MenuIcon = "jobs" | "dashboard" | "customers" | "materials" | "orders" | "settings" | "help";
 export type MenuLink = { href: string; label: string; icon: MenuIcon };
 
 /** The main menu for a role, in menu order. Installers only get Jobs and Help. */
 export function menuLinksFor(role: Role): MenuLink[] {
   const links: (MenuLink & { show: boolean })[] = [
     { href: "/jobs", label: "Jobs", icon: "jobs", show: true },
+    { href: "/dashboard", label: "Dashboard", icon: "dashboard", show: can.manageQuotes(role) },
     { href: "/customers", label: "Customers", icon: "customers", show: can.manageCustomers(role) },
     { href: "/materials", label: "Materials", icon: "materials", show: can.seeMaterials(role) },
     { href: "/orders", label: "Orders", icon: "orders", show: can.manageMaterials(role) },

@@ -69,7 +69,7 @@ Item numbers in brackets are from BRAINSTORM.md. Left for later (need Eden): log
 - [x] B4. Proof builder: "Text it" SMS link button next to Copy link (QW1), faint cutting-mat grid behind the drawing and mock-up (1.9), sizes shown drawing-style with tabular figures (1.9), hazard stripe on Turn off link (1.9).
 - [x] B5. Loading skeletons that match the real layout for the board and job page (1.14, QW10); type-scale utilities in globals.css (1.3).
 - [x] B6. Workshop TV board `/jobs/tv`: In production + due this week, big type, dark, auto-refresh, no buttons (2.7).
-- [ ] B7. Owner dashboard `/dashboard`: 6 tiles (work in progress $, quotes waiting, proofs waiting, installs this week, overdue, approved $ this month vs last) (N4).
+- [x] B7. Owner dashboard `/dashboard`: 6 tiles (work in progress $, quotes waiting, proofs waiting, installs this week, overdue, approved $ this month vs last) (N4).
 - [x] B8. Weekly "what's on" email to owners on Monday morning via the existing cron + Resend (N14).
 - [x] B9. Placeholder favicon "S✓" and remove leftover Next/Vercel SVGs from public/ (QW5).
 - [ ] B10. Install booking (G12): migration `jobs.install_date` (+ installer = existing assigned person), booking control on the job page, "Installs" week list and month calendar `/installs` (N6).
