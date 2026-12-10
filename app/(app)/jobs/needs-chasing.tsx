@@ -1,5 +1,6 @@
 import Link from "next/link";
-import type { ChaseRow } from "@/lib/jobs/chasing";
+import { HelpTip } from "@/components/help";
+import { PROOF_CHASE_DAYS, QUOTED_CHASE_DAYS, type ChaseRow } from "@/lib/jobs/chasing";
 
 const MAX_ROWS = 10;
 
@@ -9,9 +10,12 @@ export function NeedsChasing({ rows }: { rows: ChaseRow[] }) {
   const more = rows.length - MAX_ROWS;
   return (
     <section className="card flex flex-col gap-2" aria-labelledby="needs-chasing">
-      <h2 id="needs-chasing" className="font-heading text-lg font-bold">
-        Needs chasing
-      </h2>
+      <div className="flex items-center gap-1.5">
+        <h2 id="needs-chasing" className="font-heading text-lg font-bold">
+          Needs chasing
+        </h2>
+        <HelpTip label="Needs chasing">Quotes unanswered {QUOTED_CHASE_DAYS}+ days and proofs unanswered {PROOF_CHASE_DAYS}+ days. Call or email the customer.</HelpTip>
+      </div>
       <ul className="flex flex-col divide-y divide-stone-200">
         {rows.slice(0, MAX_ROWS).map((r) => (
           <li key={r.jobId}>

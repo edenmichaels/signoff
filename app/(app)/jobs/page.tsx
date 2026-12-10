@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { HintBar } from "@/components/help";
 import { formatMoney } from "@/lib/calc/money";
 import { requireShop } from "@/lib/data/session";
 import { needsChasing, type ChaseLink } from "@/lib/jobs/chasing";
@@ -81,6 +82,9 @@ export default async function JobsPage() {
           </Link>
         ) : null}
       </div>
+      <HintBar id="jobs-board">
+        Every job by stage. Drag a card to the next column, or use &ldquo;Move to…&rdquo;. Click a card to open it.
+      </HintBar>
       <NeedsChasing rows={chaseRows} />
       <JobsBoard
         jobs={boardJobs}
@@ -138,6 +142,9 @@ async function InstallerJobsPage({ shopId, userId }: { shopId: string; userId: s
   return (
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 px-4 py-6">
       <h1 className="page-title">My jobs</h1>
+      <HintBar id="installer-jobs">
+        Jobs assigned to you, soonest first. Tap &ldquo;Open job&rdquo; for the proof, directions and job sheet.
+      </HintBar>
       <InstallerJobList jobs={list} />
     </main>
   );

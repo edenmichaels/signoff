@@ -16,7 +16,12 @@ export type InstallerJob = {
 /** The installer's jobs page: one big card per job, made for a phone. Already filtered and sorted. */
 export function InstallerJobList({ jobs }: { jobs: InstallerJob[] }) {
   if (jobs.length === 0) {
-    return <p className="card text-center text-lg text-muted">No jobs assigned to you yet.</p>;
+    return (
+      <div className="card text-center">
+        <p className="text-lg font-semibold">No jobs assigned to you yet.</p>
+        <p className="text-muted">Ask the office to assign you on the job page.</p>
+      </div>
+    );
   }
   return (
     <ul className="flex flex-col gap-3">

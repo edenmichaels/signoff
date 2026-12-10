@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { HelpTip } from "@/components/help";
 import type { ApprovalRecordInput } from "@/lib/approval/record-pdf";
 import type { JobSheetInput } from "@/lib/jobs/job-sheet-pdf";
 import { depositMinor } from "@/lib/calc/deposit";
 import { formatMoney } from "@/lib/calc/money";
 import { getJobFormOptions } from "@/lib/data/job-options";
 import { requireShop } from "@/lib/data/session";
+import { isWaitingForDeposit } from "@/lib/jobs/deposit-status";
+import { nextStep } from "@/lib/jobs/next-step";
 import { JOB_STATUS_LABELS } from "@/lib/jobs/status";
 import { loadQuoteTotals } from "@/lib/quotes/load";
 import { can } from "@/lib/shops/roles";
@@ -19,6 +22,7 @@ import { InstallerPanel } from "./installer-panel";
 import { createProof } from "./proofs/actions";
 import { JobForm } from "../job-form";
 import { MaterialsSection } from "./materials-section";
+import { NextStepBar } from "./next-step-bar";
 import { QuoteSection } from "./quote-section";
 
 const PROOF_STATUS_LABELS = {
@@ -172,6 +176,27 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
       : null;
   // A recorded deposit always shows (so it can be undone); otherwise only when the shop asks for one and there's a total.
   const showDeposit = depositPaid !== null || (depositPercent > 0 && !!quote && quote.totalMinor > 0);
+  // Only needed for the "Next step" on Approved jobs, so it isn't loaded otherwise.
+  const jobMaterials =
+    job.status === "approved" && can.seeMaterials(active.role)
+      ? ((await supabase.from("job_materials").select("in_rack, order_line_id").eq("job_id", job.id)).data ?? [])
+      : null;
+  const latestProof = proofs?.find((p) => p.status !== "superseded") ?? null;
+  const step = nextStep(job, {
+    role: active.role,
+    hasQuote: officeView ? quote !== undefined : null,
+    latestProof: latestProof ? { id: latestProof.id, revision: latestProof.revision, status: latestProof.status } : null,
+    hasApprovedProof: approvedProof !== null,
+    materials: jobMaterials
+      ? { total: jobMaterials.length, toOrder: jobMaterials.filter((m) => !m.in_rack && !m.order_line_id).length }
+      : null,
+    waitingForDeposit: isWaitingForDeposit({
+      status: job.status,
+      quoteTotalMinor: quote?.totalMinor ?? null,
+      depositPercent,
+      depositPaidAt: job.deposit_paid_at,
+    }),
+  });
 
   return (
     <main className="page">
@@ -179,8 +204,15 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
         <p className="font-heading font-bold text-accent">{job.job_number}</p>
         <h1 className="page-title">{job.title}</h1>
         <p className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-stone-200 px-3 py-1 text-sm font-semibold">
-            {JOB_STATUS_LABELS[job.status]}
+          <span className="inline-flex items-center gap-1.5">
+            <span className="rounded-full bg-stone-200 px-3 py-1 text-sm font-semibold">{JOB_STATUS_LABELS[job.status]}</span>
+            <HelpTip label="this stage">
+              Where the job is up to. Change it on the{" "}
+              <Link href="/jobs" className="font-semibold text-accent underline">
+                Jobs board
+              </Link>
+              .
+            </HelpTip>
           </span>
           {quote ? (
             <a href="#quote-h" className="rounded-full border border-line px-3 py-1 text-sm font-semibold hover:border-accent">
@@ -198,6 +230,8 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
         ) : null}
         {installerView ? null : jobSheetButton}
       </div>
+
+      {step ? <NextStepBar step={step} /> : null}
 
       {installerView ? (
         <InstallerPanel
@@ -241,16 +275,33 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
               {job.site.notes ? <p className="text-muted">{job.site.notes}</p> : null}
             </>
           ) : (
-            <p className="text-muted">No site set.</p>
+            <p className="text-muted">
+              No site yet.{" "}
+              {editable ? (
+                <>
+                  Add one on the customer&rsquo;s page, then pick it under{" "}
+                  <a href="#edit-h" className="font-semibold text-accent underline">
+                    Edit job details
+                  </a>
+                  .
+                </>
+              ) : null}
+            </p>
           )}
         </section>
       </div>
 
       <section aria-labelledby="proofs-h" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="proofs-h" className="font-heading text-xl font-bold">
-            Proofs
-          </h2>
+          <div className="flex items-center gap-1.5">
+            <h2 id="proofs-h" className="font-heading text-xl font-bold">
+              Proofs
+            </h2>
+            <HelpTip label="a proof">
+              The drawing the customer checks and approves before you make the sign. Each round of changes gets the next
+              letter: Rev A, B, C…
+            </HelpTip>
+          </div>
           {can.editProofs(active.role) ? (
             <form action={createProof.bind(null, job.id)}>
               <button type="submit" className="btn-primary">
@@ -282,7 +333,10 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
             ))}
           </ul>
         ) : (
-          <p className="text-muted">No proofs yet.</p>
+          <p className="text-muted">
+            No proofs yet.
+            {can.editProofs(active.role) ? " Press \"Start a proof\" to upload the artwork and set its size." : ""}
+          </p>
         )}
       </section>
 
@@ -335,7 +389,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
       {editable && options ? (
         <section aria-labelledby="edit-h" className="flex flex-col gap-3">
           <h2 id="edit-h" className="font-heading text-xl font-bold">
-            Job details
+            Edit job details
           </h2>
           <JobForm action={updateJob.bind(null, job.id)} {...options} initial={job} submitLabel="Save changes" />
         </section>
@@ -345,10 +399,6 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
           <p className="whitespace-pre-wrap">{job.notes}</p>
         </section>
       ) : null}
-
-      <section className="card text-muted" aria-label="Coming soon">
-        Install and photos will appear here in later phases.
-      </section>
     </main>
   );
 }

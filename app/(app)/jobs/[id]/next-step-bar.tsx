@@ -1,0 +1,24 @@
+import Link from "next/link";
+import type { NextStep } from "@/lib/jobs/next-step";
+
+/** What to do next on this job. Always shown (not dismissible) because it changes with the job. */
+export function NextStepBar({ step }: { step: NextStep }) {
+  return (
+    <section
+      aria-label="Next step"
+      className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-l-4 border-amber-300 border-l-accent bg-amber-50 px-3 py-2"
+    >
+      <div className="flex-1">
+        <p>
+          <span className="font-semibold">Next step:</span> {step.text}
+        </p>
+        {step.note ? <p className="text-sm font-semibold text-amber-900">{step.note}</p> : null}
+      </div>
+      {step.link ? (
+        <Link href={step.link.href} className="inline-flex min-h-11 items-center font-semibold text-accent underline">
+          {step.link.label}
+        </Link>
+      ) : null}
+    </section>
+  );
+}

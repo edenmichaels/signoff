@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useMemo, useOptimistic, useState, useTransition, type DragEvent } from "react";
+import { HelpTip } from "@/components/help";
+import { moveRefusedHelp } from "@/lib/jobs/next-step";
 import {
   JOB_STATUSES,
   JOB_STATUS_LABELS,
@@ -10,6 +12,18 @@ import {
   type JobStatus,
 } from "@/lib/jobs/status";
 import { moveJob } from "./actions";
+
+/** What each column means and how a job moves on. Shown by the "?" on each column header. */
+const COLUMN_HELP: Record<JobStatus, string> = {
+  enquiry: "The customer has asked; no quote sent yet. Add a quote on the job, then move it to Quoted.",
+  quoted: "Quote sent, waiting for the customer to say yes. Then start a proof and move it to Proofing.",
+  proofing: "Drawing the proof and waiting for the customer to approve it online.",
+  approved: "Customer approved the proof online. To get here, send the proof from the job page and wait for their yes.",
+  in_production: "Being made in the workshop: printing, cutting, fabricating. Move to Installed once it's up.",
+  installed: "The sign is up on site. Send the invoice, then move it to Invoiced.",
+  invoiced: "Invoice sent. The job is finished.",
+  cancelled: "The job is off. Move it back to Enquiry to reopen it.",
+};
 
 export type BoardJob = {
   id: string;
@@ -62,14 +76,14 @@ export function JobsBoard({
     // Approved proofs arrive in Phase 2/3; the server makes the final call.
     const check = canMoveJob(job.status, to, { hasApprovedProof: true });
     if (!check.ok) {
-      setMessage(check.reason);
+      setMessage(withFix(check.reason, moveRefusedHelp(job.status, to, check.reason)));
       return;
     }
     setMessage(null);
     startTransition(async () => {
       applyMove({ id: job.id, status: to });
       const result = await moveJob(job.id, to);
-      if (!result.ok) setMessage(`${job.jobNumber}: ${result.message}`);
+      if (!result.ok) setMessage(`${job.jobNumber}: ${withFix(result.message, moveRefusedHelp(job.status, to, result.message))}`);
     });
   }
 
@@ -86,8 +100,20 @@ export function JobsBoard({
       <div className="card text-center">
         <p className="font-semibold">No jobs yet.</p>
         <p className="text-muted">
-          {canCreate ? "Create a customer, then start your first job." : "Jobs will show here once the office adds them."}
+          {canCreate
+            ? "Add a customer, then press \"New job\". Each job tracks its quote, proof and approval."
+            : "Jobs will show here once the office adds them."}
         </p>
+        {canCreate ? (
+          <div className="mt-3 flex flex-wrap justify-center gap-2">
+            <Link href="/customers/new" className="btn-secondary">
+              New customer
+            </Link>
+            <Link href="/jobs/new" className="btn-primary">
+              New job
+            </Link>
+          </div>
+        ) : null}
       </div>
     );
   }
@@ -110,7 +136,7 @@ export function JobsBoard({
         </div>
         <div className="flex flex-col gap-1">
           <label htmlFor="board-person" className="text-sm font-semibold">
-            Assigned to
+            Show jobs for
           </label>
           <select id="board-person" value={person} onChange={(e) => setPerson(e.target.value)} className="field">
             <option value="">Anyone</option>
@@ -138,6 +164,22 @@ export function JobsBoard({
         </p>
       ) : null}
 
+      {visible.length === 0 ? (
+        <p role="status" className="flex flex-wrap items-center gap-2 text-muted">
+          No jobs match.
+          <button
+            type="button"
+            onClick={() => {
+              setSearch("");
+              setPerson("");
+            }}
+            className="font-semibold text-accent underline"
+          >
+            Clear the search
+          </button>
+        </p>
+      ) : null}
+
       <div className="flex gap-3 overflow-x-auto pb-4" aria-label="Jobs board">
         {columns.map((status) => {
           const inColumn = visible.filter((j) => j.status === status);
@@ -157,10 +199,18 @@ export function JobsBoard({
                 canDropHere ? "border-accent bg-orange-50" : "border-line bg-stone-100"
               }`}
             >
-              <h2 id={`col-${status}`} className="flex items-center justify-between px-1 font-heading font-bold">
-                {JOB_STATUS_LABELS[status]}
-                <span className="rounded-full bg-white px-2 text-sm text-muted">{inColumn.length}</span>
-              </h2>
+              <div className="flex items-center justify-between gap-2 px-1">
+                <div className="flex items-center gap-1.5">
+                  <h2 id={`col-${status}`} className="font-heading font-bold">
+                    {JOB_STATUS_LABELS[status]}
+                  </h2>
+                  <HelpTip label={JOB_STATUS_LABELS[status]}>{COLUMN_HELP[status]}</HelpTip>
+                </div>
+                <span className="rounded-full bg-white px-2 text-sm text-muted" aria-label={`${inColumn.length} jobs`}>
+                  {inColumn.length}
+                </span>
+              </div>
+              {inColumn.length === 0 ? <p className="px-1 text-sm text-muted">Nothing here</p> : null}
               {inColumn.map((job) => (
                 <JobCard
                   key={job.id}
@@ -176,6 +226,10 @@ export function JobsBoard({
       </div>
     </div>
   );
+}
+
+function withFix(reason: string, fix: string) {
+  return fix ? `${reason} ${fix}` : reason;
 }
 
 function JobCard({
