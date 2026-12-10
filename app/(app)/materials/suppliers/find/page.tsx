@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { HintBar } from "@/components/help";
 import { redirect } from "next/navigation";
 import { requireShop } from "@/lib/data/session";
 import { can } from "@/lib/shops/roles";
@@ -17,10 +18,10 @@ export default async function FindSuppliersPage() {
         ← Suppliers
       </Link>
       <h1 className="page-title">Find suppliers nearby</h1>
-      <p className="text-muted">
-        Searches the free OpenStreetMap for businesses near a postcode. It won&apos;t know every business, so there&apos;s also a button
-        to run the same search in Google Maps. Star the ones you use to save them as your suppliers.
-      </p>
+      <HintBar id="supplier-finder" next="Save the ones you use as suppliers, then add their orders email.">
+        Searches the free OpenStreetMap for sign suppliers near a postcode. It won&apos;t know every business, so you can run the same
+        search in Google Maps too.
+      </HintBar>
       <FinderForm defaultPostcode={postcode} />
     </main>
   );

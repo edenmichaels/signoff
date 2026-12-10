@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { HelpTip, HintBar } from "@/components/help";
 import { notFound, redirect } from "next/navigation";
 import { formatMoney } from "@/lib/calc/money";
 import { requireShop } from "@/lib/data/session";
@@ -68,6 +69,19 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
         </p>
       </div>
 
+      <HintBar
+        id="order"
+        next={
+          draft
+            ? "Check the quantities, send it, then mark it emailed or phoned."
+            : order.status === "sent"
+              ? "Press “It’s arrived” when it’s delivered."
+              : undefined
+        }
+      >
+        One order for this supplier. It goes To order → emailed or phoned → Arrived.
+      </HintBar>
+
       <div className="card grid gap-3 sm:grid-cols-3">
         <div>
           <p className="text-sm text-muted">Phone</p>
@@ -80,7 +94,10 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
           <p className="font-semibold break-all">{order.supplier.email}</p>
         </div>
         <div>
-          <p className="text-sm text-muted">Order reference</p>
+          <p className="flex items-center gap-1.5 text-sm text-muted">
+            Order reference{" "}
+            <HelpTip label="the order reference">Your order number. Quote it to the supplier when you phone or chase it.</HelpTip>
+          </p>
           <p className="text-xl font-bold">{ref}</p>
         </div>
       </div>
@@ -141,6 +158,11 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
             </tfoot>
           </table>
         </div>
+        {draft ? (
+          <p className="text-sm text-muted">
+            Change a quantity to order more or less, e.g. round up to a full roll. Quantities in m are metres off the roll.
+          </p>
+        ) : null}
         {jobs.size ? (
           <p className="text-sm text-muted">
             For jobs:{" "}
@@ -167,6 +189,9 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
           />
           <details className="card">
             <summary className="cursor-pointer font-semibold">See the email the supplier gets</summary>
+            <p className="mt-3 text-sm text-muted">
+              It lists what you need, not your prices: the supplier charges their current price, which may differ from your saved one.
+            </p>
             <pre className="mt-3 whitespace-pre-wrap font-sans">{email.text}</pre>
           </details>
         </>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { HelpTip } from "@/components/help";
 import { parseCsv, productFromRow, supplierFromRow } from "@/lib/materials/csv";
 import { importProducts, importSuppliers, type ImportResult } from "../actions";
 
@@ -88,9 +89,12 @@ export function ImportForm({
         >
           Download a blank {kind} template
         </a>
-        <label htmlFor="csv-file" className="font-semibold">
-          CSV file
-        </label>
+        <div className="flex items-center gap-1.5">
+          <label htmlFor="csv-file" className="font-semibold">
+            CSV file
+          </label>
+          <HelpTip label="a CSV file">A plain spreadsheet file. In Excel: File &gt; Save As &gt; CSV (Comma delimited).</HelpTip>
+        </div>
         <input
           key={kind}
           id="csv-file"
@@ -108,13 +112,17 @@ export function ImportForm({
 
       {checked ? (
         <section aria-labelledby="preview-h" className="flex flex-col gap-3">
-          <h2 id="preview-h" className="font-heading text-xl font-bold">
-            Check before importing
-          </h2>
+          <div className="flex items-center gap-1.5">
+            <h2 id="preview-h" className="font-heading text-xl font-bold">
+              Check before importing
+            </h2>
+            <HelpTip label="the check">Rows with a problem are skipped. Fix them in your file and import it again; matching names get updated.</HelpTip>
+          </div>
           <p role="status">
             {good.length} row{good.length === 1 ? "" : "s"} ready
             {bad.length ? `, ${bad.length} with a problem (these will be skipped)` : ""}.
           </p>
+          <p className="text-sm text-muted">Nothing is saved until you press Import. Row numbers match your spreadsheet (row 1 is the headings).</p>
           <div className="card max-h-[28rem] overflow-auto p-0">
             <table className="table">
               <thead>

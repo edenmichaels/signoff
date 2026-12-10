@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { HelpTip, HintBar } from "@/components/help";
 import { redirect } from "next/navigation";
 import { requireShop } from "@/lib/data/session";
 import { can } from "@/lib/shops/roles";
@@ -38,6 +39,18 @@ export default async function SuppliersPage() {
           </Link>
         </div>
       </div>
+      <HintBar
+        id="suppliers"
+        next={suppliers && suppliers.length > 0 ? undefined : "Add your first supplier, import a list, or find them on the map."}
+      >
+        Places you buy from. Each needs a phone and an orders email so orders can be sent.
+      </HintBar>
+      {suppliers && suppliers.length > 0 ? (
+        <p className="flex items-center gap-1.5 text-sm text-muted">
+          <span>★ = favourite. Tap the number of products to see them.</span>
+          <HelpTip label="a favourite">Favourite suppliers show first in every supplier list. Tap the star to add or remove one.</HelpTip>
+        </p>
+      ) : null}
       {suppliers && suppliers.length > 0 ? (
         <div className="card overflow-x-auto p-0">
           <table className="table">
@@ -90,9 +103,20 @@ export default async function SuppliersPage() {
           </table>
         </div>
       ) : (
-        <div className="card text-center">
+        <div className="card flex flex-col items-center gap-2 text-center">
           <p className="font-semibold">No suppliers yet.</p>
-          <p className="text-muted">Add the places you buy vinyl, ACM and fixings from, with a phone number and orders email, or find them nearby on the map.</p>
+          <p className="text-muted">Add your first supplier or import a list. You need a phone number and orders email for each one.</p>
+          <div className="flex flex-wrap justify-center gap-2">
+            <Link href="/materials/suppliers/new" className="btn-primary">
+              Add your first supplier
+            </Link>
+            <Link href="/materials/import" className="btn-secondary">
+              Import a list
+            </Link>
+            <Link href="/materials/suppliers/find" className="btn-secondary">
+              Find them on the map
+            </Link>
+          </div>
         </div>
       )}
     </main>

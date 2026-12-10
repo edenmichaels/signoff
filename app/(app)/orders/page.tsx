@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { HelpTip, HintBar } from "@/components/help";
 import { redirect } from "next/navigation";
 import { formatMoney } from "@/lib/calc/money";
 import { requireShop } from "@/lib/data/session";
@@ -10,9 +11,24 @@ import { createClient } from "@/lib/supabase/server";
 export const metadata: Metadata = { title: "Orders" };
 
 const SECTIONS = [
-  { status: "draft", title: "To order", empty: "Nothing to order. Add materials from a job to start an order." },
-  { status: "sent", title: "Ordered, waiting to arrive", empty: "Nothing on the way." },
-  { status: "received", title: "Arrived (latest 20)", empty: "Nothing has arrived yet." },
+  {
+    status: "draft",
+    title: "To order",
+    tip: "Collecting materials from jobs. Not sent to the supplier yet. Open one to check it and send it.",
+    empty: "Nothing to order. On a job, press “Work out materials”, then add them to orders.",
+  },
+  {
+    status: "sent",
+    title: "Ordered, waiting to arrive",
+    tip: "You emailed or phoned it through. Open it and press “It’s arrived” when it’s delivered.",
+    empty: "Nothing on the way. Orders move here once you mark them emailed or phoned through.",
+  },
+  {
+    status: "received",
+    title: "Arrived (latest 20)",
+    tip: "Delivered. The jobs show these materials as arrived.",
+    empty: "Nothing has arrived yet. Open an order and press “It’s arrived” when it’s delivered.",
+  },
 ] as const;
 
 export default async function OrdersPage() {
@@ -30,14 +46,20 @@ export default async function OrdersPage() {
   return (
     <main className="page">
       <h1 className="page-title">Orders</h1>
-      <p className="text-muted">One order per supplier. Materials from different jobs for the same supplier go on the same order until you send it.</p>
+      <HintBar id="orders" next="Open an order to check it and send it.">
+        Materials to buy, one order per supplier. Materials from different jobs share an order until you send it. Each order goes To
+        order → emailed or phoned → Arrived.
+      </HintBar>
       {SECTIONS.map((s) => {
         const list = (orders ?? []).filter((o) => o.status === s.status).slice(0, s.status === "received" ? 20 : undefined);
         return (
           <section key={s.status} aria-labelledby={`${s.status}-h`} className="flex flex-col gap-3">
-            <h2 id={`${s.status}-h`} className="font-heading text-xl font-bold">
-              {s.title}
-            </h2>
+            <div className="flex items-center gap-1.5">
+              <h2 id={`${s.status}-h`} className="font-heading text-xl font-bold">
+                {s.title}
+              </h2>
+              <HelpTip label={`“${s.title}”`}>{s.tip}</HelpTip>
+            </div>
             {list.length ? (
               <div className="card overflow-x-auto p-0">
                 <table className="table">

@@ -8,3 +8,4 @@ Eden asked (in chat) for UI/ergonomics research and help in the app: hint bars, 
 - 22:34 U1 built, tested, reviewed: Add help building blocks: ? tips, page intro bars, required-field asterisks and legend
 - 22:38 U2 built, tested, reviewed (1 fix: removed the 'Coming soon' placeholder card): jobs help + next step strip
 - 22:42 U3 built, tested, reviewed (1 fix round: Locked tip wording, material name * only when there's no product list): proof builder help
+- 22:43 U6 built, tested, reviewed (first attempt reformatted 15 whole files with prettier; rolled back and redone with small edits): materials and orders help

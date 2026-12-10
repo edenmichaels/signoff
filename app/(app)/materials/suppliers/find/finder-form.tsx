@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { Field, SubmitButton } from "@/components/form";
+import { HelpTip, RequiredLegend } from "@/components/help";
 import { FINDER_TYPES } from "@/lib/suppliers/finder";
 import { findSuppliers, type FinderState } from "../../actions";
 
@@ -21,8 +22,18 @@ export function FinderForm({ defaultPostcode }: { defaultPostcode: string }) {
   return (
     <div className="flex flex-col gap-4">
       <form key={JSON.stringify(state.values ?? {})} action={action} className="card flex flex-col gap-4" noValidate aria-label="Find suppliers">
+        <RequiredLegend />
         <div className="grid gap-4 sm:grid-cols-3">
-          <Field name="postcode" label="Postcode" required inputMode="numeric" maxLength={4} state={state} defaultValue={state.values?.postcode ?? defaultPostcode} />
+          <Field
+            name="postcode"
+            label="Postcode"
+            required
+            inputMode="numeric"
+            maxLength={4}
+            state={state}
+            defaultValue={state.values?.postcode ?? defaultPostcode}
+            hint="Usually your shop's, e.g. 4000"
+          />
           <Field name="radius_km" label="How far" state={state}>
             <select id="f-radius_km" name="radius_km" className="field" defaultValue={state.values?.radius_km ?? "25"}>
               {[5, 10, 25, 50, 100].map((km) => (
@@ -56,9 +67,12 @@ export function FinderForm({ defaultPostcode }: { defaultPostcode: string }) {
       {results || state.googleUrl ? (
         <section aria-labelledby="results-h" className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="results-h" className="font-heading text-xl font-bold">
-              {results ? `${results.length} found on OpenStreetMap` : "Results"}
-            </h2>
+            <div className="flex items-center gap-1.5">
+              <h2 id="results-h" className="font-heading text-xl font-bold">
+                {results ? `${results.length} found on OpenStreetMap` : "Results"}
+              </h2>
+              <HelpTip label="OpenStreetMap">A free public map. Not every business is on it, so try Google Maps too.</HelpTip>
+            </div>
             {state.googleUrl ? (
               <a href={state.googleUrl} target="_blank" rel="noopener noreferrer" className="btn-secondary">
                 Search Google Maps too ↗
@@ -90,7 +104,7 @@ export function FinderForm({ defaultPostcode }: { defaultPostcode: string }) {
                     <span className="font-semibold text-green-800">★ Saved</span>
                   ) : (
                     <Link href={saveLink(r)} className="btn-primary" aria-label={`Save ${r.name} as a supplier`}>
-                      ☆ Save
+                      ☆ Save as supplier
                     </Link>
                   )}
                 </li>

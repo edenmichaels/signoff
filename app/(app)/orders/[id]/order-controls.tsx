@@ -2,6 +2,7 @@
 
 import { useActionState, useState, useTransition } from "react";
 import { FormMessage, SubmitButton, type FormState } from "@/components/form";
+import { HelpTip } from "@/components/help";
 import { UNIT_LABELS } from "@/lib/materials/format";
 import { changeLineQty, emailOrder, markSent, removeLine, saveOrderNotes, type OrderActionResult } from "../actions";
 
@@ -87,7 +88,10 @@ export function SendButtons({ orderId, canEmail, mailto, phone }: { orderId: str
           The app can&apos;t send emails itself yet, so this opens your own email with the order typed out.
         </p>
       ) : null}
-      <p className="text-sm text-muted">Once it&apos;s gone, mark it so it moves to &quot;waiting to arrive&quot;:</p>
+      <p className="flex items-center gap-1.5 text-sm text-muted">
+        <span>Once it&apos;s gone, mark it so it moves to &quot;waiting to arrive&quot;:</span>
+        <HelpTip label="marking it sent">If you used your email app or phoned, press one of these. New materials after this start a fresh order.</HelpTip>
+      </p>
       <div className="flex flex-wrap gap-2">
         <button type="button" className={openedMail ? "btn-primary" : "btn-secondary"} disabled={pending} onClick={() => run(() => markSent(orderId, "email"))}>
           I emailed it

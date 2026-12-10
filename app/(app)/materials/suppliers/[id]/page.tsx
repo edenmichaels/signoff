@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { HintBar } from "@/components/help";
 import { notFound, redirect } from "next/navigation";
 import { requireShop } from "@/lib/data/session";
 import { can } from "@/lib/shops/roles";
@@ -22,6 +23,7 @@ export default async function SupplierPage({ params }: PageProps<"/materials/sup
         ← Suppliers
       </Link>
       <h1 className="page-title">{supplier.name}</h1>
+      <HintBar id="supplier-form">A place you buy from. Orders for its products are emailed or phoned through to these details.</HintBar>
       <SupplierForm action={updateSupplier.bind(null, supplier.id)} supplier={supplier} submitLabel="Save supplier" />
     </main>
   );

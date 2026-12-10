@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { HintBar } from "@/components/help";
 import { redirect } from "next/navigation";
 import { requireShop } from "@/lib/data/session";
 import { can } from "@/lib/shops/roles";
@@ -25,6 +26,7 @@ export default async function NewSupplierPage({ searchParams }: PageProps<"/mate
         ← Suppliers
       </Link>
       <h1 className="page-title">Add supplier</h1>
+      <HintBar id="supplier-form">A place you buy from. Orders for its products are emailed or phoned through to these details.</HintBar>
       {prefill.osm_id ? (
         <p className="card">
           Check the details from the map. <strong>Add their orders email</strong> if it&apos;s missing (it&apos;s usually on their

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { HelpTip, HintBar } from "@/components/help";
 import { formatMoney } from "@/lib/calc/money";
 import { requireShop } from "@/lib/data/session";
 import { PRICE_UNIT_LABELS } from "@/lib/materials/schema";
@@ -65,7 +66,14 @@ export default async function MaterialsPage({ searchParams }: PageProps<"/materi
         ) : null}
       </div>
 
-      <nav aria-label="Material types" className="flex flex-wrap gap-1">
+      <HintBar
+        id="materials"
+        next={manage ? (suppliers && suppliers.length > 0 ? "Add a product, or import your price list." : "Start by adding your suppliers.") : undefined}
+      >
+        Products you buy, with your buy prices. Quotes and supplier orders use these.
+      </HintBar>
+
+      <nav aria-label="Material types" className="flex flex-wrap items-center gap-1">
         {(categories ?? []).map((c) => (
           <Link
             key={c.id}
@@ -78,6 +86,7 @@ export default async function MaterialsPage({ searchParams }: PageProps<"/materi
             {c.name}
           </Link>
         ))}
+        <HelpTip label="a material type">Groups your products. Each type has its own waste % in Settings.</HelpTip>
       </nav>
 
       <form className="flex flex-wrap items-end gap-3" aria-label="Filter products">
@@ -95,11 +104,16 @@ export default async function MaterialsPage({ searchParams }: PageProps<"/materi
             ))}
           </select>
         </div>
-        <label className="flex items-center gap-2 pb-2">
-          <input type="checkbox" name="hidden" value="1" defaultChecked={showHidden} /> Show hidden products
-        </label>
+        <div className="flex items-center gap-1.5 pb-2">
+          <label className="flex items-center gap-2">
+            <input type="checkbox" name="hidden" value="1" defaultChecked={showHidden} /> Show hidden products
+          </label>
+          <HelpTip label="a hidden product">
+            Press Hide on an old product you don&apos;t buy any more. It leaves your lists but isn&apos;t deleted.
+          </HelpTip>
+        </div>
         <button type="submit" className="btn-secondary">
-          Filter
+          Apply
         </button>
       </form>
 
@@ -110,9 +124,9 @@ export default async function MaterialsPage({ searchParams }: PageProps<"/materi
               <tr>
                 <th>Product</th>
                 <th>Supplier</th>
-                <th>Code</th>
+                <th>Supplier&apos;s code</th>
                 <th>Size</th>
-                <th>Price</th>
+                <th>Buy price</th>
                 <th>Price checked</th>
                 {manage ? (
                   <th>
@@ -158,17 +172,45 @@ export default async function MaterialsPage({ searchParams }: PageProps<"/materi
           </table>
         </div>
       ) : (
-        <div className="card text-center">
+        <div className="card flex flex-col items-center gap-2 text-center">
           <p className="font-semibold">No {category?.name ?? ""} products yet.</p>
           {manage ? (
-            <p className="text-muted">
-              {suppliers && suppliers.length > 0
-                ? "Add one, or import your price list from a spreadsheet."
-                : "Add your suppliers first, then their products."}
-            </p>
-          ) : null}
+            suppliers && suppliers.length > 0 ? (
+              <>
+                <p className="text-muted">Add one, or import your price list from a spreadsheet.</p>
+                <div className="flex flex-wrap justify-center gap-2">
+                  <Link href={`/materials/products/new${categoryId ? `?category=${categoryId}` : ""}`} className="btn-primary">
+                    Add a product
+                  </Link>
+                  <Link href="/materials/import" className="btn-secondary">
+                    Import a price list
+                  </Link>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="text-muted">Every product comes from a supplier. Add your first supplier or import a list, then add their products.</p>
+                <div className="flex flex-wrap justify-center gap-2">
+                  <Link href="/materials/suppliers/new" className="btn-primary">
+                    Add your first supplier
+                  </Link>
+                  <Link href="/materials/import" className="btn-secondary">
+                    Import a list
+                  </Link>
+                </div>
+              </>
+            )
+          ) : (
+            <p className="text-muted">Ask the office to add products.</p>
+          )}
         </div>
       )}
+      {products && products.length > 0 ? (
+        <p className="text-sm text-muted">
+          Buy prices are what you pay, before tax. &quot;Price checked&quot; is when the price was last changed, so an old date may
+          mean the price is out.
+        </p>
+      ) : null}
     </main>
   );
 }

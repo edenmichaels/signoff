@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { HintBar } from "@/components/help";
 import { notFound } from "next/navigation";
 import { updateProduct } from "../../actions";
 import { productFormData } from "../../data";
@@ -18,6 +19,7 @@ export default async function EditProductPage({ params }: PageProps<"/materials/
         ← Materials
       </Link>
       <h1 className="page-title">{product.name}</h1>
+      <HintBar id="materials-product">A product you buy. Its price is used on quotes; its size is used to work out what to order.</HintBar>
       <ProductForm
         action={updateProduct.bind(null, product.id)}
         product={product}
