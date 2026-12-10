@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Image as KImage, Layer, Stage, Transformer } from "react-konva";
 import type Konva from "konva";
 import type { MockupPlacement } from "@/lib/proofs/pdf";
+import { matGrid } from "./mat-grid";
 import { useImage } from "./use-image";
 
 /** Drag, resize and rotate the artwork on the site photo. Placement is stored as fractions of the photo. */
@@ -61,7 +62,7 @@ export default function MockupEditor({
   }
 
   return (
-    <div ref={box} className="w-full overflow-hidden rounded-lg border border-line bg-stone-200">
+    <div ref={box} className="w-full overflow-hidden rounded-lg border border-line bg-stone-200 print:bg-none!" style={matGrid("10mm")}>
       <Stage width={stageW} height={stageH}>
         <Layer>
           {photo ? <KImage image={photo} width={stageW} height={stageH} listening={false} /> : null}

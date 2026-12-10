@@ -1,11 +1,12 @@
 "use client";
 
+import { MessageSquareText } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useActionState, useRef, useState, useTransition } from "react";
 import { Field, FormMessage, SubmitButton, type FormState } from "@/components/form";
 import { HelpTip, HintBar, RequiredLegend } from "@/components/help";
-import { fromMm, formatLength } from "@/lib/calc/units";
+import { fromMm, formatLength, type Units } from "@/lib/calc/units";
 import { createClient } from "@/lib/supabase/client";
 import {
   ACCEPT_ATTRIBUTE,
@@ -17,6 +18,7 @@ import { downloadBlob, fetchBytes, inspectArtwork, svgToPng, toPngOrJpg } from "
 import { dpiWarning, effectiveDpi } from "@/lib/proofs/dpi";
 import { buildProofPdf, type EmbeddableArtwork, type MockupPlacement } from "@/lib/proofs/pdf";
 import { COVERAGES, COVERAGE_LABELS } from "@/lib/proofs/schema";
+import { proofSmsBody, smsHref } from "@/lib/proofs/sms-link";
 import { buildTitleBlock } from "@/lib/proofs/title-block";
 import {
   addMaterial,
@@ -529,9 +531,7 @@ function ItemCard({ item, data }: { item: BuilderItem; data: BuilderData }) {
             <p className="font-semibold">
               {item.name} <span className="text-muted">× {item.qty}</span>
             </p>
-            <p>
-              {formatLength(item.width_mm, shop.units)} × {formatLength(item.height_mm, shop.units)}
-            </p>
+            <p className="tabular-nums">{formatSize(item.width_mm, item.height_mm, shop.units)}</p>
             {item.fixing ? <p className="text-sm text-muted">Fixing: {item.fixing}</p> : null}
           </div>
           {canEdit ? (
@@ -949,6 +949,13 @@ function SendSection({
             >
               {copied ? "Copied" : "Copy link"}
             </button>
+            <a
+              className="btn-secondary gap-2"
+              href={smsHref(job.customerPhone, proofSmsBody({ contactName: job.customerContact, jobTitle: job.title, link: result.url, shopName: data.shop.name }))}
+            >
+              <MessageSquareText aria-hidden size={18} />
+              Text it
+            </a>
             {typeof navigator !== "undefined" && "share" in navigator ? (
               <button
                 type="button"
@@ -988,13 +995,17 @@ function SendSection({
                   {state === "Working" ? (
                     <button
                       type="button"
-                      className="btn-secondary"
+                      className="btn-secondary relative overflow-hidden pl-5"
                       onClick={async () => {
                         if (!window.confirm("Turn off this link? The customer won't be able to open the proof with it any more.")) return;
                         await turnOffLink(job.id, proof.id, l.id);
                         router.refresh();
                       }}
                     >
+                      <span
+                        aria-hidden
+                        className="absolute inset-y-0 left-0 w-1.5 bg-[repeating-linear-gradient(135deg,var(--color-accent)_0_4px,var(--color-ink)_4px_8px)]"
+                      />
                       Turn off
                     </button>
                   ) : null}
@@ -1006,6 +1017,12 @@ function SendSection({
       ) : null}
     </Section>
   );
+}
+
+/** Size as written on a drawing: "1200 × 600 mm" (unit once, at the end). */
+function formatSize(widthMm: number, heightMm: number, units: Units) {
+  if (units === "mm") return `${Math.round(widthMm)} × ${Math.round(heightMm)} mm`;
+  return `${formatLength(widthMm, units)} × ${formatLength(heightMm, units)}`;
 }
 
 function formatWhen(iso: string) {

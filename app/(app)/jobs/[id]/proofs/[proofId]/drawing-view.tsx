@@ -5,6 +5,7 @@ import { Arrow, Image as KImage, Layer, Line, Rect, Stage, Text } from "react-ko
 import { proofSheetScale } from "@/lib/proofs/pdf";
 import { scaleBarLengthMm } from "@/lib/proofs/scale";
 import { formatLength, type Units } from "@/lib/calc/units";
+import { matGrid } from "./mat-grid";
 import { useImage } from "./use-image";
 
 /** On-screen version of the proof drawing: artwork to scale, dimension lines and a scale bar. */
@@ -44,9 +45,16 @@ export default function DrawingView({
   const bar = scaleBarLengthMm(scale, (stageW * 0.3) / fit);
   const barPx = (bar / scale) * fit;
   const ink = "#1c1917";
+  // Cutting-mat grid: 10 mm squares on the printed proof, lined up with the artwork's corner.
+  const gridPx = 10 * fit;
 
   return (
-    <div ref={box} className="w-full overflow-hidden rounded-lg border border-line bg-white" aria-label="Drawing preview">
+    <div
+      ref={box}
+      className="w-full overflow-hidden rounded-lg border border-line bg-white print:bg-none!"
+      style={gridPx >= 4 ? matGrid(`${gridPx}px`, `${x % gridPx}px ${y % gridPx}px`) : undefined}
+      aria-label="Drawing preview"
+    >
       <Stage width={stageW} height={stageH}>
         <Layer listening={false}>
           {image ? (
