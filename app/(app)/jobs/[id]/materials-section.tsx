@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HelpTip } from "@/components/help";
 import { formatMoney } from "@/lib/calc/money";
 import { materialWarnings, type WarningProduct } from "@/lib/calc/warnings";
 import { formatQty } from "@/lib/materials/format";
@@ -62,16 +63,35 @@ export async function MaterialsSection({
 
   return (
     <section aria-labelledby="materials-h" className="flex flex-col gap-3">
-      <h2 id="materials-h" className="font-heading text-xl font-bold">
-        Materials
-      </h2>
+      <div className="flex items-center gap-1.5">
+        <h2 id="materials-h" className="font-heading text-xl font-bold">
+          Materials
+        </h2>
+        <HelpTip label="the materials list">
+          Work out what to buy from the proof, tick what&apos;s already in the rack, then add the rest to supplier orders.
+        </HelpTip>
+      </div>
       <p className="text-sm text-muted">
         {job.is_outdoor ? "Outdoor job" : "Indoor job"}
-        {job.is_curved ? ", curved surface or vehicle" : ""}. Change this under Job details.
+        {job.is_curved ? ", curved surface or vehicle" : ""}.{" "}
+        {can.createJobs(role) ? (
+          <>
+            Change this under{" "}
+            <a href="#edit-h" className="font-semibold text-accent underline">
+              Edit job details
+            </a>
+            .
+          </>
+        ) : null}
       </p>
       {warnings.length ? (
         <div role="note" aria-label="Material warnings" className="rounded-lg border-2 border-amber-500 bg-amber-50 p-3">
-          <p className="font-semibold">Check these materials:</p>
+          <p className="flex items-center gap-1.5 font-semibold">
+            Check these materials:
+            <HelpTip label="these warnings">
+              Based on the job&apos;s indoor/outdoor and curved settings. Fix by picking another material on the proof.
+            </HelpTip>
+          </p>
           <ul className="list-disc pl-5">
             {warnings.map((w) => (
               <li key={w}>{w}</li>
@@ -87,10 +107,10 @@ export async function MaterialsSection({
               <tr>
                 <th>Material</th>
                 <th>Supplier</th>
-                <th>Need</th>
-                <th>Estimate</th>
-                <th>In the rack?</th>
-                <th>Order</th>
+                <th>Need to buy</th>
+                <th>Estimate (ex tax)</th>
+                <th>Already in the rack?</th>
+                <th>Order status</th>
               </tr>
             </thead>
             <tbody>
@@ -143,8 +163,8 @@ export async function MaterialsSection({
       ) : (
         <p className="card text-muted">
           {proof
-            ? "Materials haven't been worked out yet."
-            : "Once a proof has signs with materials from your product list, the app can work out what to order."}
+            ? `Materials haven't been worked out yet.${manage ? " Press \"Work out materials\" below." : ""}`
+            : "No proof yet. Make a proof and pick materials from your product list, then the app can work out what to order."}
         </p>
       )}
       {manage && proof ? <MaterialsButtons jobId={job.id} hasList={list.length > 0} toOrder={toOrder} /> : null}

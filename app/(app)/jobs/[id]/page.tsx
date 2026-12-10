@@ -11,6 +11,7 @@ import { requireShop } from "@/lib/data/session";
 import { isWaitingForDeposit } from "@/lib/jobs/deposit-status";
 import { nextStep } from "@/lib/jobs/next-step";
 import { JOB_STATUS_LABELS } from "@/lib/jobs/status";
+import { nextRevision } from "@/lib/proofs/revision";
 import { loadQuoteTotals } from "@/lib/quotes/load";
 import { can } from "@/lib/shops/roles";
 import { createClient } from "@/lib/supabase/server";
@@ -24,6 +25,15 @@ import { JobForm } from "../job-form";
 import { MaterialsSection } from "./materials-section";
 import { NextStepBar } from "./next-step-bar";
 import { QuoteSection } from "./quote-section";
+
+/** What each proof status means, for the "?" under the proofs list. */
+const PROOF_STATUS_TIPS = {
+  draft: "Not sent yet. You can still edit it.",
+  sent: "The customer has the link. It can't be edited now; make a new revision for changes.",
+  changes_requested: "The customer wants changes. Start the next revision.",
+  approved: "Signed off by the customer. Locked for good, so there's a fixed record of what was approved.",
+  superseded: "A newer revision took over. This one's link no longer works.",
+} as const;
 
 const PROOF_STATUS_LABELS = {
   draft: "Draft",
@@ -303,11 +313,18 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
             </HelpTip>
           </div>
           {can.editProofs(active.role) ? (
-            <form action={createProof.bind(null, job.id)}>
-              <button type="submit" className="btn-primary">
-                {proofs && proofs.length > 0 ? "New revision" : "Start a proof"}
-              </button>
-            </form>
+            <div className="flex items-center gap-1.5">
+              <form action={createProof.bind(null, job.id)}>
+                <button type="submit" className="btn-primary">
+                  {proofs && proofs.length > 0 ? `New revision (Rev ${nextRevision(proofs.map((p) => p.revision))})` : "Start a proof"}
+                </button>
+              </form>
+              <HelpTip label={proofs && proofs.length > 0 ? "a new revision" : "Start a proof"}>
+                {proofs && proofs.length > 0
+                  ? "Copies the latest proof as the next letter, so you only change what the customer asked for."
+                  : "Creates Rev A. Each round of changes gets the next letter: Rev B, C…"}
+              </HelpTip>
+            </div>
           ) : null}
         </div>
         {proofs && proofs.length > 0 ? (
@@ -322,7 +339,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
                   <span className="text-muted">
                     {p.artwork_width_mm && p.artwork_height_mm
                       ? `${Math.round(p.artwork_width_mm)} × ${Math.round(p.artwork_height_mm)} mm`
-                      : "No size yet"}
+                      : "Size not set yet: open to finish"}
                   </span>
                   <span className="rounded-full bg-stone-200 px-3 py-1 text-sm font-semibold">
                     {PROOF_STATUS_LABELS[p.status]}
@@ -338,6 +355,18 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
             {can.editProofs(active.role) ? " Press \"Start a proof\" to upload the artwork and set its size." : ""}
           </p>
         )}
+        {proofs && proofs.length > 0 ? (
+          <div className="flex items-center gap-1.5 text-sm text-muted">
+            What the statuses mean
+            <HelpTip label="each proof status">
+              {[...new Set(proofs.map((p) => p.status))].map((status) => (
+                <span key={status} className="block">
+                  <span className="font-semibold">{PROOF_STATUS_LABELS[status]}:</span> {PROOF_STATUS_TIPS[status]}
+                </span>
+              ))}
+            </HelpTip>
+          </div>
+        ) : null}
       </section>
 
       {!installerView && (answers.length > 0 || views.length > 0) ? (

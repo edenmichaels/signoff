@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { HelpTip } from "@/components/help";
 import { markDepositPaid, undoDepositPaid, type DepositResult } from "./deposit-actions";
 
 /** "Deposit due" with a button to record it, or "Deposit paid" with Undo. Amounts and date come ready to show. */
@@ -26,15 +27,21 @@ export function DepositControls({ jobId, due, paid }: { jobId: string; due: stri
               Deposit paid {paid.amount} on {paid.on}
             </span>
             <button type="button" className="btn-secondary" disabled={pending} onClick={() => run(undoDepositPaid)}>
-              Undo
+              Undo deposit paid
             </button>
           </>
         ) : (
           <>
-            <span className="rounded-full bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-900">Deposit due: {due}</span>
-            <button type="button" className="btn-secondary" disabled={pending} onClick={() => run(markDepositPaid)}>
-              {pending ? "Saving…" : "Mark deposit paid"}
-            </button>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="rounded-full bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-900">Deposit due: {due}</span>
+              <HelpTip label="deposit due">The quote total including tax, times the deposit % in your Settings.</HelpTip>
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <button type="button" className="btn-secondary" disabled={pending} onClick={() => run(markDepositPaid)}>
+                {pending ? "Saving…" : "Mark deposit paid"}
+              </button>
+              <HelpTip label="Mark deposit paid">Records today&apos;s date and the amount due. Press it once the money is in the bank.</HelpTip>
+            </span>
           </>
         )}
       </div>

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useActionState, useRef, useState, useTransition } from "react";
 import { Field, FormMessage, SubmitButton, type FormState } from "@/components/form";
+import { HelpTip, RequiredLegend } from "@/components/help";
 import { formatLength, fromMm, type Units } from "@/lib/calc/units";
 import { applyCurrentRates, deleteQuoteLine, fillQuoteFromProof, saveQuoteLine, type FromProofResult } from "./quote-actions";
 
@@ -51,7 +52,9 @@ export function QuoteLines({ jobId, units, lines, products }: { jobId: string; u
           ))}
         </ul>
       ) : (
-        <p className="text-muted">No quote yet. Start from the proof to get a line for each sign, or add lines by hand.</p>
+        <p className="text-muted">
+          No quote yet. Press &ldquo;Start from the proof&rdquo; for a line per sign (it needs a proof with signs), or add lines by hand.
+        </p>
       )}
       {adding ? (
         <div className="card">
@@ -60,23 +63,28 @@ export function QuoteLines({ jobId, units, lines, products }: { jobId: string; u
       ) : (
         <div className="flex flex-wrap gap-2">
           {lines.length === 0 ? (
-            <button
-              type="button"
-              className="btn-primary"
-              disabled={filling}
-              onClick={() =>
-                startFill(async () => {
-                  const result = await fillQuoteFromProof(jobId);
-                  setFromProof(result);
-                  if (result.ok) router.refresh();
-                })
-              }
-            >
-              Start from the proof
-            </button>
+            <span className="inline-flex items-center gap-1.5">
+              <button
+                type="button"
+                className="btn-primary"
+                disabled={filling}
+                onClick={() =>
+                  startFill(async () => {
+                    const result = await fillQuoteFromProof(jobId);
+                    setFromProof(result);
+                    if (result.ok) router.refresh();
+                  })
+                }
+              >
+                Start from the proof
+              </button>
+              <HelpTip label="Start from the proof">
+                Adds one line per sign from the approved (or latest) proof, with its size and material. Check labour hours after.
+              </HelpTip>
+            </span>
           ) : null}
           <button type="button" className="btn-secondary" onClick={() => setAdding(true)}>
-            Add a line
+            Add a quote line
           </button>
         </div>
       )}
@@ -174,6 +182,8 @@ function ProductSelect({
 
 function LineForm({ jobId, units, line, products, onDone }: { jobId: string; units: Units; line?: QuoteLine; products: ProductOption[]; onDone: () => void }) {
   const nameRef = useRef<HTMLInputElement>(null);
+  // The server fills a blank name from the picked product, so the name is only required when nothing is picked.
+  const [picked, setPicked] = useState(Boolean(line?.product_id));
   const [state, action] = useActionState<FormState, FormData>(async (prev, form) => {
     const result = await saveQuoteLine(jobId, line?.id ?? null, prev, form);
     if (result.ok) onDone();
@@ -184,15 +194,23 @@ function LineForm({ jobId, units, line, products, onDone }: { jobId: string; uni
   return (
     <form action={action} className="flex flex-col gap-3" noValidate>
       <FormMessage state={state} />
+      <RequiredLegend />
       <div className="grid gap-3 sm:grid-cols-[2fr_1fr_1fr_80px]">
         <Field idPrefix={px} name="sign_type" label="Sign type" required state={state} defaultValue={line?.sign_type ?? ""} hint="e.g. Shopfront fascia, A-frame" />
         <Field idPrefix={px} name="width" label={`Width (${units})`} required inputMode="decimal" state={state} defaultValue={line ? round(fromMm(line.width_mm, units)) : ""} />
         <Field idPrefix={px} name="height" label={`Height (${units})`} required inputMode="decimal" state={state} defaultValue={line ? round(fromMm(line.height_mm, units)) : ""} />
-        <Field idPrefix={px} name="qty" label="Qty" required inputMode="numeric" state={state} defaultValue={line?.qty ?? 1} />
+        <Field idPrefix={px} name="qty" label="How many" required inputMode="numeric" state={state} defaultValue={line?.qty ?? 1} />
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         {products.length > 0 ? (
-          <Field idPrefix={px} name="product_id" label="Material from your list" state={state} hint="Gets priced from your saved buy price">
+          <Field
+            idPrefix={px}
+            name="product_id"
+            label="Material from your list"
+            state={state}
+            hint="Gets priced from your saved buy price"
+            help="Pick from your Materials list so it's priced. Not listed? Add it under Materials first."
+          >
             <ProductSelect
               id={`${px}-product_id`}
               name="product_id"
@@ -200,6 +218,7 @@ function LineForm({ jobId, units, line, products, onDone }: { jobId: string; uni
               defaultValue={state.values?.product_id ?? line?.product_id ?? ""}
               emptyLabel="Not on the list (won't be priced)"
               onPick={(p) => {
+                setPicked(Boolean(p));
                 if (p && nameRef.current) nameRef.current.value = p.name;
               }}
             />
@@ -209,7 +228,7 @@ function LineForm({ jobId, units, line, products, onDone }: { jobId: string; uni
           idPrefix={px}
           name="material_name"
           label="Material name"
-          required={products.length === 0}
+          required={products.length === 0 || !picked}
           state={state}
           defaultValue={line?.material_name ?? ""}
           hint="What the customer sees, e.g. 3 mm ACM white"
@@ -217,9 +236,24 @@ function LineForm({ jobId, units, line, products, onDone }: { jobId: string; uni
         />
       </div>
       <div className="grid gap-3 sm:grid-cols-3">
-        <Field idPrefix={px} name="vinyl_m2" label="Vinyl for this line (m²)" inputMode="decimal" state={state} defaultValue={line?.vinyl_m2 || ""} hint="All signs on the line together. Blank if none" />
+        <Field
+          idPrefix={px}
+          name="vinyl_m2"
+          label="Vinyl for this line (m²)"
+          inputMode="decimal"
+          state={state}
+          defaultValue={line?.vinyl_m2 || ""}
+          hint="All signs on the line together. Blank if none"
+          help="Square metres of cut vinyl lettering or graphics on this line. It's priced from the vinyl roll you pick."
+        />
         {rolls.length > 0 ? (
-          <Field idPrefix={px} name="vinyl_product_id" label="Which vinyl" state={state}>
+          <Field
+            idPrefix={px}
+            name="vinyl_product_id"
+            label="Vinyl roll used"
+            state={state}
+            help="Priced as metres off this roll: m² fitted across its width, plus waste %. Per-roll prices round up to whole rolls."
+          >
             <ProductSelect
               id={`${px}-vinyl_product_id`}
               name="vinyl_product_id"
@@ -229,7 +263,7 @@ function LineForm({ jobId, units, line, products, onDone }: { jobId: string; uni
             />
           </Field>
         ) : null}
-        <Field idPrefix={px} name="labour_hours" label="Labour for this line (hours)" inputMode="decimal" state={state} defaultValue={line?.labour_hours || ""} hint="Design, production and install. Blank if none" />
+        <Field idPrefix={px} name="labour_hours" label="Labour for this line (hours)" inputMode="decimal" state={state} defaultValue={line?.labour_hours || ""} hint="Design, production and install. Blank if none" help="These hours times the labour rate on this quote." />
       </div>
       <div className="flex gap-2">
         <SubmitButton>{line ? "Save line" : "Add line"}</SubmitButton>
@@ -247,25 +281,32 @@ export function RatesNote({ jobId, outOfDate, noLabourRate, taxName }: { jobId: 
   const router = useRouter();
   return (
     <div className="flex flex-col gap-2 text-sm text-muted">
-      <p>Buy prices are today&apos;s, ex {taxName}. Labour rate, markup and tax are the ones from when this quote was started.</p>
+      <p>
+        Buy prices are today&apos;s, ex {taxName}. Labour rate, markup and {taxName} are locked from when this quote was started.
+      </p>
       {noLabourRate && !outOfDate ? <p>The labour rate is 0. Set it in Settings, then come back and use the new rates.</p> : null}
       {outOfDate ? (
         <div className="flex flex-wrap items-center gap-2">
           <p>Your Settings have different rates now.</p>
-          <button
-            type="button"
-            className="btn-secondary"
-            disabled={pending}
-            onClick={() =>
-              startTransition(async () => {
-                const result = await applyCurrentRates(jobId);
-                if (result.ok) router.refresh();
-                else setError(result.message);
-              })
-            }
-          >
-            Use today&apos;s rates
-          </button>
+          <span className="inline-flex items-center gap-1.5">
+            <button
+              type="button"
+              className="btn-secondary"
+              disabled={pending}
+              onClick={() =>
+                startTransition(async () => {
+                  const result = await applyCurrentRates(jobId);
+                  if (result.ok) router.refresh();
+                  else setError(result.message);
+                })
+              }
+            >
+              Use today&apos;s rates
+            </button>
+            <HelpTip label="Use today's rates">
+              Copies your current Settings labour rate, markup and {taxName} onto this quote only. Other quotes keep theirs.
+            </HelpTip>
+          </span>
         </div>
       ) : null}
       {error ? (
