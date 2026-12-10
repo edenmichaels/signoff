@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { formatMoney } from "@/lib/calc/money";
 import { requireShop } from "@/lib/data/session";
+import { isWaitingForDeposit } from "@/lib/jobs/deposit-status";
 import { loadQuoteTotals, type JobQuoteTotal } from "@/lib/quotes/load";
 import { can } from "@/lib/shops/roles";
 import { createClient } from "@/lib/supabase/server";
@@ -15,7 +16,7 @@ export default async function JobsPage() {
   const [{ data: jobs }, { data: members }, quoteTotals] = await Promise.all([
     supabase
       .from("jobs")
-      .select("id, job_number, title, status, due_date, assigned_to, customer:customers(name)")
+      .select("id, job_number, title, status, due_date, assigned_to, deposit_paid_at, customer:customers(name)")
       .eq("shop_id", active.shop.id)
       .order("created_at", { ascending: false })
       .limit(500),
@@ -36,6 +37,13 @@ export default async function JobsPage() {
       assignedTo: j.assigned_to,
       assignedName: j.assigned_to ? (people[j.assigned_to] ?? "Team member") : null,
       quoteTotal: quote ? `${formatMoney(quote.totalMinor, active.shop.currency)}${quote.complete ? "" : " (not all priced)"}` : null,
+      // quoteTotals is empty for anyone but owner/office, so only they see this.
+      waitingForDeposit: isWaitingForDeposit({
+        status: j.status,
+        quoteTotalMinor: quote?.totalMinor ?? null,
+        depositPercent: active.shop.deposit_percent,
+        depositPaidAt: j.deposit_paid_at,
+      }),
     };
   });
 

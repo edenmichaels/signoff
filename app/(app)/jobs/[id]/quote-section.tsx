@@ -1,3 +1,4 @@
+import { depositMinor } from "@/lib/calc/deposit";
 import { formatMoney } from "@/lib/calc/money";
 import { formatLength } from "@/lib/calc/units";
 import { PRICED_PRODUCT_COLUMNS, priceQuote, toPricedProduct } from "@/lib/quotes/totals";
@@ -113,6 +114,10 @@ export async function QuoteSection({ job, role, shop }: { job: QuoteJob; role: R
                 total: money(priced.totals.totalMinor),
                 taxLabel: `${shop.tax_name} (${Number(quote.tax_rate)}%)`,
               },
+              deposit:
+                shop.deposit_percent > 0 && priced.totals.totalMinor > 0
+                  ? { amount: money(depositMinor(priced.totals.totalMinor, shop.deposit_percent)), percent: shop.deposit_percent }
+                  : null,
             }}
           />
           <RatesNote jobId={jobId} outOfDate={ratesOutOfDate} noLabourRate={quote.labour_rate_minor === 0} taxName={shop.tax_name} />

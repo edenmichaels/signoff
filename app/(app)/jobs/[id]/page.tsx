@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { depositMinor } from "@/lib/calc/deposit";
 import { formatMoney } from "@/lib/calc/money";
 import { getJobFormOptions } from "@/lib/data/job-options";
 import { requireShop } from "@/lib/data/session";
@@ -9,6 +10,7 @@ import { loadQuoteTotals } from "@/lib/quotes/load";
 import { can } from "@/lib/shops/roles";
 import { createClient } from "@/lib/supabase/server";
 import { updateJob } from "../actions";
+import { DepositControls } from "./deposit-controls";
 import { createProof } from "./proofs/actions";
 import { JobForm } from "../job-form";
 import { MaterialsSection } from "./materials-section";
@@ -60,7 +62,20 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
   const answers = (events ?? []).filter((e) => e.action !== "viewed");
   const views = (events ?? []).filter((e) => e.action === "viewed");
   const options = editable ? await getJobFormOptions(active.shop.id) : null;
-  const quote = can.manageQuotes(active.role) ? (await loadQuoteTotals(supabase, active.shop, job.id)).get(job.id) : undefined;
+  const officeView = can.manageQuotes(active.role);
+  const quote = officeView ? (await loadQuoteTotals(supabase, active.shop, job.id)).get(job.id) : undefined;
+  const depositPercent = active.shop.deposit_percent;
+  const depositPaid =
+    officeView && job.deposit_paid_at
+      ? {
+          amount: formatMoney(job.deposit_paid_amount ?? 0, active.shop.currency),
+          on: new Intl.DateTimeFormat("en-AU", { day: "numeric", month: "short", year: "numeric", timeZone: "Australia/Brisbane" }).format(
+            new Date(job.deposit_paid_at),
+          ),
+        }
+      : null;
+  // A recorded deposit always shows (so it can be undone); otherwise only when the shop asks for one and there's a total.
+  const showDeposit = depositPaid !== null || (depositPercent > 0 && !!quote && quote.totalMinor > 0);
 
   return (
     <main className="page">
@@ -78,6 +93,13 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
             </a>
           ) : null}
         </p>
+        {showDeposit ? (
+          <DepositControls
+            jobId={job.id}
+            due={`${formatMoney(depositMinor(quote?.totalMinor ?? 0, depositPercent), active.shop.currency)} (${depositPercent}%)`}
+            paid={depositPaid}
+          />
+        ) : null}
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">

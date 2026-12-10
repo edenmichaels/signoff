@@ -22,6 +22,8 @@ export type BoardJob = {
   assignedName: string | null;
   /** Quote total incl. tax, ready to show. Null when there's no quote or the viewer can't see prices. */
   quoteTotal: string | null;
+  /** Approved or in production with no deposit recorded (owner/office only). */
+  waitingForDeposit: boolean;
 };
 
 export function JobsBoard({
@@ -206,6 +208,9 @@ function JobCard({
         <span className="text-sm text-muted">{job.customerName}</span>
       </Link>
       {job.quoteTotal ? <p className="text-sm font-semibold">Quote {job.quoteTotal}</p> : null}
+      {job.waitingForDeposit ? (
+        <p className="self-start rounded-full bg-amber-100 px-2 py-0.5 text-sm font-semibold text-amber-900">Waiting for deposit</p>
+      ) : null}
       {job.dueDate || job.assignedName ? (
         <p className="text-sm text-muted">
           {job.dueDate ? `Due ${job.dueDate}` : ""}

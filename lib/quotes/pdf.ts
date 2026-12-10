@@ -11,7 +11,14 @@ export type QuotePdfInput = {
   lines: { signType: string; size: string; qty: number; material: string }[];
   /** Already formatted money, e.g. "$414.45". */
   totals: { subtotal: string; tax: string; total: string; taxLabel: string };
+  /** Deposit asked before work starts, already formatted, or null when the shop doesn't ask for one. */
+  deposit: { amount: string; percent: number } | null;
 };
+
+/** The line under the total, e.g. "Deposit of $228.91 (50%) due before work starts". */
+export function depositNote(deposit: { amount: string; percent: number }): string {
+  return `Deposit of ${deposit.amount} (${deposit.percent}%) due before work starts`;
+}
 
 const INK = rgb(0.11, 0.1, 0.09);
 const MUTED = rgb(0.34, 0.33, 0.31);
@@ -74,7 +81,7 @@ function tableHead(page: PDFPage, fonts: Fonts, y: number): number {
   return y - ROW - 4;
 }
 
-/** A customer-facing quote on A4: each sign, then subtotal, tax and total. Runs onto more pages if there are many signs. */
+/** A customer-facing quote on A4: each sign, then subtotal, tax, total and any deposit. Runs onto more pages if there are many signs. */
 export async function buildQuotePdf(input: QuotePdfInput): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   doc.setTitle(pdfSafe(`Quote ${input.job.number}`));
@@ -88,7 +95,7 @@ export async function buildQuotePdf(input: QuotePdfInput): Promise<Uint8Array> {
 
   let page = doc.addPage([A4.w, A4.h]);
   let y = tableHead(page, fonts, header(page, fonts, input, logo));
-  const totalsHeight = ROW * 4;
+  const totalsHeight = ROW * (input.deposit ? 6 : 4);
 
   for (const line of input.lines) {
     const signLines = wrap(line.signType, fonts.regular, 10, WIDTHS.sign);
@@ -117,5 +124,9 @@ export async function buildQuotePdf(input: QuotePdfInput): Promise<Uint8Array> {
   y -= ROW + 4;
   text(page, "Total", labelX, y, fonts.bold, 13);
   rightText(page, input.totals.total, right, y, fonts.bold, 13);
+  if (input.deposit) {
+    y -= ROW + 2;
+    rightText(page, depositNote(input.deposit), right, y, fonts.regular, 10);
+  }
   return doc.save();
 }

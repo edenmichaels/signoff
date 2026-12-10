@@ -36,3 +36,5 @@ Unattended run (Eden away). Orchestrator: Claude Code side session. Autonomy rul
 ## Build
 - Decisions (Claude, Eden away): self-approved G6 deposits (additive migration). Build list, 10 tasks: D1-D2 (G6), R1-R2 (G7), R5-R6 (G9), R7-R8 (G10), R3-R4 (G8). Not self-approved: G12/G13/G14/G16/G21/G22 (budget or size), G17 Xero (needs Eden's Xero account + invoices first).
 - Branch research/shopdog-features cut from agent-workflow-setup at 454f176.
+- 12:40 D1 built and committed (593a1a4): Add deposit % setting and deposit fields on jobs
+- 12:43 D2 built, tested, reviewed: Show deposit due on jobs, mark it paid, and flag jobs waiting for a deposit

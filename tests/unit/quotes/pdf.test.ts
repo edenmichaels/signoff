@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PDFDocument } from "pdf-lib";
-import { buildQuotePdf, type QuotePdfInput } from "@/lib/quotes/pdf";
+import { buildQuotePdf, depositNote, type QuotePdfInput } from "@/lib/quotes/pdf";
 import { mmToPt } from "@/lib/proofs/scale";
 
 const input = (lineCount: number): QuotePdfInput => ({
@@ -16,6 +16,7 @@ const input = (lineCount: number): QuotePdfInput => ({
     material: "ACM 3 mm white",
   })),
   totals: { subtotal: "$416.20", tax: "$41.62", total: "$457.82", taxLabel: "GST (10%)" },
+  deposit: null,
 });
 
 describe("quote PDF", () => {
@@ -37,5 +38,11 @@ describe("quote PDF", () => {
     const odd = input(1);
     odd.lines[0].signType = "Café sign ★ “neon”";
     await expect(buildQuotePdf(odd)).resolves.toBeInstanceOf(Uint8Array);
+  });
+
+  it("adds the deposit line under the total when the shop asks for one", async () => {
+    expect(depositNote({ amount: "$228.91", percent: 50 })).toBe("Deposit of $228.91 (50%) due before work starts");
+    const doc = await PDFDocument.load(await buildQuotePdf({ ...input(3), deposit: { amount: "$228.91", percent: 50 } }));
+    expect(doc.getPageCount()).toBe(1);
   });
 });
