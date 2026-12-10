@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Ruler } from "lucide-react";
 import { notFound } from "next/navigation";
 import { HelpTip } from "@/components/help";
 import type { ApprovalRecordInput } from "@/lib/approval/record-pdf";
@@ -10,6 +11,7 @@ import { getJobFormOptions } from "@/lib/data/job-options";
 import { requireShop } from "@/lib/data/session";
 import { isWaitingForDeposit } from "@/lib/jobs/deposit-status";
 import { nextStep } from "@/lib/jobs/next-step";
+import { canMeasureUp } from "@/lib/jobs/survey";
 import { DUE_FLAG_CLASSES, DUE_FLAG_LABELS, dueFlag, todayInBrisbane } from "@/lib/jobs/due";
 import { formatDueDate } from "@/lib/jobs/job-sheet-pdf";
 import { nextRevision } from "@/lib/proofs/revision";
@@ -24,6 +26,7 @@ import { InstallerPanel } from "./installer-panel";
 import { createProof } from "./proofs/actions";
 import { JobForm } from "../job-form";
 import { JobSteps } from "./job-steps";
+import { InstallBooking } from "./install-booking";
 import { JobTimeline } from "./job-timeline";
 import { JobSummary } from "./job-summary";
 import { MaterialsSection } from "./materials-section";
@@ -274,12 +277,18 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
         tapButtons={!installerView}
       />
 
-      {!installerView || editable ? (
-        <div className="flex flex-wrap items-start gap-2">
-          {installerView ? null : jobSheetButton}
-          {editable ? <RepeatJobButton jobId={job.id} /> : null}
-        </div>
-      ) : null}
+      <InstallBooking jobId={job.id} installDate={job.install_date} installer={options?.people.find((p) => p.id === job.assigned_to)?.label ?? null} canBook={editable} />
+
+      <div className="flex flex-wrap items-start gap-2">
+        {installerView ? null : jobSheetButton}
+        {editable ? <RepeatJobButton jobId={job.id} /> : null}
+        {canMeasureUp(active.role) ? (
+          <Link href={`/jobs/${job.id}/measure`} className="btn-secondary gap-2">
+            <Ruler size={18} aria-hidden="true" />
+            Measure up
+          </Link>
+        ) : null}
+      </div>
 
       {step ? <NextStepBar step={step} /> : null}
 
