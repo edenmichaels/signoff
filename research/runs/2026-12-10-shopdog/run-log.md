@@ -44,3 +44,4 @@ Unattended run (Eden away). Orchestrator: Claude Code side session. Autonomy rul
 - 12:51 R6 built, tested, reviewed: Add Print job sheet button to the job page for every role
 - 12:53 R7 built, tested, reviewed: installer phone list on /jobs
 - 12:53 R8 built, tested, reviewed: Add an installer panel to the job page: approved proof, directions, call, job sheet
+- 12:56 R3 built, tested, reviewed: needs-chasing helper
