@@ -26,7 +26,10 @@ export function DepositControls({ jobId, due, paid }: { jobId: string; due: stri
             <span className="rounded-full bg-green-100 px-3 py-1 text-sm font-semibold text-green-900">
               Deposit paid {paid.amount} on {paid.on}
             </span>
-            <button type="button" className="btn-secondary" disabled={pending} onClick={() => run(undoDepositPaid)}>
+            <button type="button" className="btn-secondary" disabled={pending} onClick={() => {
+                if (!window.confirm("Undo deposit paid? The job will show the deposit as due again.")) return;
+                run(undoDepositPaid);
+              }}>
               Undo deposit paid
             </button>
           </>

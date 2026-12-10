@@ -33,7 +33,10 @@ export function LineQtyForm({ orderId, lineId, qty, unit, label }: { orderId: st
 export function RemoveLineButton({ orderId, lineId, label }: { orderId: string; lineId: string; label: string }) {
   const [pending, start] = useTransition();
   return (
-    <button type="button" className="btn-secondary" disabled={pending} aria-label={`Remove ${label}`} onClick={() => start(() => removeLine(orderId, lineId))}>
+    <button type="button" className="btn-secondary" disabled={pending} aria-label={`Remove ${label}`} onClick={() => {
+        if (!window.confirm(`Remove ${label || "this line"} from this order?`)) return;
+        start(() => removeLine(orderId, lineId));
+      }}>
       Remove
     </button>
   );

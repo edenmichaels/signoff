@@ -54,7 +54,7 @@ Make every screen make sense to someone new: tap-to-open `?` tips, a short dismi
 
 - [ ] U10. Top menu shows where you are: current page highlighted (accent underline + `aria-current="page"`, also for sub-pages like /jobs/123), via a small client nav component. Done: on every page the right menu item is marked.
 - [ ] U11. Friendly error and not-found pages: `app/(app)/error.tsx` ("Something went wrong", Try again + Back to jobs, no technical text) and `app/not-found.tsx` ("We couldn't find that page", link home; neutral wording because customers can land on it too). Done: a wrong URL shows the friendly page.
-- [ ] U12. "Are you sure?" on Remove order line, Turn off customer link, Cancel invite, Remove team member and Undo deposit paid, same `window.confirm` pattern as Remove quote line, saying what will happen. Done: each asks once; Cancel keeps everything.
+- [x] U12. "Are you sure?" on Remove order line, Turn off customer link, Cancel invite, Remove team member and Undo deposit paid, same `window.confirm` pattern as Remove quote line, saying what will happen. Done: each asks once; Cancel keeps everything.
 - [ ] U13. Status colours: pure helper `lib/jobs/status-style.ts` (each job status gets its own pill colour, readable contrast, word always shown) with a unit test, used on the board, job page, installer list and customer page. Done: board is colour-coded and tests pass.
 - [ ] U14. = R11 due flags (overdue / due soon badge on the board and job page).
 - [ ] U15. = R12 quote check (markup as % and plain warnings for $0 labour rate or 0% markup).

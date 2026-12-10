@@ -990,6 +990,7 @@ function SendSection({
                       type="button"
                       className="btn-secondary"
                       onClick={async () => {
+                        if (!window.confirm("Turn off this link? The customer won't be able to open the proof with it any more.")) return;
                         await turnOffLink(job.id, proof.id, l.id);
                         router.refresh();
                       }}

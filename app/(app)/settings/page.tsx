@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { ConfirmButton } from "@/components/confirm-button";
 import { HelpTip, HintBar } from "@/components/help";
 import { requireShop } from "@/lib/data/session";
 import { ROLES, ROLE_LABELS, can } from "@/lib/shops/roles";
@@ -111,9 +112,9 @@ export default async function SettingsPage() {
                   <td>
                     {m.user_id !== user.id ? (
                       <form action={removeMember.bind(null, m.id)}>
-                        <button type="submit" className="btn-secondary">
+                        <ConfirmButton className="btn-secondary" message={`Remove ${m.email ?? "this person"} from the team? They'll lose access to this shop straight away.`}>
                           Remove
-                        </button>
+                        </ConfirmButton>
                       </form>
                     ) : null}
                   </td>
@@ -133,9 +134,9 @@ export default async function SettingsPage() {
                     {i.email} <span className="text-muted">({ROLE_LABELS[i.role]})</span>
                   </span>
                   <form action={cancelInvite.bind(null, i.id)}>
-                    <button type="submit" className="btn-secondary">
+                    <ConfirmButton className="btn-secondary" message={`Cancel the invite for ${i.email}? They won't be able to join this shop unless you invite them again.`}>
                       Cancel invite
-                    </button>
+                    </ConfirmButton>
                   </form>
                 </li>
               ))}
