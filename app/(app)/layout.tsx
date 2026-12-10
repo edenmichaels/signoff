@@ -35,6 +35,7 @@ async function MainNav() {
     { href: "/materials", label: "Materials", show: can.seeMaterials(active.role) },
     { href: "/orders", label: "Orders", show: can.manageMaterials(active.role) },
     { href: "/settings", label: "Settings", show: can.manageShop(active.role) },
+    { href: "/help", label: "Help", show: true },
   ];
   return (
     <nav aria-label="Main" className="flex flex-1 flex-wrap items-center gap-1">

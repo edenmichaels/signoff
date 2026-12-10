@@ -11,3 +11,4 @@ Eden asked (in chat) for UI/ergonomics research and help in the app: hint bars, 
 - 22:43 U6 built, tested, reviewed (first attempt reformatted 15 whole files with prettier; rolled back and redone with small edits): materials and orders help
 - 22:45 U5 built, tested, reviewed: settings, onboarding and team help
 - 22:47 U4 built, tested, reviewed: quote, deposit, job materials and proofs-list help
+- 22:49 U8 built, tested, reviewed: Help page with job flow, glossary and page-tips reset
