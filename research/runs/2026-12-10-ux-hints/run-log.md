@@ -15,3 +15,5 @@ Eden asked (in chat) for UI/ergonomics research and help in the app: hint bars, 
 - 22:50 U7 built, tested, reviewed (2 fix rounds: put back the approval page's tap behaviour; 3 wording fixes): customers, login and customer approval page help
 - 22:52 U9 built, tested, reviewed: Add a Get started checklist for owners on the jobs board
 - 22:52 All U1-U9 done. Final: npm test 48 files / 319 tests pass, typecheck and lint clean. Not clicked through in a browser.
+
+## Round 2 (2026-12-11): ergonomics U10-U15, see UX-AUDIT section 5

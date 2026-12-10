@@ -49,3 +49,13 @@ Make every screen make sense to someone new: tap-to-open `?` tips, a short dismi
 - [x] U7. Customers, login and the customer approval page `/a/[token]`: intro bars, `*` + legend (email, approver name, agree tick, change comment), friendly tips for customers (what approving means, how to drop pins).
 - [x] U8. Help page `/help` (linked from the top menu as "Help"): what SignOff is in 3 lines, how a job flows (enquiry → quote → proof → approval → materials → install), and a plain glossary of sign-shop and app words used in the app.
 - [x] U9. "Get started" checklist on the jobs page for owners until done or hidden: shop details, labour rate + markup, logo, first customer, first material/supplier, first job, first proof sent; each ticks itself from real data and links to the right page.
+
+## UX round 2: easier to use (from `research/ux/UX-AUDIT.md` section 5)
+
+- [ ] U10. Top menu shows where you are: current page highlighted (accent underline + `aria-current="page"`, also for sub-pages like /jobs/123), via a small client nav component. Done: on every page the right menu item is marked.
+- [ ] U11. Friendly error and not-found pages: `app/(app)/error.tsx` ("Something went wrong", Try again + Back to jobs, no technical text) and `app/not-found.tsx` ("We couldn't find that page", link home; neutral wording because customers can land on it too). Done: a wrong URL shows the friendly page.
+- [ ] U12. "Are you sure?" on Remove order line, Turn off customer link, Cancel invite, Remove team member and Undo deposit paid, same `window.confirm` pattern as Remove quote line, saying what will happen. Done: each asks once; Cancel keeps everything.
+- [ ] U13. Status colours: pure helper `lib/jobs/status-style.ts` (each job status gets its own pill colour, readable contrast, word always shown) with a unit test, used on the board, job page, installer list and customer page. Done: board is colour-coded and tests pass.
+- [ ] U14. = R11 due flags (overdue / due soon badge on the board and job page).
+- [ ] U15. = R12 quote check (markup as % and plain warnings for $0 labour rate or 0% markup).
+

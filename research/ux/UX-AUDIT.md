@@ -514,3 +514,16 @@ No page explains what `*` means: add "* must be filled in" once per form (e.g. a
 10. **Job materials and orders wording**: rename "In the rack?" → "Already in stock?", "Need" → "Need to buy", explain "lm", "Work out materials" and the order flow (To order → Ordered → Arrived), and add confirms on Remove line / Turn off link / Undo deposit.
 
 Also quick fixes: remove the outdated "Invite emails come in Phase 3" text and "Install and photos will appear here in later phases" card; give `TextArea` `hint`/`required` support; pass `aria-describedby` to `Field` children (selects).
+
+---
+
+## 5. Round 2: ergonomics (2026-12-11)
+
+After the help layer (U1–U9), a second pass for "does it feel easy to use", checked against Nielsen's usability heuristics (visibility of system status, error prevention, recognise rather than recall, help users recover from errors):
+
+- **Where am I?** The top menu doesn't mark the current page (no `aria-current`, no highlight). Users on a phone lose their place.
+- **Errors and wrong links** fall through to Next.js's default pages (there is no `error.tsx` or `not-found.tsx`), which are blank, technical and in English-only developer wording, with no way back.
+- **Error prevention:** five actions that lose something have no "are you sure?": Remove order line (`orders/[id]/page.tsx`), Turn off customer link (`proof-builder.tsx`), Cancel invite and Remove team member (`settings/page.tsx`), Undo deposit paid (`deposit-controls.tsx`). Removing a quote line, a sign and a draft proof already ask.
+- **Scanning the board:** every status pill is the same grey, so a full board is hard to scan. Each status should have its own colour, always with the word too (never colour alone).
+- **Dates:** nothing flags an overdue or nearly due job (already planned as R11, G1).
+- **Quote sanity:** a new shop with a $0 labour rate or 0% markup quotes at cost without noticing (already planned as R12, G2).
