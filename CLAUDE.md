@@ -17,6 +17,7 @@ Quoting and proofing software for sign shops. Staff enter a job (sign type, size
 - Pricing/material maths lives in `lib/calc/` as pure functions. Money is integer minor units (cents), lengths are mm.
 - Every business table has `shop_id` and Row Level Security.
 - Keep PROGRESS.md up to date.
+- Competitor research lives in `research/` (its own CLAUDE.md has the rules). `/research-competitor` researches, `/build-from-research` builds the safe results.
 
 ## Decide on your own
 - If two approaches work, pick the simpler one.
