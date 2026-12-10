@@ -22,13 +22,13 @@ For each one, change `[ ]` to `[x] yes` or `[x] no`, add a note if you like, and
 - **What it is:** Each job gets an install date and who's doing it, plus a "this week's installs" list.
 - **Why a sign shop wants it:** Replaces the whiteboard or Google Calendar, so anyone can see if a crew is free before promising a date.
 - **Needs your OK because:** two new fields on jobs (install date, installer) in the database.
-- [ ] yes  [ ] no   Note: Claude recommends YES next (two new job columns, cheap, pairs with the installer phone view built this run). Not built: out of the 10-task budget.
+- [x] yes (Eden, in chat 2026-12-11)  [ ] no   Note: Claude recommends YES next (two new job columns, cheap, pairs with the installer phone view built this run). Not built: out of the 10-task budget.
 
 ## G13. Install photos from the phone  (from Sign OS, CoreBridge, PrinterFlo, ServicePilot)
 - **What it is:** Installers take before/after photos on site and they land straight on the job, with a note.
 - **Why a sign shop wants it:** Proof of how the site looked and how the sign was left, without photos lost in texts and emails.
 - **Needs your OK because:** a new photos table and a new file storage folder (uses Supabase storage space; free plan has limits).
-- [ ] yes  [ ] no   Note: Claude recommends yes after G12. Not built: needs a new storage bucket, and Supabase free-plan storage is limited, so your call.
+- [x] yes (Eden, in chat 2026-12-11)  [ ] no   Note: Claude recommends yes after G12. Not built: needs a new storage bucket, and Supabase free-plan storage is limited, so your call.
 
 ## G14. Quote templates by sign type  (from WorkGuru, Jobman, CoreBridge, shopVOX, Sign OS)
 - **What it is:** Save a set of quote lines as e.g. "ACM panel + laminate + 1.5 h install" and add it to any quote in one click.
@@ -59,3 +59,9 @@ For each one, change `[ ]` to `[x] yes` or `[x] no`, add a note if you like, and
 - **Why a sign shop wants it:** Finish the job and bill it in the same app, no retyping; Xero (G17) builds on this.
 - **Needs your OK because:** new invoice tables and it touches payments. Card payments (Stripe) would be a separate, later OK.
 - [ ] yes  [ ] no   Note: Claude recommends yes (the step before Xero); not built (L effort, touches payments).
+
+## Design brainstorm decisions (research/ux/BRAINSTORM.md), Eden in chat 2026-12-11
+- [x] Icon library: yes, Lucide (`lucide-react`, free, open source).
+- [x] Install booking (G12) and install photos (G13): yes, including camera button, on-site customer sign-off (N1) and the install calendar (N6).
+- [ ] Left for later: SignOff logo design, shop brand colour column, PDF house style, paid SMS, new tables for job notes / notifications / remakes / colour library / compliance, vehicle template data, Google Calendar sync, review link column.
+
