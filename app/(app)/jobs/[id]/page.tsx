@@ -22,7 +22,10 @@ import { updateJob } from "../actions";
 import { ApprovalRecordButton } from "./approval-record-button";
 import { JobSheetButton } from "./job-sheet-button";
 import { DepositControls } from "./deposit-controls";
-import { InstallerPanel } from "./installer-panel";
+import { InstallerBarSpacer, InstallerPanel } from "./installer-panel";
+import { InstallSignoff, getInstallSignoff } from "./install-signoff";
+import { JobPhotos } from "./job-photos";
+import { SizeFromPhoto } from "./size-from-photo";
 import { createProof } from "./proofs/actions";
 import { JobForm } from "../job-form";
 import { JobSteps } from "./job-steps";
@@ -176,6 +179,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
   const installerView = active.role === "installer";
   // Installers open the approved proof's PDF in one tap (research gap G10).
   const approvedProof = proofs?.find((p) => p.status === "approved") ?? null;
+  const signoff = await getInstallSignoff(job.id);
   const approvedProofUrl =
     installerView && approvedProof?.pdf_path
       ? ((await supabase.storage.from("artwork").createSignedUrl(approvedProof.pdf_path, 60 * 60)).data?.signedUrl ?? null)
@@ -290,7 +294,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
         ) : null}
       </div>
 
-      {step ? <NextStepBar step={step} /> : null}
+      {step && !installerView ? <NextStepBar step={step} /> : null}
 
       {installerView ? (
         <InstallerPanel
@@ -298,6 +302,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
           siteAddress={job.site?.address ?? null}
           phone={job.customer?.phone ?? null}
           jobSheet={jobSheetButton}
+          takePhoto
         />
       ) : null}
 
@@ -369,13 +374,16 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
         ) : null}
       </section>
 
+      <JobPhotos jobId={job.id} shopId={active.shop.id} role={active.role} />
+      <InstallSignoff jobId={job.id} shopId={active.shop.id} role={active.role} signoff={signoff} approvedRevision={approvedProof?.revision ?? null} />
+
       {!installerView && (answers.length > 0 || views.length > 0) ? (
         <section aria-labelledby="history-h" className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 id="history-h" className="font-heading text-xl font-bold">
               Approval history
             </h2>
-            {approvalRecord ? <ApprovalRecordButton input={approvalRecord} /> : null}
+            {approvalRecord ? <ApprovalRecordButton input={approvalRecord} signoff={signoff} /> : null}
           </div>
           {views.length > 0 ? (
             <p className="text-muted">
@@ -413,6 +421,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
         role={active.role}
         shop={active.shop}
       />
+      {can.editProofs(active.role) ? <SizeFromPhoto /> : null}
 
       <MaterialsSection job={job} role={active.role} currency={active.shop.currency} />
 
@@ -429,6 +438,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
           <p className="whitespace-pre-wrap">{job.notes}</p>
         </section>
       ) : null}
+      {installerView ? <InstallerBarSpacer /> : null}
     </main>
   );
 }
