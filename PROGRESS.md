@@ -84,7 +84,8 @@ Live at https://signoff-sq88.vercel.app. Eden signed in there with an email link
 - Every page has a short intro bar (hide it with ×; Help → "Show page tips again" brings them back), ? buttons that explain words and settings when tapped, * on must-fill fields with a "* must be filled in" note, and empty states that say what to do next.
 - Job page "Next step" strip, owners' "Get started" checklist on the jobs board, and a Help page (menu → Help) with how a job flows and a glossary.
 - Research behind it: `research/ux/UX-AUDIT.md` and `research/ux/notes-help-patterns.md`. No database changes, no prices or maths changed.
-- Tests: 319 unit tests. Not clicked through in a browser yet.
+- Round 2 (2026-12-11): the menu marks the page you're on; friendly "Something went wrong" and "We couldn't find that page" pages; "Are you sure?" before removing an order line, turning off a customer link, cancelling an invite, removing a team member or undoing a deposit; each job status has its own colour; red "Overdue" / amber "Due soon" badges on the board and job page; a quote check that warns about a $0 labour rate or 0% markup and shows markup as a % of the price.
+- Tests: 344 unit tests. Not clicked through in a browser yet.
 
 ## Fixes
 - 2026-12-07: Creating a shop looped back to the set-up page on the live site. Cause: hosted Supabase doesn't let the app reach new tables until they're explicitly granted (local test copies did). Fixed with migration `20261207000000_grant_api_access.sql`, and local Supabase now has `auto_expose_new_tables: false` so tests catch this in future. Each looped attempt created an extra empty shop.
