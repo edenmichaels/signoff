@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { HelpTip, HintBar } from "@/components/help";
 import { requireShop } from "@/lib/data/session";
 import { JOB_STATUS_LABELS } from "@/lib/jobs/status";
+import { statusPillClass } from "@/lib/jobs/status-style";
 import { createClient } from "@/lib/supabase/server";
 import { addSite, updateCustomer } from "../actions";
 import { CustomerForm } from "../customer-form";
@@ -95,7 +96,9 @@ export default async function CustomerPage({ params }: PageProps<"/customers/[id
                       </Link>
                     </td>
                     <td>{j.title}</td>
-                    <td>{JOB_STATUS_LABELS[j.status]}</td>
+                    <td>
+                      <span className={`whitespace-nowrap ${statusPillClass(j.status)}`}>{JOB_STATUS_LABELS[j.status]}</span>
+                    </td>
                     <td>{j.due_date ?? ""}</td>
                   </tr>
                 ))}

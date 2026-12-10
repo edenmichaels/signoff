@@ -2,6 +2,7 @@ import Link from "next/link";
 import { formatDueDate } from "@/lib/jobs/job-sheet-pdf";
 import { mapsUrl } from "@/lib/jobs/maps";
 import { JOB_STATUS_LABELS, type JobStatus } from "@/lib/jobs/status";
+import { statusPillClass } from "@/lib/jobs/status-style";
 
 export type InstallerJob = {
   id: string;
@@ -31,7 +32,7 @@ export function InstallerJobList({ jobs }: { jobs: InstallerJob[] }) {
           <li key={j.id} className="card flex flex-col gap-2">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <p className="font-heading font-bold text-accent">{j.jobNumber}</p>
-              <span className="rounded-full bg-stone-200 px-3 py-1 text-sm font-semibold">{JOB_STATUS_LABELS[j.status]}</span>
+              <span className={statusPillClass(j.status)}>{JOB_STATUS_LABELS[j.status]}</span>
             </div>
             <h2 className="font-heading text-xl font-bold">{j.title}</h2>
             <p className="font-semibold">{j.dueDate ? `Due ${formatDueDate(j.dueDate)}` : "No due date"}</p>

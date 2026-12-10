@@ -20,3 +20,4 @@ Eden asked (in chat) for UI/ergonomics research and help in the app: hint bars, 
 - 05:23 U12 done: confirms on 5 risky buttons (components/confirm-button.tsx). Reviewed diff myself.
 - 05:23 U15/R12 done: quote check (markup share %, $0 labour / 0% markup warnings), lib/quotes/quote-check.ts. Reviewed diff myself.
 - 05:23 U10+U11 done: current-page menu marker, friendly error + not-found pages (not-found wording tweaked for customers). Reviewed diff myself.
+- 05:23 U13+U14/R11 done: status colours (lib/jobs/status-style.ts), overdue/due-soon badges (lib/jobs/due.ts) on board + job page. Reviewed diff myself.

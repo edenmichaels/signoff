@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useOptimistic, useState, useTransition, type DragEvent } from "react";
 import { HelpTip } from "@/components/help";
+import { DUE_FLAG_CLASSES, DUE_FLAG_LABELS, dueFlag, todayInBrisbane } from "@/lib/jobs/due";
 import { moveRefusedHelp } from "@/lib/jobs/next-step";
 import {
   JOB_STATUSES,
@@ -11,6 +12,7 @@ import {
   canMoveJob,
   type JobStatus,
 } from "@/lib/jobs/status";
+import { JOB_STATUS_DOT } from "@/lib/jobs/status-style";
 import { moveJob } from "./actions";
 
 /** What each column means and how a job moves on. Shown by the "?" on each column header. */
@@ -60,6 +62,7 @@ export function JobsBoard({
   const [person, setPerson] = useState("");
   const [showCancelled, setShowCancelled] = useState(false);
   const [dragging, setDragging] = useState<string | null>(null);
+  const [today] = useState(() => todayInBrisbane());
 
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -201,6 +204,7 @@ export function JobsBoard({
             >
               <div className="flex items-center justify-between gap-2 px-1">
                 <div className="flex items-center gap-1.5">
+                  <span aria-hidden="true" className={`size-3 shrink-0 rounded-full ${JOB_STATUS_DOT[status]}`} />
                   <h2 id={`col-${status}`} className="font-heading font-bold">
                     {JOB_STATUS_LABELS[status]}
                   </h2>
@@ -215,6 +219,7 @@ export function JobsBoard({
                 <JobCard
                   key={job.id}
                   job={job}
+                  today={today}
                   onMove={(to) => move(job, to)}
                   onDragStart={() => setDragging(job.id)}
                   onDragEnd={() => setDragging(null)}
@@ -234,16 +239,19 @@ function withFix(reason: string, fix: string) {
 
 function JobCard({
   job,
+  today,
   onMove,
   onDragStart,
   onDragEnd,
 }: {
   job: BoardJob;
+  today: string;
   onMove: (to: JobStatus) => void;
   onDragStart: () => void;
   onDragEnd: () => void;
 }) {
   const next = allowedNextStatuses(job.status);
+  const due = dueFlag(job.dueDate, job.status, today);
   return (
     <article
       draggable
@@ -265,6 +273,7 @@ function JobCard({
       {job.waitingForDeposit ? (
         <p className="self-start rounded-full bg-amber-100 px-2 py-0.5 text-sm font-semibold text-amber-900">Waiting for deposit</p>
       ) : null}
+      {due ? <p className={`self-start ${DUE_FLAG_CLASSES[due]}`}>{DUE_FLAG_LABELS[due]}</p> : null}
       {job.dueDate || job.assignedName ? (
         <p className="text-sm text-muted">
           {job.dueDate ? `Due ${job.dueDate}` : ""}

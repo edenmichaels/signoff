@@ -10,7 +10,10 @@ import { getJobFormOptions } from "@/lib/data/job-options";
 import { requireShop } from "@/lib/data/session";
 import { isWaitingForDeposit } from "@/lib/jobs/deposit-status";
 import { nextStep } from "@/lib/jobs/next-step";
+import { DUE_FLAG_CLASSES, DUE_FLAG_LABELS, dueFlag, todayInBrisbane } from "@/lib/jobs/due";
+import { formatDueDate } from "@/lib/jobs/job-sheet-pdf";
 import { JOB_STATUS_LABELS } from "@/lib/jobs/status";
+import { statusPillClass } from "@/lib/jobs/status-style";
 import { nextRevision } from "@/lib/proofs/revision";
 import { loadQuoteTotals } from "@/lib/quotes/load";
 import { can } from "@/lib/shops/roles";
@@ -208,6 +211,8 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
     }),
   });
 
+  const dueSoonOrLate = dueFlag(job.due_date, job.status, todayInBrisbane());
+
   return (
     <main className="page">
       <div className="flex flex-col gap-1">
@@ -215,7 +220,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
         <h1 className="page-title">{job.title}</h1>
         <p className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5">
-            <span className="rounded-full bg-stone-200 px-3 py-1 text-sm font-semibold">{JOB_STATUS_LABELS[job.status]}</span>
+            <span className={statusPillClass(job.status)}>{JOB_STATUS_LABELS[job.status]}</span>
             <HelpTip label="this stage">
               Where the job is up to. Change it on the{" "}
               <Link href="/jobs" className="font-semibold text-accent underline">
@@ -229,6 +234,12 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
               Quote {formatMoney(quote.totalMinor, active.shop.currency)}
               {quote.complete ? "" : " (not all priced)"}
             </a>
+          ) : null}
+          {job.due_date ? (
+            <span className="inline-flex items-center gap-1.5 text-sm font-semibold">
+              Due {formatDueDate(job.due_date)}
+              {dueSoonOrLate ? <span className={DUE_FLAG_CLASSES[dueSoonOrLate]}>{DUE_FLAG_LABELS[dueSoonOrLate]}</span> : null}
+            </span>
           ) : null}
         </p>
         {showDeposit ? (
