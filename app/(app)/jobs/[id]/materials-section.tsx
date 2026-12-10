@@ -4,6 +4,8 @@ import { formatMoney } from "@/lib/calc/money";
 import { materialWarnings, type WarningProduct } from "@/lib/calc/warnings";
 import { formatQty } from "@/lib/materials/format";
 import { orderRef } from "@/lib/materials/order-email";
+import { differenceText, quotedVsOrdered } from "@/lib/materials/quoted-vs-ordered";
+import { PRICED_PRODUCT_COLUMNS, priceQuote, toPricedProduct } from "@/lib/quotes/totals";
 import { can, type Role } from "@/lib/shops/roles";
 import { createClient } from "@/lib/supabase/server";
 import { InRackBox, MaterialsButtons } from "./materials-controls";
@@ -18,18 +20,18 @@ export async function MaterialsSection({
   role,
   currency,
 }: {
-  job: { id: string; is_outdoor: boolean; is_curved: boolean };
+  job: { id: string; shop_id: string; is_outdoor: boolean; is_curved: boolean };
   role: Role;
   currency: string;
 }) {
   if (!can.seeMaterials(role)) return null;
   const manage = can.manageMaterials(role);
   const supabase = await createClient();
-  const [{ data: rows }, { data: proofs }] = await Promise.all([
+  const [{ data: rows }, { data: proofs }, compare] = await Promise.all([
     supabase
       .from("job_materials")
       .select(
-        "id, qty, unit, note, in_rack, order_line_id, product:products(name, colour_code, price_minor, price_unit, supplier:suppliers(name)), order_line:material_order_lines(order:material_orders(id, status))",
+        "id, qty, unit, note, in_rack, order_line_id, product:products(name, colour_code, price_minor, price_unit, supplier:suppliers(name)), order_line:material_order_lines(unit_price_minor, order:material_orders(id, status))",
       )
       .eq("job_id", job.id)
       .order("created_at"),
@@ -41,6 +43,7 @@ export async function MaterialsSection({
       .eq("job_id", job.id)
       .neq("status", "superseded")
       .order("created_at", { ascending: false }),
+    manage ? quoteMaterialCost(supabase, job) : null,
   ]);
   const proof = proofs?.find((p) => p.status === "approved") ?? proofs?.[0];
   const chosen: WarningProduct[] = [];
@@ -60,6 +63,13 @@ export async function MaterialsSection({
   const warnings = materialWarnings({ outdoor: job.is_outdoor, curved: job.is_curved }, chosen);
   const list = rows ?? [];
   const toOrder = list.filter((r) => !r.in_rack && !r.order_line_id).length;
+  const money = (minor: number) => formatMoney(minor, currency);
+  const vs = compare
+    ? quotedVsOrdered(
+        compare.quotedMinor,
+        list.flatMap((r) => (r.order_line ? [{ qty: Number(r.qty), unitPriceMinor: r.order_line.unit_price_minor }] : [])),
+      )
+    : null;
 
   return (
     <section aria-labelledby="materials-h" className="flex flex-col gap-3">
@@ -167,7 +177,54 @@ export async function MaterialsSection({
             : "No proof yet. Make a proof and pick materials from your product list, then the app can work out what to order."}
         </p>
       )}
+      {vs && vs.kind !== "neither" ? (
+        <div className="card flex flex-col gap-1" aria-label="Materials quoted vs ordered">
+          {vs.kind === "compare" ? (
+            <>
+              <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1">
+                <dt>Materials in the quote</dt>
+                <dd className="text-right">{money(vs.quotedMinor)}</dd>
+                <dt>Ordered for this job</dt>
+                <dd className="text-right">{money(vs.orderedMinor)}</dd>
+              </dl>
+              <p className="flex items-center gap-1.5 font-semibold">
+                {differenceText(vs.diffMinor, money)}
+                <HelpTip label="quoted vs ordered">
+                  Compares the quote&apos;s materials at cost (ex tax, before markup) with this job&apos;s lines on supplier orders, at the prices saved on
+                  those orders. Includes orders not sent yet. Items already in the rack aren&apos;t counted, so the order can come in under the quote.
+                </HelpTip>
+              </p>
+            </>
+          ) : vs.kind === "nothing-ordered" ? (
+            <p>
+              Materials in the quote: {money(vs.quotedMinor)}. <span className="text-muted">Nothing ordered for this job yet.</span>
+            </p>
+          ) : (
+            <p className="text-muted">Add a quote to compare its material cost with what&apos;s been ordered.</p>
+          )}
+          {vs.kind !== "no-quote" && compare?.incomplete ? (
+            <p className="text-sm text-muted">Some quote lines couldn&apos;t be priced, so the quote figure may be low.</p>
+          ) : null}
+        </div>
+      ) : null}
       {manage && proof ? <MaterialsButtons jobId={job.id} hasList={list.length > 0} toOrder={toOrder} /> : null}
     </section>
   );
+}
+
+/** The quote's material cost at today's buy prices (same as the Quote section). Null quotedMinor when there's no priced quote. */
+async function quoteMaterialCost(supabase: Awaited<ReturnType<typeof createClient>>, job: { id: string; shop_id: string }) {
+  const [{ data: quote, error }, { data: shop }, { data: productRows }] = await Promise.all([
+    supabase
+      .from("quotes")
+      .select("labour_rate_minor, markup_pct, tax_rate, quote_lines(sign_type, width_mm, height_mm, qty, product_id, vinyl_m2, vinyl_product_id, labour_hours)")
+      .eq("job_id", job.id)
+      .maybeSingle(),
+    supabase.from("shops").select("kerf_mm").eq("id", job.shop_id).maybeSingle(),
+    supabase.from("products").select(PRICED_PRODUCT_COLUMNS).eq("shop_id", job.shop_id),
+  ]);
+  // If a lookup fails, show nothing rather than a wrong figure.
+  if (error || !shop || !productRows) return null;
+  const priced = quote && priceQuote(quote, productRows.map(toPricedProduct), { kerfMm: Number(shop.kerf_mm) });
+  return { quotedMinor: priced ? priced.totals.materialCostMinor : null, incomplete: !!priced?.notes.length };
 }

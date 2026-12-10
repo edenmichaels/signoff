@@ -34,7 +34,7 @@ These come from the sign-industry software research. Gap numbers (G…) are rows
 - [x] R14. (G4) Starter material list: "Download starter list" next to the blank template on `app/(app)/materials/import/import-form.tsx`: about 20 common AU sign materials (ACM and acrylic sheets, cast/calendered vinyl and laminate rolls with widths, aluminium lengths, fixings), price column empty with a note to fill it in. Done: unit test that the list parses with `lib/materials/csv.ts` and only lacks prices.
 - [x] R15. (G18) Customers CSV export: route `app/(app)/customers/export/route.ts` (owner/office) + "Download as spreadsheet (CSV)" on the customers page; CSV quoting helper in `lib/csv-export.ts` with unit tests (commas, quotes, new lines). Done: file opens in Excel with every customer.
 - [x] R16. (G18) Jobs CSV export: route `app/(app)/jobs/export/route.ts` (owner/office): job number, title, customer, status, due date, quote total. Button on the jobs page. Done: file opens in Excel.
-- [ ] R17. (G19) Materials quoted vs ordered: in `app/(app)/jobs/[id]/materials-section.tsx` (owner/office), show the quote's material cost next to the cost of this job's ordered lines at saved prices and the difference; pure helper with unit test. Done: a job with a quote and an order shows both figures.
+- [x] R17. (G19) Materials quoted vs ordered: in `app/(app)/jobs/[id]/materials-section.tsx` (owner/office), show the quote's material cost next to the cost of this job's ordered lines at saved prices and the difference; pure helper with unit test. Done: a job with a quote and an order shows both figures.
 
 ## UX: help and hints (from `research/ux/UX-AUDIT.md` and `research/ux/notes-help-patterns.md`)
 
