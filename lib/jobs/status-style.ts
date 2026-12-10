@@ -28,6 +28,27 @@ export const JOB_STATUS_DOT: Record<JobStatus, string> = {
   cancelled: "bg-red-500",
 };
 
+/**
+ * A 4px left edge on a board card in its status colour, red when the job is overdue whatever its status.
+ * Shades are dark enough to stand out on white (3:1); the status and "Overdue" words are always shown too.
+ */
+export const JOB_STATUS_EDGE: Record<JobStatus, string> = {
+  enquiry: "border-l-stone-500",
+  quoted: "border-l-sky-600",
+  proofing: "border-l-violet-600",
+  approved: "border-l-green-600",
+  in_production: "border-l-amber-600",
+  installed: "border-l-teal-600",
+  invoiced: "border-l-slate-500",
+  cancelled: "border-l-red-500",
+};
+
+export const OVERDUE_EDGE = "border-l-red-700";
+
+export function cardEdgeClass(status: JobStatus, overdue: boolean): string {
+  return `border-l-4 ${overdue ? OVERDUE_EDGE : JOB_STATUS_EDGE[status]}`;
+}
+
 /** Classes for a status pill: shape plus the status colour. */
 export function statusPillClass(status: JobStatus): string {
   return `rounded-full border px-3 py-1 text-sm font-semibold ${JOB_STATUS_PILL[status]}`;

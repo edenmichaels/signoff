@@ -1,8 +1,12 @@
 "use client";
 
+import { Banknote, CircleCheck, Package } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useOptimistic, useState, useTransition, type DragEvent } from "react";
+import { useId, useMemo, useOptimistic, useRef, useState, useTransition, type DragEvent } from "react";
 import { HelpTip } from "@/components/help";
+import { formatMoney } from "@/lib/calc/money";
+import { initials, shortDate } from "@/lib/jobs/board-card";
+import { columnTotal, todayCounts, todayLine } from "@/lib/jobs/board-summary";
 import { DUE_FLAG_CLASSES, DUE_FLAG_LABELS, dueFlag, todayInBrisbane } from "@/lib/jobs/due";
 import { moveRefusedHelp } from "@/lib/jobs/next-step";
 import {
@@ -12,7 +16,7 @@ import {
   canMoveJob,
   type JobStatus,
 } from "@/lib/jobs/status";
-import { JOB_STATUS_DOT } from "@/lib/jobs/status-style";
+import { JOB_STATUS_DOT, cardEdgeClass } from "@/lib/jobs/status-style";
 import { moveJob } from "./actions";
 
 /** What each column means and how a job moves on. Shown by the "?" on each column header. */
@@ -38,18 +42,33 @@ export type BoardJob = {
   assignedName: string | null;
   /** Quote total incl. tax, ready to show. Null when there's no quote or the viewer can't see prices. */
   quoteTotal: string | null;
+  /** The same total in cents, for the column totals. Null when there's no quote or the viewer can't see prices. */
+  quoteTotalMinor: number | null;
+  /** False when something on the quote couldn't be priced. */
+  quoteComplete: boolean;
   /** Approved or in production with no deposit recorded (owner/office only). */
   waitingForDeposit: boolean;
+  /** The customer has approved a proof. */
+  proofApproved: boolean;
+  /** A proof is out with the customer, unanswered. */
+  proofSent: boolean;
+  /** Deposit recorded (owner/office only). */
+  depositPaid: boolean;
+  /** Everything not in the rack is on a sent supplier order (owner/office only). */
+  materialsOrdered: boolean;
 };
 
 export function JobsBoard({
   jobs,
   people,
   canCreate,
+  currency,
 }: {
   jobs: BoardJob[];
   people: { id: string; name: string }[];
   canCreate: boolean;
+  /** The shop's currency for column money totals; null hides them (only owner/office see prices). */
+  currency: string | null;
 }) {
   const [optimisticJobs, applyMove] = useOptimistic(
     jobs,
@@ -183,9 +202,12 @@ export function JobsBoard({
         </p>
       ) : null}
 
+      <p className="font-semibold">{todayLine(todayCounts(visible, today))}</p>
+
       <div className="flex gap-3 overflow-x-auto pb-4" aria-label="Jobs board">
         {columns.map((status) => {
           const inColumn = visible.filter((j) => j.status === status);
+          const total = currency ? columnTotal(inColumn) : null;
           const draggedJob = dragging ? optimisticJobs.find((j) => j.id === dragging) : null;
           const canDropHere =
             draggedJob && draggedJob.status !== status && allowedNextStatuses(draggedJob.status).includes(status);
@@ -214,6 +236,12 @@ export function JobsBoard({
                   {inColumn.length}
                 </span>
               </div>
+              {currency && total && total.priced > 0 ? (
+                <p className="px-1 text-sm font-semibold tabular-nums">
+                  Quotes {formatMoney(total.totalMinor, currency)}
+                  {total.complete ? "" : " (not all priced)"}
+                </p>
+              ) : null}
               {inColumn.length === 0 ? <p className="px-1 text-sm text-muted">Nothing here</p> : null}
               {inColumn.map((job) => (
                 <JobCard
@@ -252,6 +280,11 @@ function JobCard({
 }) {
   const next = allowedNextStatuses(job.status);
   const due = dueFlag(job.dueDate, job.status, today);
+  const badges = [
+    job.proofApproved ? { key: "proof", Icon: CircleCheck, label: "Proof approved" } : null,
+    job.depositPaid ? { key: "deposit", Icon: Banknote, label: "Deposit paid" } : null,
+    job.materialsOrdered ? { key: "materials", Icon: Package, label: "Materials ordered" } : null,
+  ].filter((b) => b !== null);
   return (
     <article
       draggable
@@ -261,44 +294,127 @@ function JobCard({
         onDragStart();
       }}
       onDragEnd={onDragEnd}
-      className="flex cursor-grab flex-col gap-2 rounded-lg border border-line bg-white p-3 active:cursor-grabbing"
+      className={`flex cursor-grab flex-col gap-2 rounded-lg border border-line bg-white p-3 active:cursor-grabbing ${cardEdgeClass(job.status, due === "overdue")}`}
       aria-label={`${job.jobNumber} ${job.title}`}
     >
-      <Link href={`/jobs/${job.id}`} className="flex flex-col hover:underline">
-        <span className="text-sm font-semibold text-accent">{job.jobNumber}</span>
-        <span className="font-semibold">{job.title}</span>
+      <Link href={`/jobs/${job.id}`} className="flex flex-col gap-0.5 hover:underline">
+        <span className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+          <span className="font-heading text-sm font-semibold tabular-nums">{job.jobNumber}</span>
+          {job.dueDate ? (
+            <span className={due ? DUE_FLAG_CLASSES[due] : "text-sm text-muted"}>
+              {due ? `${DUE_FLAG_LABELS[due]} · ` : "Due "}
+              {shortDate(job.dueDate, today)}
+            </span>
+          ) : null}
+        </span>
+        <span className="font-bold">{job.title}</span>
         <span className="text-sm text-muted">{job.customerName}</span>
       </Link>
-      {job.quoteTotal ? <p className="text-sm font-semibold">Quote {job.quoteTotal}</p> : null}
+      {job.quoteTotal ? <p className="text-sm font-semibold tabular-nums">Quote {job.quoteTotal}</p> : null}
       {job.waitingForDeposit ? (
         <p className="self-start rounded-full bg-amber-100 px-2 py-0.5 text-sm font-semibold text-amber-900">Waiting for deposit</p>
       ) : null}
-      {due ? <p className={`self-start ${DUE_FLAG_CLASSES[due]}`}>{DUE_FLAG_LABELS[due]}</p> : null}
-      {job.dueDate || job.assignedName ? (
-        <p className="text-sm text-muted">
-          {job.dueDate ? `Due ${job.dueDate}` : ""}
-          {job.dueDate && job.assignedName ? " · " : ""}
-          {job.assignedName ?? ""}
-        </p>
+      {badges.length || job.assignedName || next.length ? (
+        <div className="flex items-center gap-2">
+          <ul className="flex flex-1 flex-wrap gap-x-3 gap-y-1 text-sm text-muted">
+            {badges.map(({ key, Icon, label }) => (
+              <li key={key} className="flex items-center gap-1">
+                <Icon aria-hidden="true" size={18} />
+                {label}
+              </li>
+            ))}
+          </ul>
+          {job.assignedName ? (
+            <span
+              title={job.assignedName}
+              className="flex size-8 shrink-0 items-center justify-center rounded-full border border-line bg-stone-100 text-xs font-semibold text-ink"
+            >
+              <span aria-hidden="true">{initials(job.assignedName)}</span>
+              <span className="sr-only">Assigned to {job.assignedName}</span>
+            </span>
+          ) : null}
+          {next.length ? <MoveMenu job={job} next={next} onMove={onMove} /> : null}
+        </div>
       ) : null}
-      <label className="sr-only" htmlFor={`move-${job.id}`}>
-        Move {job.jobNumber} to
-      </label>
-      <select
-        id={`move-${job.id}`}
-        value=""
-        onChange={(e) => {
-          if (e.target.value) onMove(e.target.value as JobStatus);
-        }}
-        className="field text-sm"
-      >
-        <option value="">Move to…</option>
-        {next.map((s) => (
-          <option key={s} value={s}>
-            {JOB_STATUS_LABELS[s]}
-          </option>
-        ))}
-      </select>
+      {next.length ? (
+        <div className="md:hidden">
+          <label className="sr-only" htmlFor={`move-${job.id}`}>
+            Move {job.jobNumber} to
+          </label>
+          <select
+            id={`move-${job.id}`}
+            value=""
+            onChange={(e) => {
+              if (e.target.value) onMove(e.target.value as JobStatus);
+            }}
+            className="field w-full text-sm"
+          >
+            <option value="">Move to…</option>
+            {next.map((s) => (
+              <option key={s} value={s}>
+                {JOB_STATUS_LABELS[s]}
+              </option>
+            ))}
+          </select>
+        </div>
+      ) : null}
     </article>
+  );
+}
+
+/** Desktop only: "Move to…" tucked behind a small ⋯ button, since dragging is the main way to move a card there. */
+function MoveMenu({ job, next, onMove }: { job: BoardJob; next: JobStatus[]; onMove: (to: JobStatus) => void }) {
+  const [open, setOpen] = useState(false);
+  const menuId = useId();
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  function close(focusButton: boolean) {
+    setOpen(false);
+    if (focusButton) buttonRef.current?.focus();
+  }
+  return (
+    <div
+      className="relative hidden md:block"
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && open) {
+          e.stopPropagation();
+          close(true);
+        }
+      }}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+      }}
+    >
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-expanded={open}
+        aria-controls={menuId}
+        aria-label={`Move ${job.jobNumber} to…`}
+        title="Move to…"
+        onClick={() => setOpen((o) => !o)}
+        className="flex size-9 items-center justify-center rounded-lg border border-line bg-white text-lg font-bold leading-none hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-accent"
+      >
+        <span aria-hidden="true">⋯</span>
+      </button>
+      {open ? (
+        <ul id={menuId} className="absolute top-full right-0 z-10 mt-1 flex w-48 flex-col rounded-lg border border-line bg-white p-1 shadow-lg">
+          <li className="px-2 py-1 text-sm text-muted">Move to…</li>
+          {next.map((s) => (
+            <li key={s}>
+              <button
+                type="button"
+                onClick={() => {
+                  close(true);
+                  onMove(s);
+                }}
+                className="w-full rounded-md px-2 py-2 text-left font-semibold hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-accent"
+              >
+                {JOB_STATUS_LABELS[s]}
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
   );
 }

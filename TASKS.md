@@ -64,7 +64,7 @@ Make every screen make sense to someone new: tap-to-open `?` tips, a short dismi
 Item numbers in brackets are from BRAINSTORM.md. Left for later (need Eden): logo (1.11), app icon (2.2), brand colour (1.12), PDF family (1.13), paid SMS (N5), new tables N2-notes/N9/N10/N11/N12, N7 portal, N8 vehicle data, N15 review link, G14/G21/G22.
 
 - [x] B1. Icons + phone menu: Lucide icons beside menu words; bottom tab bar on phones (2.1), top bar shrinks on phones.
-- [ ] B2. Board: coloured status edge + overdue red edge (1.5, QW3), denser card with ⋯ move menu on desktop (1.6), "today" line (QW7), column money totals for owner/office (QW6), job numbers in ink tabular figures (1.3/1.4, QW4).
+- [x] B2. Board: coloured status edge + overdue red edge (1.5, QW3), denser card with ⋯ move menu on desktop (1.6), "today" line (QW7), column money totals for owner/office (QW6), job numbers in ink tabular figures (1.3/1.4, QW4).
 - [x] B3. Job page header: step bar Enquiry → Invoiced (1.1), summary strip with Call/Email/Maps taps (1.2, QW2), Next step bar sticks to the bottom on phones (QW8), job number in ink (1.4).
 - [x] B4. Proof builder: "Text it" SMS link button next to Copy link (QW1), faint cutting-mat grid behind the drawing and mock-up (1.9), sizes shown drawing-style with tabular figures (1.9), hazard stripe on Turn off link (1.9).
 - [x] B5. Loading skeletons that match the real layout for the board and job page (1.14, QW10); type-scale utilities in globals.css (1.3).

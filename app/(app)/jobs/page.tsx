@@ -3,6 +3,7 @@ import Link from "next/link";
 import { HintBar } from "@/components/help";
 import { formatMoney } from "@/lib/calc/money";
 import { requireShop } from "@/lib/data/session";
+import { materialsOrdered } from "@/lib/jobs/board-card";
 import { needsChasing, type ChaseLink } from "@/lib/jobs/chasing";
 import { isWaitingForDeposit } from "@/lib/jobs/deposit-status";
 import { installerJobList } from "@/lib/jobs/installer-list";
@@ -26,7 +27,9 @@ export default async function JobsPage() {
   const [{ data: jobs, error: jobsError }, { data: members }, quoteTotals, chaseLinks, setupCounts] = await Promise.all([
     supabase
       .from("jobs")
-      .select("id, job_number, title, status, due_date, assigned_to, deposit_paid_at, updated_at, customer:customers(name)")
+      .select(
+        "id, job_number, title, status, due_date, assigned_to, deposit_paid_at, updated_at, customer:customers(name), proofs(status), materials:job_materials(in_rack, order_line:material_order_lines(order:material_orders(status)))",
+      )
       .eq("shop_id", active.shop.id)
       .order("created_at", { ascending: false })
       .limit(500),
@@ -63,6 +66,8 @@ export default async function JobsPage() {
       assignedTo: j.assigned_to,
       assignedName: j.assigned_to ? (people[j.assigned_to] ?? "Team member") : null,
       quoteTotal: quote ? `${formatMoney(quote.totalMinor, active.shop.currency)}${quote.complete ? "" : " (not all priced)"}` : null,
+      quoteTotalMinor: quote?.totalMinor ?? null,
+      quoteComplete: quote?.complete ?? true,
       // quoteTotals is empty for anyone but owner/office, so only they see this.
       waitingForDeposit: isWaitingForDeposit({
         status: j.status,
@@ -70,6 +75,12 @@ export default async function JobsPage() {
         depositPercent: active.shop.deposit_percent,
         depositPaidAt: j.deposit_paid_at,
       }),
+      proofApproved: j.proofs.some((p) => p.status === "approved"),
+      proofSent: j.proofs.some((p) => p.status === "sent"),
+      // Money and supplier orders are owner/office business (other roles can't see orders anyway).
+      depositPaid: officeView && Boolean(j.deposit_paid_at),
+      materialsOrdered:
+        officeView && materialsOrdered(j.materials.map((m) => ({ inRack: m.in_rack, orderStatus: m.order_line?.order?.status ?? null }))),
     };
   });
 
@@ -102,17 +113,23 @@ export default async function JobsPage() {
       <HintBar id="jobs-board">
         Every job by stage. Drag a card to the next column, or use &ldquo;Move to…&rdquo;. Click a card to open it.
       </HintBar>
-      {officeView ? (
-        <a href="/jobs/export" download className="self-start text-sm font-semibold text-accent underline-offset-2 hover:underline">
-          Download as spreadsheet (CSV)
-        </a>
-      ) : null}
+      <div className="flex flex-wrap gap-x-4 gap-y-1">
+        {officeView ? (
+          <a href="/jobs/export" download className="text-sm font-semibold text-accent underline-offset-2 hover:underline">
+            Download as spreadsheet (CSV)
+          </a>
+        ) : null}
+        <Link href="/jobs/tv" className="text-sm font-semibold text-accent underline-offset-2 hover:underline">
+          TV view for the workshop
+        </Link>
+      </div>
       {setup ? <GetStarted list={setup} /> : null}
       <NeedsChasing rows={chaseRows} />
       <JobsBoard
         jobs={boardJobs}
         people={Object.entries(people).map(([id, name]) => ({ id, name }))}
         canCreate={can.createJobs(active.role)}
+        currency={officeView ? active.shop.currency : null}
       />
     </main>
   );
