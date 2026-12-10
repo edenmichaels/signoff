@@ -1,6 +1,6 @@
 # SignOff progress
 
-## Current: Phases 3 and 4 live (2026-12-09). Extras waiting for Eden: supplier finder (branch `supplier-finder`) and Sign Industry Research features (branch `research/sign-industry-features`)
+## Current: Phases 3 and 4 live (2026-12-09). Extras waiting for Eden: supplier finder (branch `supplier-finder`) and Sign Industry Research features (branch `research/sign-industry-features`) and in-app help (branch `research/ux-hints`, built on top of it)
 
 Phases 0 to 4 are live. Eden asked for a supplier finder by postcode and radius; it's built on its own branch, not live yet.
 
@@ -80,11 +80,18 @@ Live at https://signoff-sq88.vercel.app. Eden signed in there with an email link
 - "Needs chasing" above the board (owner/office): quotes with no answer after 7 days, proofs not answered after 3 days.
 - Tests: 250 unit tests. Nothing was clicked through in a browser yet.
 
+### Extra: Help in the app (2026-12-10). Built on branch `research/ux-hints` (on top of `research/sign-industry-features`).
+- Every page has a short intro bar (hide it with ×; Help → "Show page tips again" brings them back), ? buttons that explain words and settings when tapped, * on must-fill fields with a "* must be filled in" note, and empty states that say what to do next.
+- Job page "Next step" strip, owners' "Get started" checklist on the jobs board, and a Help page (menu → Help) with how a job flows and a glossary.
+- Research behind it: `research/ux/UX-AUDIT.md` and `research/ux/notes-help-patterns.md`. No database changes, no prices or maths changed.
+- Tests: 319 unit tests. Not clicked through in a browser yet.
+
 ## Fixes
 - 2026-12-07: Creating a shop looped back to the set-up page on the live site. Cause: hosted Supabase doesn't let the app reach new tables until they're explicitly granted (local test copies did). Fixed with migration `20261207000000_grant_api_access.sql`, and local Supabase now has `auto_expose_new_tables: false` so tests catch this in future. Each looped attempt created an extra empty shop.
 - 2026-12-10: Clicking between pages waited for the sign-in check before anything changed (Next.js warned "uncached data during a navigation"). Every page under `app/(app)` now has a `loading.tsx` that shows "Loading…" straight away; the layout's single page-wide placeholder was removed because it could no longer show.
 
 ## Decisions
+- 2026-12-10: Owners see a "Get started" checklist above the jobs board (shop details, labour rate and markup, logo, first customer, first supplier or material, first job, first proof sent). Each step ticks itself from real data; × hides it, and Help → "Show page tips again" brings it back.
 - 2026-12-10: Customers, login and the customer's approval page explain themselves: intro bars, * on must-fill fields, tips on sites, billing address and the contact who approves. The customer's page opens with "Please check this proof of your sign…" and says approving is final for that version. How the customer approves or asks for changes is unchanged.
 - 2026-12-10: New Help page (menu → Help, every role): what SignOff is, how a job flows step by step and who usually does each step, a plain glossary of sign-shop and app words (`lib/help/glossary.ts`), and a "Show page tips again" button for intro bars hidden with ×.
 - 2026-12-10: The job page's Quote, Deposit, Materials and Proofs sections have ? tips (at cost, markup, labour, vinyl m², "Use today's rates", "Start from the proof", "Work out materials", "Add to orders", what each proof status means). Material name shows * only when no product is picked, because the app fills the name from a picked product. No prices or maths changed.

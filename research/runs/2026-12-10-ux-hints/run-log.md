@@ -13,3 +13,4 @@ Eden asked (in chat) for UI/ergonomics research and help in the app: hint bars, 
 - 22:47 U4 built, tested, reviewed: quote, deposit, job materials and proofs-list help
 - 22:49 U8 built, tested, reviewed: Help page with job flow, glossary and page-tips reset
 - 22:50 U7 built, tested, reviewed (2 fix rounds: put back the approval page's tap behaviour; 3 wording fixes): customers, login and customer approval page help
+- 22:52 U9 built, tested, reviewed: Add a Get started checklist for owners on the jobs board

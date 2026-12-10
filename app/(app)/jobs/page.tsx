@@ -6,9 +6,11 @@ import { requireShop } from "@/lib/data/session";
 import { needsChasing, type ChaseLink } from "@/lib/jobs/chasing";
 import { isWaitingForDeposit } from "@/lib/jobs/deposit-status";
 import { installerJobList } from "@/lib/jobs/installer-list";
+import { checklist, type Checklist } from "@/lib/onboarding/checklist";
 import { loadQuoteTotals, type JobQuoteTotal } from "@/lib/quotes/load";
 import { can } from "@/lib/shops/roles";
 import { createClient } from "@/lib/supabase/server";
+import { GetStarted } from "./get-started";
 import { InstallerJobList } from "./installer-job-list";
 import { JobsBoard, type BoardJob } from "./jobs-board";
 import { NeedsChasing } from "./needs-chasing";
@@ -21,7 +23,7 @@ export default async function JobsPage() {
   if (active.role === "installer") return <InstallerJobsPage shopId={active.shop.id} userId={userId} />;
   const officeView = can.manageQuotes(active.role);
   const now = new Date();
-  const [{ data: jobs }, { data: members }, quoteTotals, chaseLinks] = await Promise.all([
+  const [{ data: jobs, error: jobsError }, { data: members }, quoteTotals, chaseLinks, setupCounts] = await Promise.all([
     supabase
       .from("jobs")
       .select("id, job_number, title, status, due_date, assigned_to, deposit_paid_at, updated_at, customer:customers(name)")
@@ -31,7 +33,22 @@ export default async function JobsPage() {
     supabase.from("shop_members").select("user_id, email").eq("shop_id", active.shop.id),
     officeView ? loadQuoteTotals(supabase, active.shop) : Promise.resolve(new Map<string, JobQuoteTotal>()),
     officeView ? loadChaseLinks(active.shop.id, now) : Promise.resolve([]),
+    active.role === "owner" ? loadSetupCounts(active.shop.id) : Promise.resolve(null),
   ]);
+
+  // Owners only. If any count couldn't be loaded the card is left out and the board still shows.
+  const setup: Checklist | null =
+    setupCounts && !jobsError
+      ? checklist({
+          address: active.shop.address,
+          labourRateMinor: active.shop.labour_rate_minor,
+          markupPct: active.shop.markup_pct,
+          logoPath: active.shop.logo_path,
+          ...setupCounts,
+          jobCount: jobs?.length ?? 0,
+          newestJobId: jobs?.[0]?.id ?? null,
+        })
+      : null;
 
   const people = Object.fromEntries((members ?? []).map((m) => [m.user_id, m.email ?? "Team member"]));
   const boardJobs: BoardJob[] = (jobs ?? []).map((j) => {
@@ -85,6 +102,7 @@ export default async function JobsPage() {
       <HintBar id="jobs-board">
         Every job by stage. Drag a card to the next column, or use &ldquo;Move to…&rdquo;. Click a card to open it.
       </HintBar>
+      {setup ? <GetStarted list={setup} /> : null}
       <NeedsChasing rows={chaseRows} />
       <JobsBoard
         jobs={boardJobs}
@@ -93,6 +111,26 @@ export default async function JobsPage() {
       />
     </main>
   );
+}
+
+/** Cheap "is there at least one?" counts for the owner's Get started list. Null if any of them fails. */
+async function loadSetupCounts(shopId: string) {
+  const supabase = await createClient();
+  const count = (table: "customers" | "suppliers" | "products" | "approval_links") =>
+    supabase.from(table).select("id", { count: "exact", head: true }).eq("shop_id", shopId).limit(1);
+  try {
+    // Sending a proof is the only thing that makes an approval link.
+    const [customers, suppliers, materials, links] = await Promise.all([count("customers"), count("suppliers"), count("products"), count("approval_links")]);
+    if (customers.error || suppliers.error || materials.error || links.error) return null;
+    return {
+      customerCount: customers.count ?? 0,
+      supplierCount: suppliers.count ?? 0,
+      materialCount: materials.count ?? 0,
+      proofsSentCount: links.count ?? 0,
+    };
+  } catch {
+    return null;
+  }
 }
 
 /** Working, unanswered proof links in the shop, with when each was first opened. */
