@@ -71,7 +71,7 @@ Item numbers in brackets are from BRAINSTORM.md. Left for later (need Eden): log
 - [ ] B6. Workshop TV board `/jobs/tv`: In production + due this week, big type, dark, auto-refresh, no buttons (2.7).
 - [ ] B7. Owner dashboard `/dashboard`: 6 tiles (work in progress $, quotes waiting, proofs waiting, installs this week, overdue, approved $ this month vs last) (N4).
 - [ ] B8. Weekly "what's on" email to owners on Monday morning via the existing cron + Resend (N14).
-- [ ] B9. Placeholder favicon "S✓" and remove leftover Next/Vercel SVGs from public/ (QW5).
+- [x] B9. Placeholder favicon "S✓" and remove leftover Next/Vercel SVGs from public/ (QW5).
 - [ ] B10. Install booking (G12): migration `jobs.install_date` (+ installer = existing assigned person), booking control on the job page, "Installs" week list and month calendar `/installs` (N6).
 - [ ] B11. Install photos (G13): migration `job_photos` + private storage bucket, "Take photo" camera button with Before/During/After/Problem, shrink on phone (2.5); one-thumb sticky installer buttons ≥56px (2.4, QW9); customer signs off the install on site with name + finger signature, added to the approval record PDF (N1).
 - [ ] B12. Search everything (Ctrl+K and a search button): jobs, customers, sites, products, suppliers (N3).
