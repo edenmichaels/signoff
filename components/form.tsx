@@ -2,6 +2,29 @@
 
 import type { ReactNode } from "react";
 import { useFormStatus } from "react-dom";
+import { HelpTip } from "@/components/help";
+
+/** Field label, with a * when required (the input itself carries `required` for screen readers) and an optional "?" tip. */
+function FieldLabel({ id, label, required, help }: { id: string; label: string; required?: boolean; help?: ReactNode }) {
+  const text = (
+    <label htmlFor={id} className="font-semibold">
+      {label}
+      {required ? (
+        <span aria-hidden="true" className="text-accent">
+          {" "}
+          *
+        </span>
+      ) : null}
+    </label>
+  );
+  if (!help) return text;
+  return (
+    <div className="flex items-center gap-1.5">
+      {text}
+      <HelpTip label={label}>{help}</HelpTip>
+    </div>
+  );
+}
 
 export type FormState = {
   ok?: boolean;
@@ -18,6 +41,7 @@ export function Field({
   type = "text",
   required,
   hint,
+  help,
   children,
   idPrefix = "f",
   ...rest
@@ -31,6 +55,8 @@ export function Field({
   type?: string;
   required?: boolean;
   hint?: string;
+  /** Short explanation shown by a "?" button after the label. */
+  help?: ReactNode;
   children?: ReactNode;
   ref?: React.Ref<HTMLInputElement>;
 } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "name" | "defaultValue">) {
@@ -39,10 +65,7 @@ export function Field({
   const id = `${idPrefix}-${name}`;
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="font-semibold">
-        {label}
-        {required ? <span className="text-accent"> *</span> : null}
-      </label>
+      <FieldLabel id={id} label={label} required={required} help={help} />
       {children ?? (
         <input
           id={id}
@@ -75,29 +98,44 @@ export function TextArea({
   label,
   state,
   defaultValue,
+  required,
+  hint,
+  help,
+  idPrefix = "f",
 }: {
   name: string;
   label: string;
   state?: FormState;
   defaultValue?: string | null;
+  required?: boolean;
+  hint?: string;
+  /** Short explanation shown by a "?" button after the label. */
+  help?: ReactNode;
+  /** Use when the same form appears more than once on a page, so ids stay unique. */
+  idPrefix?: string;
 }) {
-  const id = `f-${name}`;
+  const id = `${idPrefix}-${name}`;
   const error = state?.errors?.[name];
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="font-semibold">
-        {label}
-      </label>
+      <FieldLabel id={id} label={label} required={required} help={help} />
       <textarea
         id={id}
         name={name}
         rows={3}
         defaultValue={state?.values?.[name] ?? defaultValue ?? ""}
+        required={required}
         aria-invalid={Boolean(error)}
+        aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
         className="field py-2"
       />
+      {hint && !error ? (
+        <p id={`${id}-hint`} className="text-sm text-muted">
+          {hint}
+        </p>
+      ) : null}
       {error ? (
-        <p role="alert" className="text-sm font-semibold text-danger">
+        <p id={`${id}-error`} role="alert" className="text-sm font-semibold text-danger">
           {error}
         </p>
       ) : null}

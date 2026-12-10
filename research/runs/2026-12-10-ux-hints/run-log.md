@@ -5,3 +5,4 @@ Eden asked (in chat) for UI/ergonomics research and help in the app: hint bars, 
 - 22:31 UX audit (research/ux/UX-AUDIT.md: 22 screens, 294 items) and help-pattern research (research/ux/notes-help-patterns.md) done.
 - Decision: research prefers "(optional)" over asterisks, but Eden asked for asterisks with a legend, so * + legend it is. "?" uses tap-to-open toggletips (hover tooltips fail on phones). Intro bars are dismissible and remembered.
 - Tasks U1-U9 added to TASKS.md.
+- 22:34 U1 built, tested, reviewed: Add help building blocks: ? tips, page intro bars, required-field asterisks and legend
