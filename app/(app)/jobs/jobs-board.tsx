@@ -4,6 +4,7 @@ import { Banknote, CircleCheck, Package } from "lucide-react";
 import Link from "next/link";
 import { useId, useMemo, useOptimistic, useRef, useState, useTransition, type DragEvent } from "react";
 import { HelpTip } from "@/components/help";
+import { EmptyAFrame } from "@/components/illustrations";
 import { formatMoney } from "@/lib/calc/money";
 import { initials, shortDate } from "@/lib/jobs/board-card";
 import { columnTotal, todayCounts, todayLine } from "@/lib/jobs/board-summary";
@@ -120,6 +121,7 @@ export function JobsBoard({
   if (jobs.length === 0) {
     return (
       <div className="card text-center">
+        <EmptyAFrame className="mb-2" />
         <p className="font-semibold">No jobs yet.</p>
         <p className="text-muted">
           {canCreate

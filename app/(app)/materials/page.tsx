@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { HelpTip, HintBar } from "@/components/help";
+import { EmptyRoll } from "@/components/illustrations";
 import { formatMoney } from "@/lib/calc/money";
 import { requireShop } from "@/lib/data/session";
 import { PRICE_UNIT_LABELS } from "@/lib/materials/schema";
@@ -173,6 +174,7 @@ export default async function MaterialsPage({ searchParams }: PageProps<"/materi
         </div>
       ) : (
         <div className="card flex flex-col items-center gap-2 text-center">
+          <EmptyRoll />
           <p className="font-semibold">No {category?.name ?? ""} products yet.</p>
           {manage ? (
             suppliers && suppliers.length > 0 ? (

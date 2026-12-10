@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EmptyLadder } from "@/components/illustrations";
 import { formatDueDate } from "@/lib/jobs/job-sheet-pdf";
 import { mapsUrl } from "@/lib/jobs/maps";
 import { JOB_STATUS_LABELS, type JobStatus } from "@/lib/jobs/status";
@@ -19,6 +20,7 @@ export function InstallerJobList({ jobs }: { jobs: InstallerJob[] }) {
   if (jobs.length === 0) {
     return (
       <div className="card text-center">
+        <EmptyLadder className="mb-2" />
         <p className="text-lg font-semibold">No jobs assigned to you yet.</p>
         <p className="text-muted">Ask the office to assign you on the job page.</p>
       </div>

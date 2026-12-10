@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { HintBar } from "@/components/help";
+import { EmptyClipboard } from "@/components/illustrations";
 import { requireShop } from "@/lib/data/session";
 import { can } from "@/lib/shops/roles";
 import { createClient } from "@/lib/supabase/server";
@@ -79,6 +80,7 @@ export default async function CustomersPage({ searchParams }: PageProps<"/custom
         </div>
       ) : (
         <div className="card text-center">
+          <EmptyClipboard className="mb-2" />
           <p className="font-semibold">{search ? "No customers match that search." : "No customers yet."}</p>
           {search ? (
             <p className="text-muted">

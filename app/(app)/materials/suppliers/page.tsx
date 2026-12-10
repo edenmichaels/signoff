@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { HelpTip, HintBar } from "@/components/help";
+import { EmptyTruck } from "@/components/illustrations";
 import { redirect } from "next/navigation";
 import { requireShop } from "@/lib/data/session";
 import { can } from "@/lib/shops/roles";
@@ -104,6 +105,7 @@ export default async function SuppliersPage() {
         </div>
       ) : (
         <div className="card flex flex-col items-center gap-2 text-center">
+          <EmptyTruck />
           <p className="font-semibold">No suppliers yet.</p>
           <p className="text-muted">Add your first supplier or import a list. You need a phone number and orders email for each one.</p>
           <div className="flex flex-wrap justify-center gap-2">

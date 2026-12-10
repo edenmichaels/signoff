@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { HelpTip, HintBar } from "@/components/help";
+import { EmptyBox } from "@/components/illustrations";
 import { redirect } from "next/navigation";
 import { formatMoney } from "@/lib/calc/money";
 import { requireShop } from "@/lib/data/session";
@@ -93,7 +94,10 @@ export default async function OrdersPage() {
                 </table>
               </div>
             ) : (
-              <p className="card text-muted">{s.empty}</p>
+              <div className="card text-center">
+                {s.status === "draft" ? <EmptyBox className="mb-2" /> : null}
+                <p className="text-muted">{s.empty}</p>
+              </div>
             )}
           </section>
         );
