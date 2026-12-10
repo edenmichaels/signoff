@@ -102,6 +102,11 @@ export default async function JobsPage() {
       <HintBar id="jobs-board">
         Every job by stage. Drag a card to the next column, or use &ldquo;Move to…&rdquo;. Click a card to open it.
       </HintBar>
+      {officeView ? (
+        <a href="/jobs/export" download className="self-start text-sm font-semibold text-accent underline-offset-2 hover:underline">
+          Download as spreadsheet (CSV)
+        </a>
+      ) : null}
       {setup ? <GetStarted list={setup} /> : null}
       <NeedsChasing rows={chaseRows} />
       <JobsBoard

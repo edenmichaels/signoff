@@ -38,6 +38,9 @@ export default async function CustomersPage({ searchParams }: PageProps<"/custom
       <HintBar id="customers" next="Press New customer, then add where their signs will go (sites).">
         People and businesses you make signs for. Tap a name to see their details, sites and jobs.
       </HintBar>
+      <a href="/customers/export" download className="self-start text-sm font-semibold text-accent underline-offset-2 hover:underline">
+        Download as spreadsheet (CSV)
+      </a>
       <form role="search" className="flex gap-2">
         <label htmlFor="q" className="sr-only">
           Search customers
