@@ -15,6 +15,7 @@ import { updateJob } from "../actions";
 import { ApprovalRecordButton } from "./approval-record-button";
 import { JobSheetButton } from "./job-sheet-button";
 import { DepositControls } from "./deposit-controls";
+import { InstallerPanel } from "./installer-panel";
 import { createProof } from "./proofs/actions";
 import { JobForm } from "../job-form";
 import { MaterialsSection } from "./materials-section";
@@ -54,7 +55,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
   const editable = can.createJobs(active.role);
   const { data: proofs } = await supabase
     .from("proofs")
-    .select("id, revision, status, locked, created_at, artwork_width_mm, artwork_height_mm, artwork_kind, artwork_path, preview_path, approval_links(created_at)")
+    .select("id, revision, status, locked, created_at, artwork_width_mm, artwork_height_mm, artwork_kind, artwork_path, preview_path, pdf_path, approval_links(created_at)")
     .eq("job_id", job.id)
     .order("created_at", { ascending: false });
   const { data: events } = await supabase
@@ -150,6 +151,14 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
         }
       : null,
   };
+  const installerView = active.role === "installer";
+  // Installers open the approved proof's PDF in one tap (research gap G10).
+  const approvedProof = proofs?.find((p) => p.status === "approved") ?? null;
+  const approvedProofUrl =
+    installerView && approvedProof?.pdf_path
+      ? ((await supabase.storage.from("artwork").createSignedUrl(approvedProof.pdf_path, 60 * 60)).data?.signedUrl ?? null)
+      : null;
+  const jobSheetButton = <JobSheetButton input={jobSheet} imageUrl={sheetImageUrl} />;
   const quote = officeView ? (await loadQuoteTotals(supabase, active.shop, job.id)).get(job.id) : undefined;
   const depositPercent = active.shop.deposit_percent;
   const depositPaid =
@@ -187,8 +196,17 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
             paid={depositPaid}
           />
         ) : null}
-        <JobSheetButton input={jobSheet} imageUrl={sheetImageUrl} />
+        {installerView ? null : jobSheetButton}
       </div>
+
+      {installerView ? (
+        <InstallerPanel
+          proofUrl={approvedProofUrl}
+          siteAddress={job.site?.address ?? null}
+          phone={job.customer?.phone ?? null}
+          jobSheet={jobSheetButton}
+        />
+      ) : null}
 
       <div className="grid gap-4 md:grid-cols-2">
         <section className="card flex flex-col gap-1" aria-labelledby="customer-h">
@@ -268,7 +286,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
         )}
       </section>
 
-      {answers.length > 0 || views.length > 0 ? (
+      {!installerView && (answers.length > 0 || views.length > 0) ? (
         <section aria-labelledby="history-h" className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 id="history-h" className="font-heading text-xl font-bold">
