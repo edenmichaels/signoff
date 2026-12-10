@@ -5,19 +5,19 @@ const labels = (role: Parameters<typeof menuLinksFor>[0]) => menuLinksFor(role).
 
 describe("menuLinksFor", () => {
   it("gives the owner every menu item", () => {
-    expect(labels("owner")).toEqual(["Jobs", "Dashboard", "Customers", "Materials", "Orders", "Settings", "Help"]);
+    expect(labels("owner")).toEqual(["Jobs", "Installs", "Dashboard", "Customers", "Materials", "Orders", "Settings", "Help"]);
   });
 
   it("gives office everything but Settings", () => {
-    expect(labels("office")).toEqual(["Jobs", "Dashboard", "Customers", "Materials", "Orders", "Help"]);
+    expect(labels("office")).toEqual(["Jobs", "Installs", "Dashboard", "Customers", "Materials", "Orders", "Help"]);
   });
 
   it("gives designers Jobs, Materials and Help", () => {
-    expect(labels("designer")).toEqual(["Jobs", "Materials", "Help"]);
+    expect(labels("designer")).toEqual(["Jobs", "Installs", "Materials", "Help"]);
   });
 
   it("gives installers Jobs and Help only", () => {
-    expect(labels("installer")).toEqual(["Jobs", "Help"]);
+    expect(labels("installer")).toEqual(["Jobs", "Installs", "Help"]);
   });
 
   it("keeps an icon with every link", () => {

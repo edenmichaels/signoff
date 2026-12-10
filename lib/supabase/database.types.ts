@@ -101,6 +101,64 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"install_signoffs": {
+                  Row: {
+                    "id": string,"job_id": string,"proof_id": string | null,"recorded_by": string | null,"shop_id": string,"signature_path": string,"signed_at": string,"signed_name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"job_id": string,"proof_id"?: string | null,"recorded_by"?: string | null,"shop_id": string,"signature_path": string,"signed_at"?: string,"signed_name": string
+                  }
+                  Update: {
+                    "id"?: string,"job_id"?: string,"proof_id"?: string | null,"recorded_by"?: string | null,"shop_id"?: string,"signature_path"?: string,"signed_at"?: string,"signed_name"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "install_signoffs_job_id_shop_id_fkey"
+      columns: ["job_id","shop_id"]
+isOneToOne: false
+      referencedRelation: "jobs"
+      referencedColumns: ["id","shop_id"]
+    },{
+      foreignKeyName: "install_signoffs_proof_id_shop_id_fkey"
+      columns: ["proof_id","shop_id"]
+isOneToOne: false
+      referencedRelation: "proofs"
+      referencedColumns: ["id","shop_id"]
+    },{
+      foreignKeyName: "install_signoffs_shop_id_fkey"
+      columns: ["shop_id"]
+isOneToOne: false
+      referencedRelation: "shops"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"job_photos": {
+                  Row: {
+                    "created_at": string,"id": string,"job_id": string,"note": string | null,"path": string,"shop_id": string,"stage": string,"taken_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"job_id": string,"note"?: string | null,"path": string,"shop_id": string,"stage": string,"taken_by"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"job_id"?: string,"note"?: string | null,"path"?: string,"shop_id"?: string,"stage"?: string,"taken_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "job_photos_job_id_shop_id_fkey"
+      columns: ["job_id","shop_id"]
+isOneToOne: false
+      referencedRelation: "jobs"
+      referencedColumns: ["id","shop_id"]
+    },{
+      foreignKeyName: "job_photos_shop_id_fkey"
+      columns: ["shop_id"]
+isOneToOne: false
+      referencedRelation: "shops"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"job_counters": {
                   Row: {
                     "last_number": number,"shop_id": string,"year": number
@@ -161,14 +219,14 @@ isOneToOne: false
                   ]
                 },"jobs": {
                   Row: {
-                    "assigned_to": string | null,"created_at": string,"customer_id": string,"deposit_paid_amount": number | null,"deposit_paid_at": string | null,"due_date": string | null,"id": string,"is_curved": boolean,"is_outdoor": boolean,"job_number": string,"notes": string | null,"shop_id": string,"site_id": string | null,"status": Database["public"]['Enums']["job_status"],"title": string,"updated_at": string
+                    "assigned_to": string | null,"created_at": string,"customer_id": string,"deposit_paid_amount": number | null,"deposit_paid_at": string | null,"due_date": string | null,"id": string,"install_date": string | null,"is_curved": boolean,"is_outdoor": boolean,"job_number": string,"notes": string | null,"shop_id": string,"site_id": string | null,"status": Database["public"]['Enums']["job_status"],"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "assigned_to"?: string | null,"created_at"?: string,"customer_id": string,"deposit_paid_amount"?: number | null,"deposit_paid_at"?: string | null,"due_date"?: string | null,"id"?: string,"is_curved"?: boolean,"is_outdoor"?: boolean,"job_number"?: string,"notes"?: string | null,"shop_id": string,"site_id"?: string | null,"status"?: Database["public"]['Enums']["job_status"],"title": string,"updated_at"?: string
+                    "assigned_to"?: string | null,"created_at"?: string,"customer_id": string,"deposit_paid_amount"?: number | null,"deposit_paid_at"?: string | null,"due_date"?: string | null,"id"?: string,"install_date"?: string | null,"is_curved"?: boolean,"is_outdoor"?: boolean,"job_number"?: string,"notes"?: string | null,"shop_id": string,"site_id"?: string | null,"status"?: Database["public"]['Enums']["job_status"],"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "assigned_to"?: string | null,"created_at"?: string,"customer_id"?: string,"deposit_paid_amount"?: number | null,"deposit_paid_at"?: string | null,"due_date"?: string | null,"id"?: string,"is_curved"?: boolean,"is_outdoor"?: boolean,"job_number"?: string,"notes"?: string | null,"shop_id"?: string,"site_id"?: string | null,"status"?: Database["public"]['Enums']["job_status"],"title"?: string,"updated_at"?: string
+                    "assigned_to"?: string | null,"created_at"?: string,"customer_id"?: string,"deposit_paid_amount"?: number | null,"deposit_paid_at"?: string | null,"due_date"?: string | null,"id"?: string,"install_date"?: string | null,"is_curved"?: boolean,"is_outdoor"?: boolean,"job_number"?: string,"notes"?: string | null,"shop_id"?: string,"site_id"?: string | null,"status"?: Database["public"]['Enums']["job_status"],"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
