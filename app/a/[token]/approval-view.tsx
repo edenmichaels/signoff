@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { HelpTip, RequiredLegend } from "@/components/help";
 import { formatLength, type Units } from "@/lib/calc/units";
 import type { MockupPlacement } from "@/lib/proofs/pdf";
 import { COVERAGE_LABELS } from "@/lib/proofs/schema";
@@ -104,9 +105,14 @@ export function ApprovalView({ data }: { data: ApprovalData }) {
       </header>
 
       <div className="flex flex-col gap-1">
-        <p className="font-heading font-bold text-accent">
-          {job.number} · Rev {proof.revision}
-        </p>
+        <div className="flex items-center gap-1.5">
+          <p className="font-heading font-bold text-accent">
+            {job.number} · Rev {proof.revision}
+          </p>
+          <HelpTip label={`Rev ${proof.revision}`}>
+            Rev {proof.revision} is the version of your proof you&apos;re looking at. If you ask for changes, the new version gets the next letter (Rev A, then B, then C).
+          </HelpTip>
+        </div>
         <h1 className="font-heading text-2xl font-bold sm:text-3xl">{job.title}</h1>
         {job.customer ? <p className="text-muted">For {job.customer}{job.site ? `, ${job.site}` : ""}</p> : null}
       </div>
@@ -115,7 +121,9 @@ export function ApprovalView({ data }: { data: ApprovalData }) {
 
       <section aria-label="The proof" className="flex flex-col gap-2">
         {open && mode === "changes" ? (
-          <p className="rounded-lg bg-orange-50 px-3 py-2 font-semibold">Tap the proof where you want something changed.</p>
+          <p className="rounded-lg bg-orange-50 px-3 py-2 font-semibold">
+            Tap the picture on each spot you want changed. Each tap adds a numbered pin; say what to change below.
+          </p>
         ) : null}
         <div
           className={`relative w-full overflow-hidden rounded-lg border border-line bg-white ${open && mode === "changes" ? "cursor-crosshair" : ""}`}
@@ -134,9 +142,14 @@ export function ApprovalView({ data }: { data: ApprovalData }) {
             <PinMark key={`p${i}`} x={p.x} y={p.y} label={String(i + 1)} />
           ))}
         </div>
-        <p className="font-semibold">
-          Finished size: {formatLength(proof.widthMm, shop.units)} wide × {formatLength(proof.heightMm, shop.units)} high
-        </p>
+        <div className="flex items-center gap-1.5">
+          <p className="font-semibold">
+            Finished size: {formatLength(proof.widthMm, shop.units)} wide × {formatLength(proof.heightMm, shop.units)} high
+          </p>
+          <HelpTip label="finished size">
+            The real size of the sign once it&apos;s made. Check it fits the space where it&apos;s going.
+          </HelpTip>
+        </div>
         {proof.pdf ? (
           <a href={proof.pdf} className="btn-secondary self-start" target="_blank" rel="noreferrer">
             Download the full proof (PDF)
@@ -175,9 +188,14 @@ export function ApprovalView({ data }: { data: ApprovalData }) {
 
       {data.items.length > 0 ? (
         <section aria-labelledby="items-h" className="card flex flex-col gap-3">
-          <h2 id="items-h" className="font-heading text-lg font-bold">
-            What we&apos;ll make
-          </h2>
+          <div className="flex items-center gap-1.5">
+            <h2 id="items-h" className="font-heading text-lg font-bold">
+              What we&apos;ll make
+            </h2>
+            <HelpTip label="materials">
+              What each sign is made from. Backing is the main panel; lettering is the letters or graphics on it.
+            </HelpTip>
+          </div>
           <ul className="flex flex-col gap-3">
             {data.items.map((it, i) => (
               <li key={i}>
@@ -237,9 +255,17 @@ export function ApprovalView({ data }: { data: ApprovalData }) {
 
       {open ? (
         <section aria-labelledby="answer-h" className="card flex flex-col gap-4 border-2 border-accent">
-          <h2 id="answer-h" className="font-heading text-xl font-bold">
-            {mode === "approve" ? "Approve this proof" : "Ask for changes"}
-          </h2>
+          <div className="flex items-center gap-1.5">
+            <h2 id="answer-h" className="font-heading text-xl font-bold">
+              {mode === "approve" ? "Approve this proof" : "Ask for changes"}
+            </h2>
+            {mode === "approve" ? (
+              <HelpTip label="approving">
+                Approving is final for this version: we&apos;ll make your sign exactly as shown. Not quite right? Ask for changes instead.
+              </HelpTip>
+            ) : null}
+          </div>
+          {mode === "approve" || pins.length === 0 ? <RequiredLegend /> : null}
           {error ? (
             <p role="alert" className="font-semibold text-danger">
               {error.message}
@@ -251,11 +277,13 @@ export function ApprovalView({ data }: { data: ApprovalData }) {
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="approver-name" className="font-semibold">
                   Your full name
+                  <Star />
                 </label>
                 <input
                   id="approver-name"
                   className="field"
                   autoComplete="name"
+                  required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   aria-invalid={error?.field === "name"}
@@ -266,10 +294,13 @@ export function ApprovalView({ data }: { data: ApprovalData }) {
                   type="checkbox"
                   className="mt-1 size-6 shrink-0 accent-accent"
                   checked={agree}
+                  required
                   onChange={(e) => setAgree(e.target.checked)}
                   aria-invalid={error?.field === "agree"}
                 />
-                <span>I&apos;ve checked the spelling, sizes and colours, and I approve Rev {proof.revision} for production.</span>
+                <span>I&apos;ve checked the spelling, sizes and colours, and I approve Rev {proof.revision} for production.
+                  <Star />
+                </span>
               </label>
               <button type="button" className="btn-primary min-h-12 text-lg" disabled={pending} onClick={submitApproval}>
                 {pending ? "Saving…" : `Approve Rev ${proof.revision}`}
@@ -310,14 +341,22 @@ export function ApprovalView({ data }: { data: ApprovalData }) {
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="general-comment" className="font-semibold">
                   {pins.length ? "Anything else?" : "What would you like changed?"}
+                  {pins.length ? null : <Star />}
                 </label>
                 <textarea
                   id="general-comment"
                   className="field min-h-24"
                   value={general}
                   onChange={(e) => setGeneral(e.target.value)}
+                  required={pins.length === 0}
                   aria-invalid={error?.field === "comments"}
+                  aria-describedby={pins.length ? undefined : "general-comment-hint"}
                 />
+                {pins.length ? null : (
+                  <p id="general-comment-hint" className="text-sm text-muted">
+                    Or tap the picture above to put a pin on the exact spot.
+                  </p>
+                )}
               </div>
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="changes-name" className="font-semibold">
@@ -365,9 +404,19 @@ function StatusBanner({ data }: { data: ApprovalData }) {
     );
   }
   return (
-    <p className="rounded-lg bg-white px-4 py-3">
-      Please check everything carefully: spelling, phone numbers, sizes and colours. Approve it, or tell us what to change.
-    </p>
+    <div className="rounded-lg bg-white px-4 py-3">
+      <p className="font-semibold">Please check this proof of your sign. Approve it below, or tap &ldquo;Something&apos;s not right: ask for changes&rdquo; and then tap the picture to mark what you want changed.</p>
+      <p className="mt-1 text-muted">Check the spelling, phone numbers, sizes and colours carefully.</p>
+    </div>
+  );
+}
+
+function Star() {
+  return (
+    <span aria-hidden="true" className="text-accent">
+      {" "}
+      *
+    </span>
   );
 }
 

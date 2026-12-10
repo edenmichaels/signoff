@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { HelpTip, HintBar } from "@/components/help";
 import { requireShop } from "@/lib/data/session";
 import { JOB_STATUS_LABELS } from "@/lib/jobs/status";
 import { createClient } from "@/lib/supabase/server";
@@ -33,18 +34,26 @@ export default async function CustomerPage({ params }: PageProps<"/customers/[id
           New job for this customer
         </Link>
       </div>
+      <HintBar id="customer-detail" next="Add a site below if you haven't yet, then press New job for this customer.">
+        Everything about this customer: their details, the sites where their signs go, and their jobs.
+      </HintBar>
 
       <section aria-labelledby="details" className="flex flex-col gap-3">
         <h2 id="details" className="font-heading text-xl font-bold">
-          Details
+          Customer details
         </h2>
         <CustomerForm action={updateCustomer.bind(null, customer.id)} customer={customer} submitLabel="Save changes" />
       </section>
 
       <section aria-labelledby="sites" className="flex flex-col gap-3">
-        <h2 id="sites" className="font-heading text-xl font-bold">
-          Sites
-        </h2>
+        <div className="flex items-center gap-1.5">
+          <h2 id="sites" className="font-heading text-xl font-bold">
+            Sites
+          </h2>
+          <HelpTip label="a site">
+            A site is an address where signs get installed. One customer can have several, like different shops.
+          </HelpTip>
+        </div>
         <div className="card flex flex-col gap-4">
           {sites && sites.length > 0 ? (
             <ul className="flex flex-col divide-y divide-line">
@@ -56,7 +65,7 @@ export default async function CustomerPage({ params }: PageProps<"/customers/[id
               ))}
             </ul>
           ) : (
-            <p className="text-muted">No sites yet. Add the address where signs will go.</p>
+            <p className="text-muted">No sites yet. Add the address where the signs will go, so installers know where to go.</p>
           )}
           <SiteForm action={addSite.bind(null, customer.id)} />
         </div>
@@ -94,7 +103,7 @@ export default async function CustomerPage({ params }: PageProps<"/customers/[id
             </table>
           </div>
         ) : (
-          <p className="card text-muted">No jobs for this customer yet.</p>
+          <p className="card text-muted">No jobs for this customer yet. Press &ldquo;New job for this customer&rdquo; to start one.</p>
         )}
       </section>
     </main>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { RequiredLegend } from "@/components/help";
 import { loginSchema } from "@/lib/auth/login-schema";
 import { createClient } from "@/lib/supabase/client";
 
@@ -51,15 +52,21 @@ export function LoginForm({ next }: { next: string }) {
         <p className="text-muted">
           We sent a sign-in link to {status.email}. Open it on this device.
         </p>
+        <p className="text-muted">Can&apos;t see it? Check your junk or spam folder.</p>
       </div>
     );
   }
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+      <RequiredLegend />
       <div className="flex flex-col gap-2">
         <label htmlFor="email" className="font-semibold">
           Email address
+          <span aria-hidden="true" className="text-accent">
+            {" "}
+            *
+          </span>
         </label>
         <input
           id="email"

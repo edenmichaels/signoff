@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { HintBar } from "@/components/help";
 import { requireShop } from "@/lib/data/session";
 import { can } from "@/lib/shops/roles";
 import { createClient } from "@/lib/supabase/server";
@@ -34,6 +35,9 @@ export default async function CustomersPage({ searchParams }: PageProps<"/custom
           New customer
         </Link>
       </div>
+      <HintBar id="customers" next="Press New customer, then add where their signs will go (sites).">
+        People and businesses you make signs for. Tap a name to see their details, sites and jobs.
+      </HintBar>
       <form role="search" className="flex gap-2">
         <label htmlFor="q" className="sr-only">
           Search customers
@@ -73,7 +77,22 @@ export default async function CustomersPage({ searchParams }: PageProps<"/custom
       ) : (
         <div className="card text-center">
           <p className="font-semibold">{search ? "No customers match that search." : "No customers yet."}</p>
-          {!search ? <p className="text-muted">Add your first customer to start a job.</p> : null}
+          {search ? (
+            <p className="text-muted">
+              Check the spelling, or{" "}
+              <Link href="/customers" className="font-semibold text-accent underline-offset-2 hover:underline">
+                clear the search
+              </Link>
+              .
+            </p>
+          ) : (
+            <>
+              <p className="text-muted">Every job belongs to a customer, so add one before your first job.</p>
+              <Link href="/customers/new" className="btn-primary mt-3">
+                Add your first customer
+              </Link>
+            </>
+          )}
         </div>
       )}
     </main>

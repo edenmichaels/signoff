@@ -14,7 +14,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
         </p>
         <h1 className="font-heading text-3xl font-bold">Sign in to SignOff</h1>
         <p className="text-muted">
-          Enter your email and we&apos;ll send you a link. No password needed.
+          No password needed: enter your email and we&apos;ll email you a sign-in link. Open it to sign in.
         </p>
       </div>
       <Suspense fallback={<LoginForm next="/" />}>
