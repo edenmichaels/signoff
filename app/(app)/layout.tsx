@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { signOut } from "@/app/actions";
 import { requireShop } from "@/lib/data/session";
 import { can } from "@/lib/shops/roles";
+import { MainNavLinks } from "./main-nav-links";
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
@@ -39,13 +40,7 @@ async function MainNav() {
   ];
   return (
     <nav aria-label="Main" className="flex flex-1 flex-wrap items-center gap-1">
-      {links
-        .filter((l) => l.show)
-        .map((l) => (
-          <Link key={l.href} href={l.href} className="nav-link">
-            {l.label}
-          </Link>
-        ))}
+      <MainNavLinks links={links.filter((l) => l.show).map(({ href, label }) => ({ href, label }))} />
       <span className="ml-auto text-sm text-muted">
         {active.shop.name}
         {active.shop.is_demo ? " (demo)" : ""}
