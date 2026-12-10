@@ -1,6 +1,6 @@
 # Jobman and ServicePilot: workflow vs SignOff
 
-Checked 2026-12-10. Public pages only. ShopDog itself has no public trace; these are stand-ins.
+Checked 2026-12-10. Public pages only. Part of the Sign Industry Research run.
 Note: jobman.com.au now redirects to jobman.com. ServicePilot is a general trades tool (plumbing, electrical); I found no shopfitter mention on its pages.
 
 ## Jobman (AU-owned, since 2009; cabinet, metal, marine, shop fitting)

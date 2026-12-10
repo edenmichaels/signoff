@@ -1,6 +1,6 @@
 # SignOff progress
 
-## Current: Phases 3 and 4 live (2026-12-09). Extras waiting for Eden: supplier finder (branch `supplier-finder`) and competitor-research features (branch `research/shopdog-features`)
+## Current: Phases 3 and 4 live (2026-12-09). Extras waiting for Eden: supplier finder (branch `supplier-finder`) and Sign Industry Research features (branch `research/sign-industry-features`)
 
 Phases 0 to 4 are live. Eden asked for a supplier finder by postcode and radius; it's built on its own branch, not live yet.
 
@@ -71,8 +71,8 @@ Live at https://signoff-sq88.vercel.app. Eden signed in there with an email link
 - Database: migration `20261211000000_supplier_favourites.sql` (suppliers.favourite, suppliers.osm_id).
 - Tests: 183 unit, 58 database, 7 full browser tests (the finder test uses a fake map service).
 
-### Extra: Competitor research run (2026-12-10). Built on branch `research/shopdog-features`, not live yet.
-- ShopDog couldn't be found anywhere public, so similar apps were studied instead (Sign OS, shopVOX, CoreBridge, WorkGuru, Jobman, Printavo). Findings in `research/`, gaps in `research/FEATURE-GAPS.md`, questions for Eden in `research/NEEDS-EDEN.md`.
+### Extra: Sign Industry Research (2026-12-10). Built on branch `research/sign-industry-features`.
+- A look at sign-industry and proofing/job software (Sign OS, shopVOX, CoreBridge, WorkGuru, Jobman, Printavo) and what sign shops complain about. Findings in `research/`, gaps in `research/FEATURE-GAPS.md`, questions for Eden in `research/NEEDS-EDEN.md`.
 - Deposits: Settings "Deposit before work starts (%)"; job page shows the deposit due with "Mark deposit paid" / "Undo"; quote PDF says the deposit; board shows "Waiting for deposit". Needs migration `20261215000000_deposits.sql` (`npm run db:push`).
 - "Download approval record" on the job page (owner/office): one PDF with who approved what and when, for disputes.
 - "Print job sheet" on the job page (everyone): A4 workshop/installer sheet, no prices.

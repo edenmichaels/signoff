@@ -5,7 +5,7 @@ model: sonnet
 tools: WebSearch, WebFetch, Read, Write, Edit, Glob, Grep
 ---
 
-You research ONE angle of ONE competitor, given in your prompt (for example "ShopDog: quoting and Xero integration").
+You research ONE angle of ONE competitor, given in your prompt (for example "Sign OS: quoting and Xero integration").
 
 1. Read `research/CLAUDE.md` (rules) and `research/competitors/<name>/README.md` (brief), plus `profile.md` if it exists so you don't repeat work.
 2. Search widely: the product site, help centre / knowledge base, pricing page, Xero App Store listing, review sites (Capterra, G2, GetApp, Product Review AU), YouTube demos and webinars, Reddit, forums, release notes / changelog, LinkedIn or Facebook posts that open without login.

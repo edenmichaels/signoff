@@ -1,6 +1,6 @@
 # Competitor research
 
-This folder is where agents study other apps (ShopDog first) and work out what SignOff should add.
+This folder is where agents study other apps (sign-industry and proofing software) and work out what SignOff should add.
 
 ## How a run works
 1. **Research (about 2 hours).** Up to 5 research agents at a time read the competitor's website, help pages, Xero listing, reviews and demo videos. Each writes notes with a link for every fact.
@@ -12,11 +12,11 @@ This folder is where agents study other apps (ShopDog first) and work out what S
 Paste the prompt in `RUN-PROMPT.md` into a new Claude Code session in this project.
 
 Or run the steps yourself in a session:
-- `/research-competitor ShopDog 120`: research only (120 = minutes).
+- `/research-competitor "Sign OS" 120`: research only (120 = minutes).
 - `/build-from-research 8`: build up to 8 of the safe tasks.
 
 ## What to look at afterwards
-- `competitors/shopdog/profile.md`: what ShopDog does, area by area.
+- `competitors/<app>/profile.md`: what each app does, area by area (e.g. `competitors/sign-os/profile.md`).
 - `FEATURE-GAPS.md`: everything SignOff is missing, best ideas first.
 - `NEEDS-EDEN.md`: tick yes/no, then run `/build-from-research` again.
 - `runs/`: a log of each run (what was searched, built, skipped).
@@ -26,7 +26,7 @@ Or run the steps yourself in a session:
 cd $HOME\Documents\signoff
 ```
 ```powershell
-git checkout research/shopdog-features
+git checkout research/sign-industry-features
 ```
 ```powershell
 npm run dev

@@ -1,6 +1,6 @@
 # Sign-shop pain points: forums and review sites (research date 2026-12-10)
 
-Angle: what sign shop owners and staff say they hate or wish for in quoting, job and proof software and daily admin. Does not repeat the Signs101 items already in `../shopdog/notes-reviews.md` (shopVOX price jump, double entry, patchwork of Excel/Trello/Xero, SignTracker training, EstiMate closure).
+Angle: what sign shop owners and staff say they hate or wish for in quoting, job and proof software and daily admin. Does not repeat the Signs101 items already in `../_unfound-shopdog/notes-reviews.md` (shopVOX price jump, double entry, patchwork of Excel/Trello/Xero, SignTracker training, EstiMate closure).
 
 Coverage: mostly US Signs101 voices; a few AU (WA) posts. No usable Reddit, Whirlpool or UK sign-maker threads surfaced (searches returned none). Capterra pages returned 403 on direct fetch; shopVOX review themes below come from search summaries only (unconfirmed detail).
 

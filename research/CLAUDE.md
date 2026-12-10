@@ -3,7 +3,7 @@
 Loaded when working in `research/`. The root CLAUDE.md still applies.
 
 ## Purpose
-Study competing and similar apps (ShopDog first), find what SignOff is missing, and turn the best gaps into small TASKS.md tasks.
+Study competing and similar apps (sign-industry and proofing software), find what SignOff is missing, and turn the best gaps into small TASKS.md tasks.
 
 ## Where things go
 - `competitors/<name>/profile.md`: one per product, from `_templates/competitor-profile.md`.

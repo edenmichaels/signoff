@@ -12,9 +12,9 @@ Quoting MVP. Proofs, approval and materials already exist; quotes don't yet. Eac
 - [x] 7. Quote PDF: one-page A4 quote (shop logo, customer, lines, tax, total) using the existing pdf-lib setup.
 - [x] 8. Show the quote total on the job page and jobs board card, so staff see the price next to approval status.
 
-## From research: ShopDog (stand-ins: Sign OS, shopVOX, WorkGuru, Jobman, Corebridge, Printavo)
+## From research: Sign Industry Research (Sign OS, shopVOX, WorkGuru, Jobman, Corebridge, Printavo)
 
-ShopDog itself has no public trace; these come from the stand-ins. Gap numbers (G…) are rows in `research/FEATURE-GAPS.md`. No database changes in any of these.
+These come from the sign-industry software research. Gap numbers (G…) are rows in `research/FEATURE-GAPS.md`. No database changes in any of these, except D1 (approved).
 
 - [x] D1. (G6, approved by Claude while Eden was away, see NEEDS-EDEN.md) Deposits, database + settings: additive migration adding `shops.deposit_percent` (0-100, default 0 = no deposit) and `jobs.deposit_paid_at` / `jobs.deposit_paid_amount` (cents); pure helper `lib/calc/deposit.ts` (deposit in cents from a quote total, rounded to the cent, never changes the quote) with real-number tests; "Deposit % before work starts" field on Settings (owner). Done: tests pass, setting saves.
 - [x] D2. (G6) Deposits on jobs: job page (owner/office) shows "Deposit due: $X (50%)" with "Mark deposit paid" / "Undo"; quote PDF adds "Deposit of $X (50%) due before work starts"; jobs board shows an amber "Waiting for deposit" badge on approved/in-production jobs with a quote, a deposit % and no deposit paid. Done: unit tests for the badge rule; badge and PDF line appear.

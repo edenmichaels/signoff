@@ -1,4 +1,4 @@
-# Jobman and ServicePilot (stand-ins for ShopDog)
+# Jobman and ServicePilot (Sign Industry Research)
 
 Two products covered. Jobman first.
 

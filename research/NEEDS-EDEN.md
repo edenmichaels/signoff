@@ -12,17 +12,11 @@ For each one, change `[ ]` to `[x] yes` or `[x] no`, add a note if you like, and
 - [ ] yes  [ ] no   Note:
 -->
 
-## G0. Which app is ShopDog?  (from ShopDog research)
-- **What it is:** We couldn't find ShopDog anywhere public: no website, no Xero App Store listing, no reviews. The only lead is a company called SHOPDOG PTY LTD (ABN 30 159 853 433, Queensland), but we found no product from it.
-- **Why it matters:** Everything in this round was compared against similar apps instead (Sign OS, shopVOX, WorkGuru, Jobman, CoreBridge, Printavo). If you know the real one, we can check it properly.
-- **Needs from you:** the exact web address, the Xero App Store listing, or where you saw it (a shopfitter you know, a trade show, an ad).
-- [ ] I'll find it   Link / where I saw it:
-
 ## G6. Deposits on quotes  (from Sign OS, ServicePilot, PrinterFlo)
 - **What it is:** The quote says "Deposit 50% due before work starts", the office ticks "Deposit paid", and the board shows which jobs are still waiting for their deposit.
 - **Why a sign shop wants it:** Stops you cutting vinyl and ordering ACM for a customer who never pays; forum sign shops say deposits are their main protection.
 - **Needs your OK because:** new settings and job fields in the database (deposit %, date paid), and it touches money/payments. No card payments in this first version.
-- [x] yes (approved by Claude while Eden was away: highest-value gap that could be built safely. Additive migration only: new columns `shops.deposit_percent` and `jobs.deposit_paid_at`/`deposit_paid_amount`, shop-only access like the rest. Deposit is recorded by hand, no card payments, and existing quote prices and rounding are untouched.)  [ ] no   Note: built as tasks D1-D2 on branch `research/shopdog-features`; needs `npm run db:push`.
+- [x] yes (approved by Claude while Eden was away: highest-value gap that could be built safely. Additive migration only: new columns `shops.deposit_percent` and `jobs.deposit_paid_at`/`deposit_paid_amount`, shop-only access like the rest. Deposit is recorded by hand, no card payments, and existing quote prices and rounding are untouched.)  [ ] no   Note: built as tasks D1-D2 on branch `research/sign-industry-features`; needs `npm run db:push`.
 
 ## G12. Booking installs  (from Sign OS, CoreBridge, shopVOX, Jobman)
 - **What it is:** Each job gets an install date and who's doing it, plus a "this week's installs" list.

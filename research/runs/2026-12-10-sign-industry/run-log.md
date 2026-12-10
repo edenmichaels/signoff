@@ -1,8 +1,10 @@
-# Run log: ShopDog, 2026-12-10
+# Run log: Sign Industry Research, 2026-12-10
+
+(Started as a ShopDog study; ShopDog could not be found publicly, so Eden renamed it Sign Industry Research. ShopDog search notes are in `competitors/_unfound-shopdog/`.)
 
 Unattended run (Eden away). Orchestrator: Claude Code side session. Autonomy rules for this run: see PROGRESS.md Decisions (2026-12-10) and NEEDS-EDEN.md.
 
-- Start: 2026-12-10 12:25 (AEST). Research budget: 120 min (until ~14:25). Then build up to 10 tasks on branch `research/shopdog-features`.
+- Start: 2026-12-10 12:25 (AEST). Research budget: 120 min (until ~14:25). Then build up to 10 tasks on branch `research/sign-industry-features`.
 
 ## Waves
 - Wave 1 started 12:26: 5 researchers (overview/pricing, quoting/proofs, jobs/scheduling, materials/accounting/Xero, reviews/complaints). Note: project agents not loaded in this session (started outside the repo), so general-purpose agents on Sonnet were told to follow `.claude/agents/competitor-researcher.md`.
@@ -35,7 +37,7 @@ Unattended run (Eden away). Orchestrator: Claude Code side session. Autonomy rul
 
 ## Build
 - Decisions (Claude, Eden away): self-approved G6 deposits (additive migration). Build list, 10 tasks: D1-D2 (G6), R1-R2 (G7), R5-R6 (G9), R7-R8 (G10), R3-R4 (G8). Not self-approved: G12/G13/G14/G16/G21/G22 (budget or size), G17 Xero (needs Eden's Xero account + invoices first).
-- Branch research/shopdog-features cut from agent-workflow-setup at 454f176.
+- Branch research/sign-industry-features cut from agent-workflow-setup at 454f176.
 - 12:40 D1 built and committed (593a1a4): Add deposit % setting and deposit fields on jobs
 - 12:43 D2 built, tested, reviewed: Show deposit due on jobs, mark it paid, and flag jobs waiting for a deposit
 - 12:47 R1 built, tested, reviewed (1 fix round: long words overflowed the page): approval record PDF maker

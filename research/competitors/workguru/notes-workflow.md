@@ -1,6 +1,6 @@
 # WorkGuru: full workflow notes (checked 2026-12-10)
 
-Stand-in for "ShopDog" (no public trace found). Public pages only. Fetches of Capterra, G2 and GetApp returned 403, so some review data comes via search snippets.
+Part of the Sign Industry Research run. Public pages only. Fetches of Capterra, G2 and GetApp returned 403, so some review data comes via search snippets.
 
 ## Enquiry / CRM
 - Home page lists "AI client follow-up" and automatic quote follow-up emails, but no lead/enquiry capture form or pipeline was described. (unconfirmed that a CRM exists) [home](https://www.workguru.io/)

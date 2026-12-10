@@ -8,7 +8,7 @@
 - **Platforms (web, iOS, Android, desktop):** Web, iOS (3.4/5, 9 ratings), kiosk; Android (unconfirmed) [App Store](https://apps.apple.com/au/app/workguru/id1660705328)
 - **Last checked:** 2026-12-10
 
-Note: stand-in for "ShopDog", which has no public trace. Only the workflow angle is filled in below; other rows left for other researchers.
+Note: part of the Sign Industry Research run. Only the workflow angle is filled in below; other rows left for other researchers.
 
 ## What it does (by area)
 
