@@ -7,3 +7,4 @@ Eden asked (in chat) for UI/ergonomics research and help in the app: hint bars, 
 - Tasks U1-U9 added to TASKS.md.
 - 22:34 U1 built, tested, reviewed: Add help building blocks: ? tips, page intro bars, required-field asterisks and legend
 - 22:38 U2 built, tested, reviewed (1 fix: removed the 'Coming soon' placeholder card): jobs help + next step strip
+- 22:42 U3 built, tested, reviewed (1 fix round: Locked tip wording, material name * only when there's no product list): proof builder help

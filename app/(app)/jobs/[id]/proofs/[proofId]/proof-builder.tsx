@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useActionState, useRef, useState, useTransition } from "react";
 import { Field, FormMessage, SubmitButton, type FormState } from "@/components/form";
+import { HelpTip, HintBar, RequiredLegend } from "@/components/help";
 import { fromMm, formatLength } from "@/lib/calc/units";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -50,12 +51,30 @@ const STATUS_LABELS: Record<string, string> = {
   superseded: "Replaced by a newer revision",
 };
 
-function Section({ title, children, id }: { title: string; children: React.ReactNode; id: string }) {
+const STATUS_TIPS: Record<string, string> = {
+  draft: "Not sent yet. You can still change anything.",
+  sent: "The customer has the link. It's locked now; start the next revision for any changes.",
+  changes_requested: "The customer wants changes. Start the next revision to make them.",
+  approved: "The customer approved it. It's locked so there's a fixed record of what they signed off.",
+  superseded: "A newer revision took over. This one's customer link no longer works.",
+};
+
+function Section({ title, children, id, help }: { title: string; children: React.ReactNode; id: string; help?: React.ReactNode }) {
+  const heading = (
+    <h2 id={id} className="font-heading text-xl font-bold">
+      {title}
+    </h2>
+  );
   return (
     <section aria-labelledby={id} className="card flex flex-col gap-4">
-      <h2 id={id} className="font-heading text-xl font-bold">
-        {title}
-      </h2>
+      {help ? (
+        <div className="flex items-center gap-1.5">
+          {heading}
+          <HelpTip label={title.replace(/^\d+\.\s*/, "").replace(/\s*\(optional\)$/, "")}>{help}</HelpTip>
+        </div>
+      ) : (
+        heading
+      )}
       {children}
     </section>
   );
@@ -236,23 +255,45 @@ export function ProofBuilder({ data }: { data: BuilderData }) {
 
   return (
     <div className="flex flex-col gap-6">
+      <HintBar
+        id="proof-builder"
+        next={canEdit ? "Upload the artwork → set its real size → add the signs → Create PDF to check it → Send to the customer." : undefined}
+      >
+        A proof is the drawing your customer checks and approves before you make the sign.
+      </HintBar>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
           <p className="font-heading font-bold text-accent">{job.number}</p>
-          <h1 className="page-title">
-            Proof Rev {proof.revision}
-          </h1>
-          <p>
+          <div className="flex items-center gap-1.5">
+            <h1 className="page-title">
+              Proof Rev {proof.revision}
+            </h1>
+            <HelpTip label={`Rev ${proof.revision}`}>
+              Revisions are lettered A, B, C… Rev A is the first. Each round of changes gets the next letter, copied from the last one.
+            </HelpTip>
+          </div>
+          <p className="flex flex-wrap items-center gap-1.5">
             <span className="rounded-full bg-stone-200 px-3 py-1 text-sm font-semibold">
               {STATUS_LABELS[proof.status] ?? proof.status}
             </span>
-            {proof.locked ? <span className="ml-2 text-sm font-semibold text-muted">🔒 Locked</span> : null}
+            {STATUS_TIPS[proof.status] ? <HelpTip label={`"${STATUS_LABELS[proof.status]}"`}>{STATUS_TIPS[proof.status]}</HelpTip> : null}
+            {proof.locked ? (
+              <>
+                <span className="ml-2 text-sm font-semibold text-muted">🔒 Locked</span>
+                <HelpTip label="Locked">
+                  Approved revisions can never be changed, so there&apos;s a fixed record of what the customer signed off. Start the next revision instead.
+                </HelpTip>
+              </>
+            ) : null}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button type="button" className="btn-primary" disabled={!hasArtwork || !hasSize || busy !== null} onClick={onExport}>
             Create PDF
           </button>
+          <HelpTip label="Create PDF">
+            Downloads the A3 proof sheet to check or print. Sending to the customer makes the PDF for them too.
+          </HelpTip>
           {urls.pdf ? (
             <a href={urls.pdf} className="btn-secondary" target="_blank" rel="noreferrer">
               Last PDF
@@ -264,6 +305,11 @@ export function ProofBuilder({ data }: { data: BuilderData }) {
                 Start next revision
               </button>
             </form>
+          ) : null}
+          {!canEdit && data.latestRevision === proof.revision && proof.status !== "draft" ? (
+            <HelpTip label="Start next revision">
+              Copies this revision into a new editable one with the next letter, so you only change what&apos;s needed.
+            </HelpTip>
           ) : null}
           {canEdit && proof.status === "draft" ? (
             <form
@@ -280,6 +326,9 @@ export function ProofBuilder({ data }: { data: BuilderData }) {
         </div>
       </div>
 
+      {!hasArtwork || !hasSize ? (
+        <p className="text-sm text-muted">Create PDF works once the artwork and its real size are in.</p>
+      ) : null}
       {proof.locked ? (
         <p className="rounded-lg border border-line bg-white px-4 py-3">
           Rev {proof.revision} was approved and is locked forever. To change anything, start the next revision.
@@ -296,20 +345,30 @@ export function ProofBuilder({ data }: { data: BuilderData }) {
         </p>
       ) : null}
 
-      <Section title="1. Artwork" id="artwork-h">
+      <Section
+        title="1. Artwork"
+        id="artwork-h"
+        help="The design file. PDF, AI (saved PDF-compatible) or SVG stays sharp at any size. CorelDRAW: export as PDF or SVG first."
+      >
         {hasArtwork ? (
           <p>
             <span className="font-semibold">{proof.artworkName}</span>{" "}
             <span className="text-muted">({proof.artworkKind?.toUpperCase()})</span>
           </p>
         ) : (
-          <p className="text-muted">Upload the artwork: PDF, AI (saved PDF-compatible), SVG, PNG or JPG, up to 100 MB.</p>
+          <p className="text-muted">
+            No artwork yet. Upload the design: PDF, AI (saved PDF-compatible), SVG, PNG or JPG, up to 100 MB. CorelDRAW: export as PDF or SVG first.
+          </p>
         )}
         {canEdit ? <ArtworkPicker onFile={onArtwork} disabled={busy !== null} replace={hasArtwork} /> : null}
       </Section>
 
       {hasArtwork ? (
-        <Section title="2. Real size" id="size-h">
+        <Section
+          title="2. Real size"
+          id="size-h"
+          help="The finished size of the sign on the wall, not the file's size. It sets the scale drawing and the materials."
+        >
           {canEdit ? (
             <SizeForm data={data} aspect={aspect} />
           ) : hasSize ? (
@@ -318,14 +377,28 @@ export function ProofBuilder({ data }: { data: BuilderData }) {
             </p>
           ) : null}
           {warning ? (
-            <p role="alert" className="rounded-lg border border-danger bg-white px-3 py-2 font-semibold text-danger">
-              ⚠ {warning}
-            </p>
+            <div className="flex items-start gap-1.5">
+              <p role="alert" className="flex-1 rounded-lg border border-danger bg-white px-3 py-2 font-semibold text-danger">
+                ⚠ {warning}
+              </p>
+              <HelpTip label="dpi">
+                dpi = dots per inch. Under 72 at full size prints blurry, so ask the customer for a bigger or vector file.
+              </HelpTip>
+            </div>
           ) : dpi ? (
-            <p className="text-sm text-muted">Artwork resolution at full size: {Math.floor(dpi)} dpi.</p>
+            <div className="flex items-center gap-1.5">
+              <p className="text-sm text-muted">Artwork resolution at full size: {Math.floor(dpi)} dpi.</p>
+              <HelpTip label="dpi">Dots per inch at full size. Higher is sharper; 100+ is fine for big signs seen from a distance.</HelpTip>
+            </div>
           ) : null}
           {hasSize ? (
-            <DrawingView imageUrl={urls.preview} widthMm={proof.widthMm!} heightMm={proof.heightMm!} units={units} />
+            <>
+              <DrawingView imageUrl={urls.preview} widthMm={proof.widthMm!} heightMm={proof.heightMm!} units={units} />
+              <div className="flex items-center gap-1.5">
+                <p className="text-sm text-muted">The drawing is to scale (scale bar bottom left).</p>
+                <HelpTip label="the scale">Scale 1:20 means 1 mm on the printed proof is 20 mm on the real sign.</HelpTip>
+              </div>
+            </>
           ) : null}
         </Section>
       ) : null}
@@ -333,8 +406,11 @@ export function ProofBuilder({ data }: { data: BuilderData }) {
       {hasSize ? (
         <Section title="3. Signs and materials" id="items-h">
           <p className="text-sm text-muted">
-            These go in the title block. The first sign follows the artwork size above.
+            List each sign and what it&apos;s made of. These go in the title block. The first sign follows the artwork size above.
           </p>
+          {data.items.length === 0 ? (
+            <p className="text-muted">No signs yet.{canEdit ? " Press \"Add another sign\" to list the first one." : ""}</p>
+          ) : null}
           {data.items.map((item) => (
             <ItemCard key={item.id} item={item} data={data} />
           ))}
@@ -392,6 +468,7 @@ function SizeForm({ data, aspect }: { data: BuilderData; aspect: number }) {
 
   return (
     <form action={action} className="flex flex-col gap-3" noValidate>
+      <RequiredLegend />
       <FormMessage state={state} />
       <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
         <Field name="width" label={`Width (${unitLabel})`} state={state} inputMode="decimal" required>
@@ -424,10 +501,15 @@ function SizeForm({ data, aspect }: { data: BuilderData; aspect: number }) {
         </Field>
         <SubmitButton>Save size</SubmitButton>
       </div>
-      <label className="flex min-h-11 items-center gap-2">
-        <input type="checkbox" checked={lock} onChange={(e) => setLock(e.target.checked)} className="size-5 accent-accent" />
-        Keep the artwork&apos;s shape (change one side, the other follows)
-      </label>
+      <div className="flex items-center gap-1.5">
+        <label className="flex min-h-11 items-center gap-2">
+          <input type="checkbox" checked={lock} onChange={(e) => setLock(e.target.checked)} className="size-5 accent-accent" />
+          Keep the artwork&apos;s shape (change one side, the other follows)
+        </label>
+        <HelpTip label="Keep the artwork's shape">
+          Stops the artwork getting stretched. Untick it only if the sign really is a different shape to the file.
+        </HelpTip>
+      </div>
     </form>
   );
 }
@@ -502,7 +584,9 @@ function ItemCard({ item, data }: { item: BuilderItem; data: BuilderData }) {
             ) : null}
           </li>
         ))}
-        {item.materials.length === 0 ? <li className="text-sm text-muted">No materials yet.</li> : null}
+        {item.materials.length === 0 ? (
+          <li className="text-sm text-muted">No materials yet.{canEdit ? " Add what the face, lettering and backing are made of." : ""}</li>
+        ) : null}
       </ul>
       {canEdit ? <MaterialForm data={data} itemId={item.id} /> : null}
     </div>
@@ -520,6 +604,7 @@ function ItemForm({ data, item, onDone }: { data: BuilderData; item?: BuilderIte
   const px = `item-${item?.id ?? "new"}`;
   return (
     <form action={action} className="flex flex-col gap-3" noValidate key={item ? item.id : state.message}>
+      <RequiredLegend />
       <FormMessage state={state} />
       <div className="grid gap-3 sm:grid-cols-[2fr_1fr_1fr_80px]">
         <Field idPrefix={px} name="name" label="Sign name" required state={state} defaultValue={item?.name ?? ""} />
@@ -527,7 +612,7 @@ function ItemForm({ data, item, onDone }: { data: BuilderData; item?: BuilderIte
         <Field idPrefix={px} name="height" label={`Height (${u})`} required inputMode="decimal" state={state} defaultValue={item ? round(fromMm(item.height_mm, shop.units)) : ""} />
         <Field idPrefix={px} name="qty" label="Qty" required inputMode="numeric" state={state} defaultValue={item?.qty ?? 1} />
       </div>
-      <Field idPrefix={px} name="fixing" label="Fixing" state={state} defaultValue={item?.fixing ?? ""} hint="e.g. Rivnuts to fascia, VHB tape, stand-offs" />
+      <Field idPrefix={px} name="fixing" label="Fixing" state={state} defaultValue={item?.fixing ?? ""} hint="e.g. Rivnuts to fascia, VHB tape, stand-offs" help="How it attaches on site. Prints on the proof and the job sheet." />
       <div className="flex gap-2">
         <SubmitButton>{item ? "Save sign" : "Add sign"}</SubmitButton>
         {onDone ? (
@@ -568,9 +653,17 @@ function MaterialForm({ data, itemId }: { data: BuilderData; itemId: string }) {
   }
   return (
     <form action={action} aria-label="New material" className="flex flex-col gap-3 rounded-lg border border-dashed border-line p-3" noValidate key={state.ok ? state.message : "m"}>
+      {data.products.length === 0 ? <RequiredLegend /> : null}
       <FormMessage state={state} />
       {data.products.length > 0 ? (
-        <Field idPrefix={px} name="product_id" label="From your product list" state={state} hint="Linked materials get worked out and ordered for you">
+        <Field
+          idPrefix={px}
+          name="product_id"
+          label="From your product list"
+          state={state}
+          hint="Linked materials get worked out and ordered for you"
+          help="Picking from the list fills in the name and counts it for ordering. Typed materials only print on the proof."
+        >
           <select
             id={`${px}-product_id`}
             name="product_id"
@@ -597,9 +690,15 @@ function MaterialForm({ data, itemId }: { data: BuilderData; itemId: string }) {
         </Field>
       ) : null}
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field idPrefix={px} name="material_name" label="Material" required={data.products.length === 0} state={state} hint="e.g. ACM 3 mm white, Cast vinyl" ref={nameRef} />
-        <Field idPrefix={px} name="colour_code" label="Colour code" state={state} hint="e.g. Oracal 951-031" />
-        <Field idPrefix={px} name="coverage" label="Covers" state={state}>
+        <Field idPrefix={px} name="material_name" label="Material" required={data.products.length === 0} state={state} hint={data.products.length > 0 ? "Type a name, or pick one from your product list" : "e.g. ACM 3 mm white, Cast vinyl"} ref={nameRef} />
+        <Field idPrefix={px} name="colour_code" label="Colour code" state={state} hint="e.g. Oracal 951-031" help="The maker's colour number, so the right film gets used." />
+        <Field
+          idPrefix={px}
+          name="coverage"
+          label="Covers"
+          state={state}
+          help="Full face = the whole sign. Lettering = cut vinyl. Backing = the substrate, e.g. ACM. Frame = edge or frame."
+        >
           <select id={`${px}-coverage`} name="coverage" className="field" defaultValue={state.values?.coverage ?? "full_face"}>
             {COVERAGES.map((c) => (
               <option key={c} value={c}>
@@ -608,7 +707,15 @@ function MaterialForm({ data, itemId }: { data: BuilderData; itemId: string }) {
             ))}
           </select>
         </Field>
-        <Field idPrefix={px} name="coverage_pct" label="Coverage % (cut lettering)" inputMode="decimal" state={state} hint="Rough share of the sign face the lettering covers" />
+        <Field
+          idPrefix={px}
+          name="coverage_pct"
+          label="Coverage % (cut lettering)"
+          inputMode="decimal"
+          state={state}
+          hint="Rough share of the sign face the lettering covers"
+          help="Roughly how much of the sign face the letters cover, e.g. 30. Used to work out how much vinyl to buy."
+        />
       </div>
       <div className="flex gap-2">
         <SubmitButton>Add material</SubmitButton>
@@ -662,7 +769,11 @@ function MockupSection({
   }
 
   return (
-    <Section title="4. Mock-up on a site photo (optional)" id="mockup-h">
+    <Section
+      title="4. Mock-up on a site photo (optional)"
+      id="mockup-h"
+      help="A picture of the sign on the building so the customer can imagine it. It isn't to scale."
+    >
       {urls.mockupPhoto ? (
         <>
           {canEdit ? <p className="text-sm text-muted">Drag the artwork into place. Use the corners to resize and the top handle to rotate.</p> : null}
@@ -700,7 +811,9 @@ function MockupSection({
         </>
       ) : canEdit ? (
         <>
-          <p className="text-muted">Add a photo of the site and place the artwork on it so the customer can picture it.</p>
+          <p className="text-muted">
+            Add a photo of the site (JPG or PNG, taken straight on) and place the artwork on it so the customer can picture it.
+          </p>
           <PhotoPicker onFile={onPhoto} label={uploading ? "Uploading…" : "Choose site photo"} disabled={uploading} />
         </>
       ) : (
@@ -752,7 +865,11 @@ function SendSection({
   const now = new Date();
 
   return (
-    <Section title="5. Send to the customer" id="send-h">
+    <Section
+      title="5. Send to the customer"
+      id="send-h"
+      help="Makes a private link (and the PDF) for the customer to approve on their phone. Create PDF is just for you to check or print."
+    >
       {canSendNow ? (
         <>
           <p className="text-muted">
@@ -762,9 +879,12 @@ function SendSection({
           </p>
           <div className="flex flex-col gap-3">
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="send-email" className="font-semibold">
-                Customer email
-              </label>
+              <div className="flex items-center gap-1.5">
+                <label htmlFor="send-email" className="font-semibold">
+                  Customer email
+                </label>
+                <HelpTip label="Customer email">Filled in from the customer. Change it if someone else signs off.</HelpTip>
+              </div>
               <input
                 id="send-email"
                 type="email"
@@ -815,6 +935,7 @@ function SendSection({
           <p className="font-semibold">
             {result.emailed ? "Emailed to the customer. " : ""}Here is the customer&apos;s link. It is only shown once, so copy it now.
           </p>
+          <p className="text-sm text-muted">Lost it later? Make a new link here.</p>
           {result.emailNote ? <p className="text-danger">{result.emailNote}</p> : null}
           <input aria-label="Customer link" readOnly value={result.url} className="field font-mono text-sm" onFocus={(e) => e.target.select()} />
           <div className="flex flex-wrap gap-2">
@@ -845,7 +966,12 @@ function SendSection({
 
       {links.length > 0 ? (
         <div className="flex flex-col gap-2">
-          <h3 className="font-semibold">Links for Rev {proof.revision}</h3>
+          <div className="flex items-center gap-1.5">
+            <h3 className="font-semibold">Links for Rev {proof.revision}</h3>
+            <HelpTip label="customer links">
+              Links stop working after the days set in Settings. Turn one off if it went to the wrong person.
+            </HelpTip>
+          </div>
           <ul className="flex flex-col gap-2">
             {links.map((l) => {
               const state = l.revoked ? "Turned off" : new Date(l.expiresAt) <= now ? "Expired" : "Working";
