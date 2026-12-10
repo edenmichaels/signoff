@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { SearchButton } from "@/components/search-dialog";
 import { LogOut } from "lucide-react";
 import { signOut } from "@/app/actions";
 import { requireShop } from "@/lib/data/session";
@@ -18,6 +19,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           <Suspense fallback={<nav className="flex-1" />}>
             <MainNav />
           </Suspense>
+          <SearchButton />
           <form action={signOut} className="hidden md:block">
             <button type="submit" className="btn-secondary">
               Sign out
