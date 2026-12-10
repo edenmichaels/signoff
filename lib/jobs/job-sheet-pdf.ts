@@ -66,25 +66,18 @@ async function embedPreview(doc: PDFDocument, bytes: Uint8Array | ArrayBuffer | 
   return null;
 }
 
-/**
- * A plain A4 job sheet for the workshop and installers: job, customer, site, due date,
- * where the signs go, the signs with sizes, fixings and colour codes, notes and the proof preview.
- * Never shows prices. Normally one page; very long jobs run onto more pages.
- */
-export async function buildJobSheetPdf(input: JobSheetInput): Promise<Uint8Array> {
+/** An A4 page writer that runs onto a new page when one fills up. Shared by the job sheet and the delivery docket. */
+async function startSheet(title: string) {
   const doc = await PDFDocument.create();
-  doc.setTitle(pdfSafe(`Job sheet ${input.job.number}`));
+  doc.setTitle(pdfSafe(title));
   doc.setCreator("SignOff");
   const fonts = { regular: await doc.embedFont(StandardFonts.Helvetica), bold: await doc.embedFont(StandardFonts.HelveticaBold) };
-  const image = await embedPreview(doc, input.image);
-
-  let page: PDFPage = doc.addPage([A4.w, A4.h]);
-  let y = A4.h - M;
+  const at: { page: PDFPage; y: number } = { page: doc.addPage([A4.w, A4.h]), y: A4.h - M };
 
   const room = (height: number) => {
-    if (y - height < M + FOOTER) {
-      page = doc.addPage([A4.w, A4.h]);
-      y = A4.h - M;
+    if (at.y - height < M + FOOTER) {
+      at.page = doc.addPage([A4.w, A4.h]);
+      at.y = A4.h - M;
     }
   };
   const para = (s: string, font: PDFFont, size: number, opts: { color?: typeof INK; indent?: number; gap?: number } = {}) => {
@@ -92,10 +85,10 @@ export async function buildJobSheetPdf(input: JobSheetInput): Promise<Uint8Array
     const lead = size + 3;
     for (const line of wrapHard(s, font, size, WIDTH - indent)) {
       room(lead);
-      y -= lead;
-      page.drawText(line, { x: M + indent, y, size, font, color: opts.color ?? INK });
+      at.y -= lead;
+      at.page.drawText(line, { x: M + indent, y: at.y, size, font, color: opts.color ?? INK });
     }
-    y -= opts.gap ?? 0;
+    at.y -= opts.gap ?? 0;
   };
   /** A label on the left and its value wrapped beside it. */
   const field = (label: string, value: string) => {
@@ -104,22 +97,41 @@ export async function buildJobSheetPdf(input: JobSheetInput): Promise<Uint8Array
     const lines = wrapHard(value, fonts.regular, size, WIDTH - LABEL_W);
     lines.forEach((line, i) => {
       room(lead);
-      y -= lead;
-      if (i === 0) page.drawText(pdfSafe(label), { x: M, y, size, font: fonts.bold, color: MUTED });
-      page.drawText(line, { x: M + LABEL_W, y, size, font: fonts.regular, color: INK });
+      at.y -= lead;
+      if (i === 0) at.page.drawText(pdfSafe(label), { x: M, y: at.y, size, font: fonts.bold, color: MUTED });
+      at.page.drawText(line, { x: M + LABEL_W, y: at.y, size, font: fonts.regular, color: INK });
     });
   };
   const rule = (thickness = 0.5) => {
     room(10);
-    y -= 6;
-    page.drawLine({ start: { x: M, y }, end: { x: A4.w - M, y }, thickness, color: LINE });
-    y -= 4;
+    at.y -= 6;
+    at.page.drawLine({ start: { x: M, y: at.y }, end: { x: A4.w - M, y: at.y }, thickness, color: LINE });
+    at.y -= 4;
   };
   const heading = (s: string) => {
     room(50); // keep a heading with its first lines
-    y -= 6;
+    at.y -= 6;
     para(s, fonts.bold, 13, { gap: 2 });
   };
+  /** "J-2026-0001 job sheet - printed ... - page 1 of 2" on every page. */
+  const footers = (label: string, madeAt: string) => {
+    const pages = doc.getPages();
+    pages.forEach((p, i) => {
+      const footer = pdfSafe(`${label} - printed ${formatRecordTime(madeAt)} - page ${i + 1} of ${pages.length}`);
+      p.drawText(footer, { x: M, y: M, size: 8, font: fonts.regular, color: MUTED });
+    });
+  };
+  return { doc, fonts, at, room, para, field, rule, heading, footers };
+}
+
+/**
+ * A plain A4 job sheet for the workshop and installers: job, customer, site, due date,
+ * where the signs go, the signs with sizes, fixings and colour codes, notes and the proof preview.
+ * Never shows prices. Normally one page; very long jobs run onto more pages.
+ */
+export async function buildJobSheetPdf(input: JobSheetInput): Promise<Uint8Array> {
+  const { doc, fonts, at, room, para, field, rule, heading, footers } = await startSheet(`Job sheet ${input.job.number}`);
+  const image = await embedPreview(doc, input.image);
 
   // Heading.
   para("JOB SHEET", fonts.bold, 20, { gap: 2 });
@@ -141,16 +153,16 @@ export async function buildJobSheetPdf(input: JobSheetInput): Promise<Uint8Array
   if (image) {
     const fit = (maxH: number) => Math.min(WIDTH / image.width, maxH / image.height);
     // Shrink the picture to fit what's left of the page, but not below a useful size.
-    const left = y - (M + FOOTER) - 20;
+    const left = at.y - (M + FOOTER) - 20;
     const maxH = left >= IMAGE_MIN_H ? Math.min(IMAGE_MAX_H, left) : IMAGE_MAX_H;
     const ratio = fit(maxH);
     const w = image.width * ratio;
     const h = image.height * ratio;
     room(h + 12);
-    y -= h + 6;
-    page.drawImage(image, { x: M + (WIDTH - w) / 2, y, width: w, height: h });
-    page.drawRectangle({ x: M + (WIDTH - w) / 2, y, width: w, height: h, borderColor: LINE, borderWidth: 0.5 });
-    y -= 6;
+    at.y -= h + 6;
+    at.page.drawImage(image, { x: M + (WIDTH - w) / 2, y: at.y, width: w, height: h });
+    at.page.drawRectangle({ x: M + (WIDTH - w) / 2, y: at.y, width: w, height: h, borderColor: LINE, borderWidth: 0.5 });
+    at.y -= 6;
   }
 
   heading("Signs");
@@ -159,7 +171,7 @@ export async function buildJobSheetPdf(input: JobSheetInput): Promise<Uint8Array
   if (input.proof && items.length === 0) para("No signs listed on this proof.", fonts.regular, 10, { color: MUTED });
   for (const item of items) {
     room(40);
-    y -= 4;
+    at.y -= 4;
     para(`${item.name} ${item.qty}: ${item.size}`, fonts.bold, 11);
     para(`Fixing: ${item.fixing?.trim() || "not set"}`, fonts.regular, 10, { indent: 10 });
     if (item.materials.length === 0) para("No materials listed.", fonts.regular, 10, { indent: 10, color: MUTED });
@@ -172,10 +184,47 @@ export async function buildJobSheetPdf(input: JobSheetInput): Promise<Uint8Array
     for (const line of input.job.notes.split(/\r?\n/).filter((l) => l.trim())) para(line, fonts.regular, 10);
   }
 
-  const pages = doc.getPages();
-  pages.forEach((p, i) => {
-    const footer = pdfSafe(`${input.job.number} job sheet - printed ${formatRecordTime(input.madeAt)} - page ${i + 1} of ${pages.length}`);
-    p.drawText(footer, { x: M, y: M, size: 8, font: fonts.regular, color: MUTED });
-  });
+  footers(`${input.job.number} job sheet`, input.madeAt);
+  return doc.save();
+}
+
+/** Signature lines on the delivery docket, filled in by hand on site. */
+export const DOCKET_SIGN_LINES = ["Received by", "Signature", "Date"] as const;
+
+/**
+ * A plain A4 delivery docket the customer signs when the signs arrive: job, customer, site,
+ * the signs and quantities, then "Received by / Signature / Date" lines. Never shows prices.
+ */
+export async function buildDeliveryDocketPdf(input: Omit<JobSheetInput, "image">): Promise<Uint8Array> {
+  const { doc, fonts, at, room, para, field, rule, heading, footers } = await startSheet(`Delivery docket ${input.job.number}`);
+
+  para("DELIVERY DOCKET", fonts.bold, 20, { gap: 2 });
+  para(input.shop.name, fonts.bold, 11, { color: MUTED, gap: 8 });
+  para(input.job.number, fonts.bold, 16, { gap: 1 });
+  para(input.job.title, fonts.bold, 13, { gap: 4 });
+  rule(1);
+
+  const customer = [input.customer.name, input.customer.contactName].map((v) => v?.trim()).filter(Boolean).join(", ");
+  field("Customer", customer || "Not set");
+  field("Phone", input.customer.phone?.trim() || "Not recorded");
+  field("Site", input.site?.address.trim() || "No site set");
+  rule();
+
+  heading("Signs delivered");
+  const items = input.proof ? formatSignItems(input.proof.items, input.shop.units) : [];
+  if (items.length === 0) para("No signs listed. Write what was delivered below.", fonts.regular, 10, { color: MUTED });
+  for (const item of items) para(`${item.name} ${item.qty}: ${item.size}`, fonts.regular, 11);
+
+  // Room for the whole sign-off block so it never splits across pages.
+  room(170);
+  heading("Customer sign-off");
+  para("I received the signs listed above in good condition.", fonts.regular, 10, { color: MUTED, gap: 6 });
+  for (const label of DOCKET_SIGN_LINES) {
+    at.y -= 34;
+    at.page.drawText(label, { x: M, y: at.y, size: 11, font: fonts.bold, color: INK });
+    at.page.drawLine({ start: { x: M + LABEL_W, y: at.y - 2 }, end: { x: A4.w - M, y: at.y - 2 }, thickness: 0.75, color: MUTED });
+  }
+
+  footers(`${input.job.number} delivery docket`, input.madeAt);
   return doc.save();
 }

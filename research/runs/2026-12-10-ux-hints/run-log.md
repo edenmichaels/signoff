@@ -22,3 +22,4 @@ Eden asked (in chat) for UI/ergonomics research and help in the app: hint bars, 
 - 05:23 U10+U11 done: current-page menu marker, friendly error + not-found pages (not-found wording tweaked for customers). Reviewed diff myself.
 - 05:23 U13+U14/R11 done: status colours (lib/jobs/status-style.ts), overdue/due-soon badges (lib/jobs/due.ts) on board + job page. Reviewed diff myself.
 - 05:24 Round 2 done. Final: 52 files / 344 tests pass, typecheck and lint clean.
+- 05:51 R13 done: delivery docket PDF (shared page writer in job-sheet-pdf.ts). Reviewed diff myself.
