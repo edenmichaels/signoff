@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PDFDocument, PDFRawStream, StandardFonts, decodePDFRawStream } from "pdf-lib";
+import { PDFDocument, PDFName, PDFRawStream, StandardFonts, decodePDFRawStream } from "pdf-lib";
 import { answerHeadline, buildApprovalRecordPdf, formatRecordTime, wrapHard, type ApprovalRecordInput } from "@/lib/approval/record-pdf";
 import { mmToPt } from "@/lib/proofs/scale";
 
@@ -99,5 +99,46 @@ describe("approval record PDF", () => {
     const text = await pdfText(await buildApprovalRecordPdf(odd));
     expect(text.replace(/[^Q]/g, "")).toHaveLength(300);
     expect(text.replace(/[^Z]/g, "")).toHaveLength(300);
+  });
+
+  describe("customer sign-off on site", () => {
+    // A 1 × 1 PNG, standing in for the finger signature.
+    const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64");
+    const imageCount = async (bytes: Uint8Array) => {
+      const doc = await PDFDocument.load(bytes);
+      return doc.context.enumerateIndirectObjects().filter(([, o]) => o instanceof PDFRawStream && o.dict.get(PDFName.of("Subtype")) === PDFName.of("Image")).length;
+    };
+
+    it("leaves the record exactly as before when there's no sign-off", async () => {
+      const plain = await buildApprovalRecordPdf(input());
+      const withNull = await buildApprovalRecordPdf({ ...input(), signoff: null });
+      expect(await pdfText(withNull)).toBe(await pdfText(plain));
+      expect(await pdfText(plain)).not.toContain("sign-off");
+      expect(await imageCount(plain)).toBe(0);
+    });
+
+    it("adds the name, date and time, the approved revision and the signature", async () => {
+      const bytes = await buildApprovalRecordPdf({
+        ...input(),
+        signoff: { name: " Jane Citizen ", at: "2026-12-15T03:45:00Z", revision: "B", signature: new Uint8Array(PNG) },
+      });
+      const text = await pdfText(bytes);
+      expect(text).toContain("Customer sign-off on site");
+      expect(text).toContain("Installed as per approved proof Rev B");
+      expect(text).toContain("Signed by Jane Citizen");
+      expect(text).toMatch(/15 Dec 2026, 1:45\spm/);
+      expect(await imageCount(bytes)).toBeGreaterThan(0);
+      expect((await PDFDocument.load(bytes)).getPageCount()).toBe(1);
+    });
+
+    it("still makes the record when the signature picture is missing or broken", async () => {
+      const broken = await buildApprovalRecordPdf({
+        ...input(),
+        signoff: { name: "Jane Citizen", at: "2026-12-15T03:45:00Z", revision: null, signature: new Uint8Array([1, 2, 3]) },
+      });
+      const text = await pdfText(broken);
+      expect(text).toContain("Installed as per the job sheet");
+      expect(text).toContain("Signature: couldn't be loaded");
+    });
   });
 });

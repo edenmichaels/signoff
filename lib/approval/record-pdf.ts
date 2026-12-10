@@ -1,4 +1,5 @@
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
+import { signoffStatement } from "@/lib/jobs/photos";
 import { pdfSafe, wrap } from "@/lib/proofs/pdf";
 import { mmToPt } from "@/lib/proofs/scale";
 
@@ -11,6 +12,18 @@ export type ApprovalAnswer = {
   ip: string | null;
   userAgent: string | null;
   comment: string | null;
+};
+
+/** The customer's sign-off of the finished install, recorded on the installer's phone (N1). */
+export type InstallSignoffRecord = {
+  /** The name the customer typed. */
+  name: string;
+  /** ISO date-time. */
+  at: string;
+  /** The approved revision it was installed to, or null. */
+  revision: string | null;
+  /** The finger signature as PNG bytes, or null when it couldn't be loaded. */
+  signature: Uint8Array | ArrayBuffer | null;
 };
 
 export type ApprovalRecordInput = {
@@ -30,6 +43,8 @@ export type ApprovalRecordInput = {
   }[];
   /** ISO date-time the record was made. */
   madeAt: string;
+  /** Left out (or null) when the customer hasn't signed off the install. */
+  signoff?: InstallSignoffRecord | null;
 };
 
 const INK = rgb(0.11, 0.1, 0.09);
@@ -144,6 +159,27 @@ export async function buildApprovalRecordPdf(input: ApprovalRecordInput): Promis
         for (const c of a.comment.split(/\r?\n/).filter((l) => l.trim())) para(c, fonts.regular, 10, { indent: 20 });
       }
     }
+    rule();
+  }
+
+  if (input.signoff) {
+    const s = input.signoff;
+    const sig = s.signature ? await doc.embedPng(s.signature).catch(() => null) : null;
+    const scale = sig ? Math.min(1, 200 / sig.width, 70 / sig.height) : 0;
+    room(70 + (sig ? sig.height * scale : 0)); // keep the heading with the signature
+    y -= 6;
+    para("Customer sign-off on site", fonts.bold, 13, { gap: 2 });
+    para(signoffStatement(s.revision), fonts.regular, 10);
+    para(`Signed by ${s.name.trim()}`, fonts.bold, 11);
+    para(formatRecordTime(s.at), fonts.regular, 10, { gap: 4 });
+    if (sig) {
+      const w = sig.width * scale;
+      const h = sig.height * scale;
+      y -= h;
+      page.drawImage(sig, { x: M, y, width: w, height: h });
+      page.drawLine({ start: { x: M, y: y - 2 }, end: { x: M + 200, y: y - 2 }, thickness: 0.5, color: LINE });
+      y -= 4;
+    } else para("Signature: couldn't be loaded", fonts.regular, 9, { color: MUTED });
     rule();
   }
 
