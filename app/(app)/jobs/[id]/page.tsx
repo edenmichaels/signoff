@@ -12,8 +12,6 @@ import { isWaitingForDeposit } from "@/lib/jobs/deposit-status";
 import { nextStep } from "@/lib/jobs/next-step";
 import { DUE_FLAG_CLASSES, DUE_FLAG_LABELS, dueFlag, todayInBrisbane } from "@/lib/jobs/due";
 import { formatDueDate } from "@/lib/jobs/job-sheet-pdf";
-import { JOB_STATUS_LABELS } from "@/lib/jobs/status";
-import { statusPillClass } from "@/lib/jobs/status-style";
 import { nextRevision } from "@/lib/proofs/revision";
 import { loadQuoteTotals } from "@/lib/quotes/load";
 import { can } from "@/lib/shops/roles";
@@ -25,6 +23,8 @@ import { DepositControls } from "./deposit-controls";
 import { InstallerPanel } from "./installer-panel";
 import { createProof } from "./proofs/actions";
 import { JobForm } from "../job-form";
+import { JobSteps } from "./job-steps";
+import { JobSummary } from "./job-summary";
 import { MaterialsSection } from "./materials-section";
 import { NextStepBar } from "./next-step-bar";
 import { QuoteSection } from "./quote-section";
@@ -215,44 +215,70 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
   const dueSoonOrLate = dueFlag(job.due_date, job.status, todayInBrisbane());
 
   return (
-    <main className="page">
+    <main className={step ? "page pb-36 md:pb-6" : "page"}>
       <div className="flex flex-col gap-1">
-        <p className="font-heading font-bold text-accent">{job.job_number}</p>
+        <p className="font-heading font-bold tabular-nums">{job.job_number}</p>
         <h1 className="page-title">{job.title}</h1>
-        <p className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5">
-            <span className={statusPillClass(job.status)}>{JOB_STATUS_LABELS[job.status]}</span>
-            <HelpTip label="this stage">
-              Where the job is up to. Change it on the{" "}
-              <Link href="/jobs" className="font-semibold text-accent underline">
-                Jobs board
-              </Link>
-              .
-            </HelpTip>
-          </span>
-          {quote ? (
-            <a href="#quote-h" className="rounded-full border border-line px-3 py-1 text-sm font-semibold hover:border-accent">
-              Quote {formatMoney(quote.totalMinor, active.shop.currency)}
-              {quote.complete ? "" : " (not all priced)"}
-            </a>
-          ) : null}
-          {job.due_date ? (
-            <span className="inline-flex items-center gap-1.5 text-sm font-semibold">
-              Due {formatDueDate(job.due_date)}
-              {dueSoonOrLate ? <span className={DUE_FLAG_CLASSES[dueSoonOrLate]}>{DUE_FLAG_LABELS[dueSoonOrLate]}</span> : null}
-            </span>
-          ) : null}
-        </p>
-        {showDeposit ? (
-          <DepositControls
-            jobId={job.id}
-            due={`${formatMoney(depositMinor(quote?.totalMinor ?? 0, depositPercent), active.shop.currency)} (${depositPercent}%)`}
-            paid={depositPaid}
-          />
-        ) : null}
-        {installerView ? null : jobSheetButton}
-        {editable ? <RepeatJobButton jobId={job.id} /> : null}
       </div>
+
+      <JobSteps
+        status={job.status}
+        help={
+          <HelpTip label="this stage">
+            Where the job is up to. Change it on the{" "}
+            <Link href="/jobs" className="font-semibold text-accent underline">
+              Jobs board
+            </Link>
+            .
+          </HelpTip>
+        }
+      />
+
+      <JobSummary
+        customer={
+          job.customer
+            ? { name: job.customer.name, contactName: job.customer.contact_name, phone: job.customer.phone, email: job.customer.email }
+            : null
+        }
+        customerHref={job.customer && can.manageCustomers(active.role) ? `/customers/${job.customer.id}` : null}
+        site={job.site ? { address: job.site.address, notes: job.site.notes } : null}
+        noSite={
+          <>
+            No site yet.{" "}
+            {editable ? (
+              <>
+                Add one on the customer&rsquo;s page, then pick it under{" "}
+                <a href="#edit-h" className="font-semibold text-accent underline">
+                  Edit job details
+                </a>
+                .
+              </>
+            ) : null}
+          </>
+        }
+        due={{
+          date: job.due_date ? formatDueDate(job.due_date) : null,
+          badge: dueSoonOrLate ? <span className={DUE_FLAG_CLASSES[dueSoonOrLate]}>{DUE_FLAG_LABELS[dueSoonOrLate]}</span> : null,
+        }}
+        quote={quote ? { total: formatMoney(quote.totalMinor, active.shop.currency), complete: quote.complete } : null}
+        deposit={
+          showDeposit ? (
+            <DepositControls
+              jobId={job.id}
+              due={`${formatMoney(depositMinor(quote?.totalMinor ?? 0, depositPercent), active.shop.currency)} (${depositPercent}%)`}
+              paid={depositPaid}
+            />
+          ) : null
+        }
+        tapButtons={!installerView}
+      />
+
+      {!installerView || editable ? (
+        <div className="flex flex-wrap items-start gap-2">
+          {installerView ? null : jobSheetButton}
+          {editable ? <RepeatJobButton jobId={job.id} /> : null}
+        </div>
+      ) : null}
 
       {step ? <NextStepBar step={step} /> : null}
 
@@ -264,55 +290,6 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
           jobSheet={jobSheetButton}
         />
       ) : null}
-
-      <div className="grid gap-4 md:grid-cols-2">
-        <section className="card flex flex-col gap-1" aria-labelledby="customer-h">
-          <h2 id="customer-h" className="font-heading text-lg font-bold">
-            Customer
-          </h2>
-          {job.customer ? (
-            <>
-              {can.manageCustomers(active.role) ? (
-                <Link href={`/customers/${job.customer.id}`} className="font-semibold text-accent hover:underline">
-                  {job.customer.name}
-                </Link>
-              ) : (
-                <p className="font-semibold">{job.customer.name}</p>
-              )}
-              {job.customer.contact_name ? <p>{job.customer.contact_name}</p> : null}
-              {job.customer.phone ? (
-                <a href={`tel:${job.customer.phone}`} className="text-accent underline">
-                  {job.customer.phone}
-                </a>
-              ) : null}
-            </>
-          ) : null}
-        </section>
-        <section className="card flex flex-col gap-1" aria-labelledby="site-h">
-          <h2 id="site-h" className="font-heading text-lg font-bold">
-            Site
-          </h2>
-          {job.site ? (
-            <>
-              <p className="font-semibold">{job.site.address}</p>
-              {job.site.notes ? <p className="text-muted">{job.site.notes}</p> : null}
-            </>
-          ) : (
-            <p className="text-muted">
-              No site yet.{" "}
-              {editable ? (
-                <>
-                  Add one on the customer&rsquo;s page, then pick it under{" "}
-                  <a href="#edit-h" className="font-semibold text-accent underline">
-                    Edit job details
-                  </a>
-                  .
-                </>
-              ) : null}
-            </p>
-          )}
-        </section>
-      </div>
 
       <section aria-labelledby="proofs-h" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">

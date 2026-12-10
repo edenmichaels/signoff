@@ -1,12 +1,15 @@
 import Link from "next/link";
 import type { NextStep } from "@/lib/jobs/next-step";
 
-/** What to do next on this job. Always shown (not dismissible) because it changes with the job. */
+/**
+ * What to do next on this job. Always shown (not dismissible) because it changes with the job.
+ * On phones it stays fixed near the bottom of the screen, under the thumb, leaving room for a bottom tab bar.
+ */
 export function NextStepBar({ step }: { step: NextStep }) {
   return (
     <section
       aria-label="Next step"
-      className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-l-4 border-amber-300 border-l-accent bg-amber-50 px-3 py-2"
+      className="fixed inset-x-3 bottom-[calc(4.5rem_+_env(safe-area-inset-bottom))] z-20 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-l-4 border-amber-300 border-l-accent bg-amber-50 px-3 py-2 shadow-lg md:static md:shadow-none"
     >
       <div className="flex-1">
         <p>
