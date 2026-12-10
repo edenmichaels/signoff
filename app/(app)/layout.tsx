@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { LogOut } from "lucide-react";
 import { signOut } from "@/app/actions";
 import { requireShop } from "@/lib/data/session";
-import { can } from "@/lib/shops/roles";
+import { menuLinksFor } from "@/lib/nav/menu";
+import { BottomNav } from "./bottom-nav";
 import { MainNavLinks } from "./main-nav-links";
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
-    <div className="flex flex-1 flex-col">
+    <div className="flex flex-1 flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
       <header className="sticky top-0 z-10 border-b border-line bg-white">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2">
           <Link href="/jobs" className="font-heading text-xl font-bold">
@@ -16,7 +18,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           <Suspense fallback={<nav className="flex-1" />}>
             <MainNav />
           </Suspense>
-          <form action={signOut}>
+          <form action={signOut} className="hidden md:block">
             <button type="submit" className="btn-secondary">
               Sign out
             </button>
@@ -30,21 +32,24 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
 
 async function MainNav() {
   const { active } = await requireShop();
-  const links = [
-    { href: "/jobs", label: "Jobs", show: true },
-    { href: "/customers", label: "Customers", show: can.manageCustomers(active.role) },
-    { href: "/materials", label: "Materials", show: can.seeMaterials(active.role) },
-    { href: "/orders", label: "Orders", show: can.manageMaterials(active.role) },
-    { href: "/settings", label: "Settings", show: can.manageShop(active.role) },
-    { href: "/help", label: "Help", show: true },
-  ];
+  const links = menuLinksFor(active.role);
   return (
-    <nav aria-label="Main" className="flex flex-1 flex-wrap items-center gap-1">
-      <MainNavLinks links={links.filter((l) => l.show).map(({ href, label }) => ({ href, label }))} />
+    <>
+      <nav aria-label="Main" className="hidden flex-1 flex-wrap items-center gap-1 md:flex">
+        <MainNavLinks links={links} />
+      </nav>
       <span className="ml-auto text-sm text-muted">
         {active.shop.name}
         {active.shop.is_demo ? " (demo)" : ""}
       </span>
-    </nav>
+      <BottomNav links={links}>
+        <form action={signOut}>
+          <button type="submit" className="nav-link w-full gap-2 border-l-4 border-transparent">
+            <LogOut size={20} aria-hidden="true" />
+            Sign out
+          </button>
+        </form>
+      </BottomNav>
+    </>
   );
 }

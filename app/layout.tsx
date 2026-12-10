@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description: "Proofing, approval and ordering for sign shops.",
 };
 
-export const viewport: Viewport = { themeColor: "#C2410C" };
+export const viewport: Viewport = { themeColor: "#C2410C", viewportFit: "cover" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
