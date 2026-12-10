@@ -1,6 +1,6 @@
 # SignOff progress
 
-## Current: Phases 3 and 4 live (2026-12-09). Extra: nearby supplier finder on branch `supplier-finder`, waiting for Eden
+## Current: Phases 3 and 4 live (2026-12-09). Extras waiting for Eden: supplier finder (branch `supplier-finder`) and competitor-research features (branch `research/shopdog-features`)
 
 Phases 0 to 4 are live. Eden asked for a supplier finder by postcode and radius; it's built on its own branch, not live yet.
 
@@ -70,6 +70,15 @@ Live at https://signoff-sq88.vercel.app. Eden signed in there with an email link
 - "Save" fills in a new supplier from the map; the orders email still has to be typed. Saved ones are starred as favourites. Stars can be turned on or off on the Suppliers list; favourites are listed first everywhere.
 - Database: migration `20261211000000_supplier_favourites.sql` (suppliers.favourite, suppliers.osm_id).
 - Tests: 183 unit, 58 database, 7 full browser tests (the finder test uses a fake map service).
+
+### Extra: Competitor research run (2026-12-10). Built on branch `research/shopdog-features`, not live yet.
+- ShopDog couldn't be found anywhere public, so similar apps were studied instead (Sign OS, shopVOX, CoreBridge, WorkGuru, Jobman, Printavo). Findings in `research/`, gaps in `research/FEATURE-GAPS.md`, questions for Eden in `research/NEEDS-EDEN.md`.
+- Deposits: Settings "Deposit before work starts (%)"; job page shows the deposit due with "Mark deposit paid" / "Undo"; quote PDF says the deposit; board shows "Waiting for deposit". Needs migration `20261215000000_deposits.sql` (`npm run db:push`).
+- "Download approval record" on the job page (owner/office): one PDF with who approved what and when, for disputes.
+- "Print job sheet" on the job page (everyone): A4 workshop/installer sheet, no prices.
+- Installers: Jobs shows a simple phone list of their jobs with Directions; the job page has big buttons for the approved proof, directions, call the customer and the job sheet.
+- "Needs chasing" above the board (owner/office): quotes with no answer after 7 days, proofs not answered after 3 days.
+- Tests: 250 unit tests. Nothing was clicked through in a browser yet.
 
 ## Fixes
 - 2026-12-07: Creating a shop looped back to the set-up page on the live site. Cause: hosted Supabase doesn't let the app reach new tables until they're explicitly granted (local test copies did). Fixed with migration `20261207000000_grant_api_access.sql`, and local Supabase now has `auto_expose_new_tables: false` so tests catch this in future. Each looped attempt created an extra empty shop.

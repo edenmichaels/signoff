@@ -46,3 +46,7 @@ Unattended run (Eden away). Orchestrator: Claude Code side session. Autonomy rul
 - 12:53 R8 built, tested, reviewed: Add an installer panel to the job page: approved proof, directions, call, job sheet
 - 12:56 R3 built, tested, reviewed: needs-chasing helper
 - 12:56 R4 built, tested, reviewed: Show a Needs chasing panel above the jobs board for owner and office
+- 12:56 Build finished: 10 of 10 tasks (D1, D2, R1-R8). One reviewer fix round (R1: long words overflowed the page). Nothing stuck. Gap statuses updated (G6-G10 built).
+- Final checks: see commit "Finish ShopDog research run".
+- Not built, still open as tasks: R9-R17 (repeat job, due flags, quote margin check, delivery docket, starter material list, CSV exports, materials quoted vs ordered). Waiting on Eden: G0 (which app is ShopDog), G12, G13, G14, G16, G17, G21, G22.
+  npm test: 44 files, 250 tests passed; npm run typecheck: clean; npm run lint: clean. Not tested in a browser; database tests (tests/db) not run locally.
