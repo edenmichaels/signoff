@@ -41,3 +41,4 @@ Unattended run (Eden away). Orchestrator: Claude Code side session. Autonomy rul
 - 12:47 R1 built, tested, reviewed (1 fix round: long words overflowed the page): approval record PDF maker
 - 12:47 R2 built, tested, reviewed: Add Download approval record button to the job page
 - 12:51 R5 built, tested, reviewed: job sheet PDF maker (no prices)
+- 12:51 R6 built, tested, reviewed: Add Print job sheet button to the job page for every role

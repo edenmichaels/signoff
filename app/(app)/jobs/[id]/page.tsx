@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ApprovalRecordInput } from "@/lib/approval/record-pdf";
+import type { JobSheetInput } from "@/lib/jobs/job-sheet-pdf";
 import { depositMinor } from "@/lib/calc/deposit";
 import { formatMoney } from "@/lib/calc/money";
 import { getJobFormOptions } from "@/lib/data/job-options";
@@ -12,6 +13,7 @@ import { can } from "@/lib/shops/roles";
 import { createClient } from "@/lib/supabase/server";
 import { updateJob } from "../actions";
 import { ApprovalRecordButton } from "./approval-record-button";
+import { JobSheetButton } from "./job-sheet-button";
 import { DepositControls } from "./deposit-controls";
 import { createProof } from "./proofs/actions";
 import { JobForm } from "../job-form";
@@ -52,7 +54,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
   const editable = can.createJobs(active.role);
   const { data: proofs } = await supabase
     .from("proofs")
-    .select("id, revision, status, locked, created_at, artwork_width_mm, artwork_height_mm, approval_links(created_at)")
+    .select("id, revision, status, locked, created_at, artwork_width_mm, artwork_height_mm, artwork_kind, artwork_path, preview_path, approval_links(created_at)")
     .eq("job_id", job.id)
     .order("created_at", { ascending: false });
   const { data: events } = await supabase
@@ -101,6 +103,53 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
             .filter((r) => r.sentAt !== null || r.views > 0 || r.answers.length > 0),
         }
       : null;
+  // The job sheet (every role, installers too): signs from the approved proof, or else the latest one. Never prices.
+  const sheetProof = proofs?.find((p) => p.status === "approved") ?? proofs?.[0] ?? null;
+  const sheetItems = sheetProof
+    ? ((
+        await supabase
+          .from("sign_items")
+          .select("name, width_mm, height_mm, qty, fixing, sort, sign_item_materials(material_name, coverage, colour_code, sort, created_at)")
+          .eq("proof_id", sheetProof.id)
+      ).data ?? [])
+    : [];
+  const sheetImagePath =
+    sheetProof?.artwork_kind === "png" || sheetProof?.artwork_kind === "jpg" ? sheetProof.artwork_path : (sheetProof?.preview_path ?? null);
+  const sheetImageUrl = sheetImagePath
+    ? ((await supabase.storage.from("artwork").createSignedUrl(sheetImagePath, 60 * 60)).data?.signedUrl ?? null)
+    : null;
+  const jobSheet: Omit<JobSheetInput, "image" | "madeAt"> = {
+    shop: { name: active.shop.name, units: active.shop.units },
+    job: {
+      number: job.job_number,
+      title: job.title,
+      status: job.status,
+      dueDate: job.due_date,
+      isOutdoor: job.is_outdoor,
+      isCurved: job.is_curved,
+      notes: job.notes,
+    },
+    customer: { name: job.customer?.name ?? "", contactName: job.customer?.contact_name ?? null, phone: job.customer?.phone ?? null },
+    site: job.site ? { address: job.site.address, notes: job.site.notes } : null,
+    proof: sheetProof
+      ? {
+          revision: sheetProof.revision,
+          approved: sheetProof.status === "approved",
+          items: [...sheetItems]
+            .sort((a, b) => a.sort - b.sort)
+            .map((i) => ({
+              name: i.name,
+              widthMm: Number(i.width_mm),
+              heightMm: Number(i.height_mm),
+              qty: i.qty,
+              fixing: i.fixing,
+              materials: [...i.sign_item_materials]
+                .sort((a, b) => a.sort - b.sort || a.created_at.localeCompare(b.created_at))
+                .map((m) => ({ name: m.material_name, coverage: m.coverage, colourCode: m.colour_code })),
+            })),
+        }
+      : null,
+  };
   const quote = officeView ? (await loadQuoteTotals(supabase, active.shop, job.id)).get(job.id) : undefined;
   const depositPercent = active.shop.deposit_percent;
   const depositPaid =
@@ -138,6 +187,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
             paid={depositPaid}
           />
         ) : null}
+        <JobSheetButton input={jobSheet} imageUrl={sheetImageUrl} />
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
