@@ -24,6 +24,7 @@ import { InstallerPanel } from "./installer-panel";
 import { createProof } from "./proofs/actions";
 import { JobForm } from "../job-form";
 import { JobSteps } from "./job-steps";
+import { JobTimeline } from "./job-timeline";
 import { JobSummary } from "./job-summary";
 import { MaterialsSection } from "./materials-section";
 import { NextStepBar } from "./next-step-bar";
@@ -390,6 +391,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
         </section>
       ) : null}
 
+      <JobTimeline jobId={job.id} shopId={active.shop.id} role={active.role} currency={active.shop.currency} />
       <QuoteSection
         job={{
           id: job.id,
