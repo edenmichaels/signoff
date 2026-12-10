@@ -22,7 +22,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           </form>
         </div>
       </header>
-      <Suspense fallback={<p className="p-6 text-muted">Loading…</p>}>{children}</Suspense>
+      {children}
     </div>
   );
 }

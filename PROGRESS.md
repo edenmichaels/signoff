@@ -73,6 +73,7 @@ Live at https://signoff-sq88.vercel.app. Eden signed in there with an email link
 
 ## Fixes
 - 2026-12-07: Creating a shop looped back to the set-up page on the live site. Cause: hosted Supabase doesn't let the app reach new tables until they're explicitly granted (local test copies did). Fixed with migration `20261207000000_grant_api_access.sql`, and local Supabase now has `auto_expose_new_tables: false` so tests catch this in future. Each looped attempt created an extra empty shop.
+- 2026-12-10: Clicking between pages waited for the sign-in check before anything changed (Next.js warned "uncached data during a navigation"). Every page under `app/(app)` now has a `loading.tsx` that shows "Loading…" straight away; the layout's single page-wide placeholder was removed because it could no longer show.
 
 ## Decisions
 - 2026-12-10: Quote totals (incl. tax, at today's buy prices) show on the job page header and on jobs board cards, for owner/office only. "(not all priced)" means something on the quote isn't from the product list. If prices can't be loaded the total is left off rather than shown wrong.
