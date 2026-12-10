@@ -1,7 +1,9 @@
+import Link from "next/link";
 import { HelpTip } from "@/components/help";
 import { depositMinor } from "@/lib/calc/deposit";
 import { formatMoney } from "@/lib/calc/money";
 import { formatLength } from "@/lib/calc/units";
+import { quoteCheck } from "@/lib/quotes/quote-check";
 import { PRICED_PRODUCT_COLUMNS, priceQuote, toPricedProduct } from "@/lib/quotes/totals";
 import { can, type Role } from "@/lib/shops/roles";
 import type { Tables } from "@/lib/supabase/database.types";
@@ -52,6 +54,15 @@ export async function QuoteSection({ job, role, shop }: { job: QuoteJob; role: R
 
   const priced = quote ? priceQuote(quote, products, { kerfMm: Number(shop.kerf_mm) }) : null;
   const money = (minor: number) => formatMoney(minor, shop.currency);
+  const check =
+    quote && priced
+      ? quoteCheck({
+          markupMinor: priced.totals.markupMinor,
+          subtotalMinor: priced.totals.subtotalMinor,
+          labourRateMinor: quote.labour_rate_minor,
+          markupPct: Number(quote.markup_pct),
+        })
+      : null;
   const ratesOutOfDate =
     !!quote &&
     (quote.labour_rate_minor !== shop.labour_rate_minor ||
@@ -101,6 +112,40 @@ export async function QuoteSection({ job, role, shop }: { job: QuoteJob; role: R
             <dt className="font-heading text-lg font-bold">Total</dt>
             <dd className="text-right font-heading text-lg font-bold">{money(priced.totals.totalMinor)}</dd>
           </dl>
+          {check && check.markupSharePct !== null ? (
+            <p className="text-sm text-muted">
+              Markup is {check.markupSharePct}% of the price before {shop.tax_name}.
+            </p>
+          ) : null}
+          {check?.warnings.length ? (
+            <div role="status" aria-label="Quote check" className="rounded-lg border-2 border-amber-500 bg-amber-50 px-3 py-2 text-amber-900">
+              <ul className="flex flex-col gap-1 text-sm">
+                {check.warnings.includes("no-labour-rate") ? (
+                  <li className="flex items-start gap-1.5">
+                    <WarnIcon />
+                    <span>
+                      <strong>Check:</strong> Labour rate is $0, so labour isn&apos;t charged.{" "}
+                      {can.manageShop(role) ? (
+                        <Link href="/settings" className="font-semibold underline">
+                          Set it in Settings.
+                        </Link>
+                      ) : (
+                        "Set it in Settings."
+                      )}
+                    </span>
+                  </li>
+                ) : null}
+                {check.warnings.includes("no-markup") ? (
+                  <li className="flex items-start gap-1.5">
+                    <WarnIcon />
+                    <span>
+                      <strong>Check:</strong> Markup is 0%, so materials are sold at cost.
+                    </span>
+                  </li>
+                ) : null}
+              </ul>
+            </div>
+          ) : null}
           {priced.notes.length ? (
             <div role="note" className="rounded-lg border border-danger px-3 py-2 text-danger">
               <p className="flex items-center gap-1.5 font-semibold">
@@ -140,9 +185,17 @@ export async function QuoteSection({ job, role, shop }: { job: QuoteJob; role: R
                   : null,
             }}
           />
-          <RatesNote jobId={jobId} outOfDate={ratesOutOfDate} noLabourRate={quote.labour_rate_minor === 0} taxName={shop.tax_name} />
+          <RatesNote jobId={jobId} outOfDate={ratesOutOfDate} noLabourRate={false} taxName={shop.tax_name} />
         </div>
       ) : null}
     </section>
+  );
+}
+
+function WarnIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="mt-0.5 h-4 w-4 shrink-0">
+      <path d="M10 1.5 19 18H1L10 1.5Zm-1 6v5h2v-5H9Zm0 6.5v2h2v-2H9Z" />
+    </svg>
   );
 }

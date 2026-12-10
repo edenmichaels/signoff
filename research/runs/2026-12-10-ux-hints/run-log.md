@@ -18,3 +18,4 @@ Eden asked (in chat) for UI/ergonomics research and help in the app: hint bars, 
 
 ## Round 2 (2026-12-11): ergonomics U10-U15, see UX-AUDIT section 5
 - 05:23 U12 done: confirms on 5 risky buttons (components/confirm-button.tsx). Reviewed diff myself.
+- 05:23 U15/R12 done: quote check (markup share %, $0 labour / 0% markup warnings), lib/quotes/quote-check.ts. Reviewed diff myself.
