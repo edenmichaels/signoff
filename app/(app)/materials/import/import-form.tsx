@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { HelpTip } from "@/components/help";
 import { parseCsv, productFromRow, supplierFromRow } from "@/lib/materials/csv";
+import { STARTER_SUPPLIER, starterListCsv } from "@/lib/materials/starter-list";
 import { importProducts, importSuppliers, type ImportResult } from "../actions";
 
 type Kind = "suppliers" | "products";
@@ -89,6 +90,20 @@ export function ImportForm({
         >
           Download a blank {kind} template
         </a>
+        {kind === "products" ? (
+          <div className="flex flex-col gap-1">
+            <a
+              className="self-start text-accent underline"
+              download="signoff-starter-materials.csv"
+              href={`data:text/csv;charset=utf-8,${encodeURIComponent(starterListCsv())}`}
+            >
+              Download starter list
+            </a>
+            <p className="text-sm text-muted">
+              About 25 common sheets, vinyls, laminates, aluminium lengths and fixings. Fill in your own prices (and change &quot;{STARTER_SUPPLIER}&quot; to your supplier) before importing.
+            </p>
+          </div>
+        ) : null}
         <div className="flex items-center gap-1.5">
           <label htmlFor="csv-file" className="font-semibold">
             CSV file

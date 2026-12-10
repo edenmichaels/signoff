@@ -24,3 +24,4 @@ Eden asked (in chat) for UI/ergonomics research and help in the app: hint bars, 
 - 05:24 Round 2 done. Final: 52 files / 344 tests pass, typecheck and lint clean.
 - 05:51 R13 done: delivery docket PDF (shared page writer in job-sheet-pdf.ts). Reviewed diff myself.
 - 05:52 R9+R10 done: Repeat this job (added shop_id scoping to the lookup in review).
+- 05:52 R14 done: starter material list download (25 generic AU materials, placeholder supplier).
