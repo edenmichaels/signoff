@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { HelpTip, HintBar } from "@/components/help";
 import { requireShop } from "@/lib/data/session";
 import { ROLES, ROLE_LABELS, can } from "@/lib/shops/roles";
 import { createClient } from "@/lib/supabase/server";
 import { cancelInvite, changeRole, removeMember } from "./actions";
 import { LogoForm } from "./logo-form";
-import { CategoryWasteForm, InviteForm, ShopSettingsForm } from "./settings-forms";
+import { CategoryWasteForm, InviteForm, RoleHelp, ShopSettingsForm } from "./settings-forms";
 
 export const metadata: Metadata = { title: "Settings" };
 
@@ -35,11 +36,15 @@ export default async function SettingsPage() {
   return (
     <main className="page">
       <h1 className="page-title">Settings</h1>
+      <HintBar id="settings" next="Fill in your labour rate and markup before your first quote.">
+        Your shop details, prices, waste and team. Only owners can see and change Settings.
+      </HintBar>
 
       <section aria-labelledby="shop-h" className="flex flex-col gap-3">
         <h2 id="shop-h" className="font-heading text-xl font-bold">
           Shop
         </h2>
+        <p className="text-muted">Prints on quotes and proofs, and sets the rates every new quote uses.</p>
         <ShopSettingsForm shop={active.shop} />
         <LogoForm shopId={active.shop.id} logoUrl={logoUrl} />
       </section>
@@ -60,12 +65,20 @@ export default async function SettingsPage() {
         <h2 id="team-h" className="font-heading text-xl font-bold">
           Team
         </h2>
+        <p className="text-muted">Who can sign in to your shop. Their role decides what they can see and do.</p>
         <div className="card overflow-x-auto p-0">
           <table className="table">
             <thead>
               <tr>
                 <th>Person</th>
-                <th>Role</th>
+                <th>
+                  <span className="inline-flex items-center gap-1.5">
+                    Role
+                    <HelpTip label="each role">
+                      <RoleHelp />
+                    </HelpTip>
+                  </span>
+                </th>
                 <th>
                   <span className="sr-only">Remove</span>
                 </th>
@@ -133,8 +146,8 @@ export default async function SettingsPage() {
         <div className="card flex flex-col gap-3">
           <h3 className="font-semibold">Invite someone</h3>
           <p className="text-sm text-muted">
-            They sign in with this email and join your shop automatically. (Invite emails come in
-            Phase 3, so for now tell them the app&apos;s address yourself.)
+            They join your shop automatically when they sign in with this email. SignOff doesn&apos;t
+            email them, so send them the app&apos;s address yourself.
           </p>
           <InviteForm />
         </div>

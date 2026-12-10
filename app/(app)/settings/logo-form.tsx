@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { HelpTip } from "@/components/help";
 import { createClient } from "@/lib/supabase/client";
 import { saveLogo } from "./actions";
 
@@ -34,7 +35,10 @@ export function LogoForm({ shopId, logoUrl }: { shopId: string; logoUrl: string 
 
   return (
     <div className="card flex flex-col gap-3">
-      <p className="font-semibold">Logo (shows on proofs)</p>
+      <div className="flex items-center gap-1.5">
+        <p className="font-semibold">Logo (shows on proofs)</p>
+        <HelpTip label="the logo">PNG or JPG, up to 5 MB. Prints at the top of every proof. Looks best on a white background.</HelpTip>
+      </div>
       {logoUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={logoUrl} alt="Your shop logo" className="max-h-24 w-auto self-start" />
