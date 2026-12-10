@@ -63,6 +63,15 @@ describe("shop settings", () => {
     expect(shopSettingsSchema.safeParse({ ...goodShop, markup_pct: "501" }).success).toBe(false);
   });
 
+  it("deposit is a whole number from 0 (none) to 100%", () => {
+    expect(shopSettingsSchema.parse({ ...goodShop, deposit_percent: "50" }).deposit_percent).toBe(50);
+    expect(shopSettingsSchema.parse({ ...goodShop, deposit_percent: "100" }).deposit_percent).toBe(100);
+    expect(shopSettingsSchema.parse(goodShop).deposit_percent).toBe(0);
+    expect(shopSettingsSchema.safeParse({ ...goodShop, deposit_percent: "-1" }).success).toBe(false);
+    expect(shopSettingsSchema.safeParse({ ...goodShop, deposit_percent: "101" }).success).toBe(false);
+    expect(shopSettingsSchema.safeParse({ ...goodShop, deposit_percent: "33.5" }).success).toBe(false);
+  });
+
   it("keeps link expiry between 1 and 365 days", () => {
     expect(shopSettingsSchema.safeParse({ ...goodShop, approval_expiry_days: "0" }).success).toBe(false);
     expect(shopSettingsSchema.safeParse({ ...goodShop, approval_expiry_days: "400" }).success).toBe(false);

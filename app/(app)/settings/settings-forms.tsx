@@ -69,6 +69,17 @@ export function ShopSettingsForm({ shop }: { shop: Tables<"shops"> }) {
           defaultValue={shop.markup_pct}
           hint="Added to material cost on quotes, e.g. 40"
         />
+        <Field
+          name="deposit_percent"
+          label="Deposit before work starts (%)"
+          type="number"
+          min={0}
+          max={100}
+          step="1"
+          state={state}
+          defaultValue={shop.deposit_percent}
+          hint="0 = no deposit"
+        />
       </div>
       <TextArea name="proof_disclaimer" label="Proof disclaimer" state={state} defaultValue={shop.proof_disclaimer} />
       <div>

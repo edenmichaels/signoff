@@ -57,6 +57,14 @@ export const shopSettingsSchema = z.object({
       .min(0, { error: "Markup can't be below 0%." })
       .max(500, { error: "Markup can be at most 500%." }),
   ),
+  deposit_percent: z.preprocess(
+    (v) => (v === undefined || v === "" ? 0 : v),
+    z.coerce
+      .number({ error: "Enter the deposit as a whole number." })
+      .int({ error: "Use a whole number, like 50." })
+      .min(0, { error: "Use 0 for no deposit." })
+      .max(100, { error: "Deposit can be at most 100%." }),
+  ),
 });
 export type ShopSettings = z.infer<typeof shopSettingsSchema>;
 

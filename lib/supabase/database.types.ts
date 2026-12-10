@@ -161,14 +161,14 @@ isOneToOne: false
                   ]
                 },"jobs": {
                   Row: {
-                    "assigned_to": string | null,"created_at": string,"customer_id": string,"due_date": string | null,"id": string,"is_curved": boolean,"is_outdoor": boolean,"job_number": string,"notes": string | null,"shop_id": string,"site_id": string | null,"status": Database["public"]['Enums']["job_status"],"title": string,"updated_at": string
+                    "assigned_to": string | null,"created_at": string,"customer_id": string,"deposit_paid_amount": number | null,"deposit_paid_at": string | null,"due_date": string | null,"id": string,"is_curved": boolean,"is_outdoor": boolean,"job_number": string,"notes": string | null,"shop_id": string,"site_id": string | null,"status": Database["public"]['Enums']["job_status"],"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "assigned_to"?: string | null,"created_at"?: string,"customer_id": string,"due_date"?: string | null,"id"?: string,"is_curved"?: boolean,"is_outdoor"?: boolean,"job_number"?: string,"notes"?: string | null,"shop_id": string,"site_id"?: string | null,"status"?: Database["public"]['Enums']["job_status"],"title": string,"updated_at"?: string
+                    "assigned_to"?: string | null,"created_at"?: string,"customer_id": string,"deposit_paid_amount"?: number | null,"deposit_paid_at"?: string | null,"due_date"?: string | null,"id"?: string,"is_curved"?: boolean,"is_outdoor"?: boolean,"job_number"?: string,"notes"?: string | null,"shop_id": string,"site_id"?: string | null,"status"?: Database["public"]['Enums']["job_status"],"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "assigned_to"?: string | null,"created_at"?: string,"customer_id"?: string,"due_date"?: string | null,"id"?: string,"is_curved"?: boolean,"is_outdoor"?: boolean,"job_number"?: string,"notes"?: string | null,"shop_id"?: string,"site_id"?: string | null,"status"?: Database["public"]['Enums']["job_status"],"title"?: string,"updated_at"?: string
+                    "assigned_to"?: string | null,"created_at"?: string,"customer_id"?: string,"deposit_paid_amount"?: number | null,"deposit_paid_at"?: string | null,"due_date"?: string | null,"id"?: string,"is_curved"?: boolean,"is_outdoor"?: boolean,"job_number"?: string,"notes"?: string | null,"shop_id"?: string,"site_id"?: string | null,"status"?: Database["public"]['Enums']["job_status"],"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -433,14 +433,14 @@ isOneToOne: false
                   ]
                 },"shops": {
                   Row: {
-                    "address": string | null,"approval_expiry_days": number,"approval_reminder_days": number,"created_at": string,"currency": string,"id": string,"is_demo": boolean,"job_prefix": string,"kerf_mm": number,"labour_rate_minor": number,"logo_path": string | null,"markup_pct": number,"name": string,"proof_disclaimer": string,"tax_name": string,"tax_rate": number,"units": Database["public"]['Enums']["length_units"],"updated_at": string
+                    "address": string | null,"approval_expiry_days": number,"approval_reminder_days": number,"created_at": string,"currency": string,"deposit_percent": number,"id": string,"is_demo": boolean,"job_prefix": string,"kerf_mm": number,"labour_rate_minor": number,"logo_path": string | null,"markup_pct": number,"name": string,"proof_disclaimer": string,"tax_name": string,"tax_rate": number,"units": Database["public"]['Enums']["length_units"],"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"approval_expiry_days"?: number,"approval_reminder_days"?: number,"created_at"?: string,"currency"?: string,"id"?: string,"is_demo"?: boolean,"job_prefix"?: string,"kerf_mm"?: number,"labour_rate_minor"?: number,"logo_path"?: string | null,"markup_pct"?: number,"name": string,"proof_disclaimer"?: string,"tax_name"?: string,"tax_rate"?: number,"units"?: Database["public"]['Enums']["length_units"],"updated_at"?: string
+                    "address"?: string | null,"approval_expiry_days"?: number,"approval_reminder_days"?: number,"created_at"?: string,"currency"?: string,"deposit_percent"?: number,"id"?: string,"is_demo"?: boolean,"job_prefix"?: string,"kerf_mm"?: number,"labour_rate_minor"?: number,"logo_path"?: string | null,"markup_pct"?: number,"name": string,"proof_disclaimer"?: string,"tax_name"?: string,"tax_rate"?: number,"units"?: Database["public"]['Enums']["length_units"],"updated_at"?: string
                   }
                   Update: {
-                    "address"?: string | null,"approval_expiry_days"?: number,"approval_reminder_days"?: number,"created_at"?: string,"currency"?: string,"id"?: string,"is_demo"?: boolean,"job_prefix"?: string,"kerf_mm"?: number,"labour_rate_minor"?: number,"logo_path"?: string | null,"markup_pct"?: number,"name"?: string,"proof_disclaimer"?: string,"tax_name"?: string,"tax_rate"?: number,"units"?: Database["public"]['Enums']["length_units"],"updated_at"?: string
+                    "address"?: string | null,"approval_expiry_days"?: number,"approval_reminder_days"?: number,"created_at"?: string,"currency"?: string,"deposit_percent"?: number,"id"?: string,"is_demo"?: boolean,"job_prefix"?: string,"kerf_mm"?: number,"labour_rate_minor"?: number,"logo_path"?: string | null,"markup_pct"?: number,"name"?: string,"proof_disclaimer"?: string,"tax_name"?: string,"tax_rate"?: number,"units"?: Database["public"]['Enums']["length_units"],"updated_at"?: string
                   }
                   Relationships: [
                     
