@@ -28,6 +28,7 @@ import { JobForm } from "../job-form";
 import { MaterialsSection } from "./materials-section";
 import { NextStepBar } from "./next-step-bar";
 import { QuoteSection } from "./quote-section";
+import { RepeatJobButton } from "./repeat-job-button";
 
 /** What each proof status means, for the "?" under the proofs list. */
 const PROOF_STATUS_TIPS = {
@@ -250,6 +251,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
           />
         ) : null}
         {installerView ? null : jobSheetButton}
+        {editable ? <RepeatJobButton jobId={job.id} /> : null}
       </div>
 
       {step ? <NextStepBar step={step} /> : null}
