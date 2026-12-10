@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { ApprovalRecordInput } from "@/lib/approval/record-pdf";
 import { depositMinor } from "@/lib/calc/deposit";
 import { formatMoney } from "@/lib/calc/money";
 import { getJobFormOptions } from "@/lib/data/job-options";
@@ -10,6 +11,7 @@ import { loadQuoteTotals } from "@/lib/quotes/load";
 import { can } from "@/lib/shops/roles";
 import { createClient } from "@/lib/supabase/server";
 import { updateJob } from "../actions";
+import { ApprovalRecordButton } from "./approval-record-button";
 import { DepositControls } from "./deposit-controls";
 import { createProof } from "./proofs/actions";
 import { JobForm } from "../job-form";
@@ -50,12 +52,12 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
   const editable = can.createJobs(active.role);
   const { data: proofs } = await supabase
     .from("proofs")
-    .select("id, revision, status, locked, created_at, artwork_width_mm, artwork_height_mm")
+    .select("id, revision, status, locked, created_at, artwork_width_mm, artwork_height_mm, approval_links(created_at)")
     .eq("job_id", job.id)
     .order("created_at", { ascending: false });
   const { data: events } = await supabase
     .from("approval_events")
-    .select("id, action, customer_name, comment, created_at, proof:proofs!inner(revision, job_id)")
+    .select("id, proof_id, action, customer_name, comment, ip, user_agent, created_at, proof:proofs!inner(revision, job_id)")
     .eq("proof.job_id", job.id)
     .order("created_at", { ascending: false })
     .limit(200);
@@ -63,6 +65,42 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
   const views = (events ?? []).filter((e) => e.action === "viewed");
   const options = editable ? await getJobFormOptions(active.shop.id) : null;
   const officeView = can.manageQuotes(active.role);
+  // The approval record (owner/office): every revision the customer was sent or answered, oldest first.
+  const approvalRecord: Omit<ApprovalRecordInput, "madeAt"> | null =
+    officeView && answers.length > 0
+      ? {
+          shop: { name: active.shop.name },
+          job: { number: job.job_number, title: job.title },
+          customer: job.customer?.name ?? "",
+          disclaimer: active.shop.proof_disclaimer,
+          revisions: [...(proofs ?? [])]
+            .reverse()
+            .map((p) => {
+              const mine = (events ?? []).filter((e) => e.proof_id === p.id).reverse();
+              const sent = p.approval_links.map((l) => l.created_at).sort();
+              return {
+                revision: p.revision,
+                sentAt: sent[0] ?? null,
+                views: mine.filter((e) => e.action === "viewed").length,
+                answers: mine.flatMap((e) =>
+                  e.action === "viewed"
+                    ? []
+                    : [
+                        {
+                          action: e.action,
+                          customerName: e.customer_name,
+                          at: e.created_at,
+                          ip: e.ip == null ? null : String(e.ip),
+                          userAgent: e.user_agent,
+                          comment: e.comment,
+                        },
+                      ],
+                ),
+              };
+            })
+            .filter((r) => r.sentAt !== null || r.views > 0 || r.answers.length > 0),
+        }
+      : null;
   const quote = officeView ? (await loadQuoteTotals(supabase, active.shop, job.id)).get(job.id) : undefined;
   const depositPercent = active.shop.deposit_percent;
   const depositPaid =
@@ -182,9 +220,12 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
 
       {answers.length > 0 || views.length > 0 ? (
         <section aria-labelledby="history-h" className="flex flex-col gap-3">
-          <h2 id="history-h" className="font-heading text-xl font-bold">
-            Approval history
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="history-h" className="font-heading text-xl font-bold">
+              Approval history
+            </h2>
+            {approvalRecord ? <ApprovalRecordButton input={approvalRecord} /> : null}
+          </div>
           {views.length > 0 ? (
             <p className="text-muted">
               The customer has opened the proof {views.length === 1 ? "once" : `${views.length} times`}, last on{" "}
