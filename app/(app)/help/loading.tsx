@@ -1,3 +1,5 @@
+import { SkeletonListPage } from "@/components/skeleton";
+
 export default function Loading() {
-  return <p className="p-6 text-muted">Loading…</p>;
+  return <SkeletonListPage action={false} rows={5} />;
 }

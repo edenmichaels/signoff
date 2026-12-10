@@ -67,7 +67,7 @@ Item numbers in brackets are from BRAINSTORM.md. Left for later (need Eden): log
 - [ ] B2. Board: coloured status edge + overdue red edge (1.5, QW3), denser card with ⋯ move menu on desktop (1.6), "today" line (QW7), column money totals for owner/office (QW6), job numbers in ink tabular figures (1.3/1.4, QW4).
 - [ ] B3. Job page header: step bar Enquiry → Invoiced (1.1), summary strip with Call/Email/Maps taps (1.2, QW2), Next step bar sticks to the bottom on phones (QW8), job number in ink (1.4).
 - [ ] B4. Proof builder: "Text it" SMS link button next to Copy link (QW1), faint cutting-mat grid behind the drawing and mock-up (1.9), sizes shown drawing-style with tabular figures (1.9), hazard stripe on Turn off link (1.9).
-- [ ] B5. Loading skeletons that match the real layout for the board and job page (1.14, QW10); type-scale utilities in globals.css (1.3).
+- [x] B5. Loading skeletons that match the real layout for the board and job page (1.14, QW10); type-scale utilities in globals.css (1.3).
 - [ ] B6. Workshop TV board `/jobs/tv`: In production + due this week, big type, dark, auto-refresh, no buttons (2.7).
 - [ ] B7. Owner dashboard `/dashboard`: 6 tiles (work in progress $, quotes waiting, proofs waiting, installs this week, overdue, approved $ this month vs last) (N4).
 - [ ] B8. Weekly "what's on" email to owners on Monday morning via the existing cron + Resend (N14).
