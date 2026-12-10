@@ -83,6 +83,17 @@ function formatSize(widthMm: number, heightMm: number, units: Units): string {
   return `${formatLength(widthMm, "in")} × ${formatLength(heightMm, "in")}`;
 }
 
+/** Sign items as printed: size in the shop's units, "× qty", and each material with its colour code. */
+export function formatSignItems(items: TitleBlockInput["items"], units: Units): TitleBlock["items"] {
+  return items.map((item) => ({
+    name: item.name,
+    size: formatSize(item.widthMm, item.heightMm, units),
+    qty: `× ${item.qty}`,
+    fixing: item.fixing,
+    materials: item.materials.map((m) => `${m.name} (${COVERAGE_LABELS[m.coverage]})${m.colourCode ? `: ${m.colourCode}` : ""}`),
+  }));
+}
+
 export function buildTitleBlock(input: TitleBlockInput): TitleBlock {
   const date = input.proof.date.toLocaleDateString("en-AU", {
     day: "numeric",
@@ -111,15 +122,7 @@ export function buildTitleBlock(input: TitleBlockInput): TitleBlock {
     shopName: input.shop.name,
     shopAddress: input.shop.address,
     fields,
-    items: input.items.map((item) => ({
-      name: item.name,
-      size: formatSize(item.widthMm, item.heightMm, input.shop.units),
-      qty: `× ${item.qty}`,
-      fixing: item.fixing,
-      materials: item.materials.map(
-        (m) => `${m.name} (${COVERAGE_LABELS[m.coverage]})${m.colourCode ? `: ${m.colourCode}` : ""}`,
-      ),
-    })),
+    items: formatSignItems(input.items, input.shop.units),
     disclaimer,
     strip: {
       client: input.customer.name,
