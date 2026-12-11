@@ -2,11 +2,12 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { SearchButton } from "@/components/search-dialog";
 import { LogOut } from "lucide-react";
-import { signOut } from "@/app/actions";
+import { OfflineSupport } from "@/components/offline-support";
 import { requireShop } from "@/lib/data/session";
 import { menuLinksFor } from "@/lib/nav/menu";
 import { BottomNav } from "./bottom-nav";
 import { MainNavLinks } from "./main-nav-links";
+import { SignOutForm } from "./sign-out-form";
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
@@ -20,12 +21,15 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
             <MainNav />
           </Suspense>
           <SearchButton />
-          <form action={signOut} className="hidden md:block">
+          <SignOutForm className="hidden md:block">
             <button type="submit" className="btn-secondary">
               Sign out
             </button>
-          </form>
+          </SignOutForm>
         </div>
+        <Suspense fallback={null}>
+          <OfflineSupport />
+        </Suspense>
       </header>
       {children}
     </div>
@@ -45,12 +49,12 @@ async function MainNav() {
         {active.shop.is_demo ? " (demo)" : ""}
       </span>
       <BottomNav links={links}>
-        <form action={signOut}>
+        <SignOutForm>
           <button type="submit" className="nav-link w-full gap-2 border-l-4 border-transparent">
             <LogOut size={20} aria-hidden="true" />
             Sign out
           </button>
-        </form>
+        </SignOutForm>
       </BottomNav>
     </>
   );
