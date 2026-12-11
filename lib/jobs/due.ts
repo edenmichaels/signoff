@@ -35,6 +35,6 @@ export const DUE_FLAG_LABELS: Record<DueFlag, string> = { overdue: "Overdue", du
 
 /** Badge colours: red for overdue, amber for due soon (AA contrast; the word is always shown). */
 export const DUE_FLAG_CLASSES: Record<DueFlag, string> = {
-  overdue: "rounded-full border border-red-300 bg-red-100 px-2 py-0.5 text-sm font-semibold text-red-900",
-  due_soon: "rounded-full border border-amber-300 bg-amber-100 px-2 py-0.5 text-sm font-semibold text-amber-900",
+  overdue: "rounded-full border border-red-300 bg-red-100 px-2 py-0.5 text-sm font-semibold text-red-900 dark:border-red-800 dark:bg-red-950 dark:text-red-200",
+  due_soon: "rounded-full border border-amber-300 bg-amber-100 px-2 py-0.5 text-sm font-semibold text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200",
 };

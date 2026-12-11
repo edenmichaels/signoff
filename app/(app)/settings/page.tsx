@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ConfirmButton } from "@/components/confirm-button";
 import { HelpTip, HintBar } from "@/components/help";
+import { ThemeChoicePicker } from "@/components/theme-choice";
 import { requireShop } from "@/lib/data/session";
 import { ROLES, ROLE_LABELS, can } from "@/lib/shops/roles";
 import { createClient } from "@/lib/supabase/server";
@@ -151,6 +152,15 @@ export default async function SettingsPage() {
             email them, so send them the app&apos;s address yourself.
           </p>
           <InviteForm />
+        </div>
+      </section>
+
+      <section aria-labelledby="look-h" className="flex flex-col gap-3">
+        <h2 id="look-h" className="font-heading text-xl font-bold">
+          This device
+        </h2>
+        <div className="card">
+          <ThemeChoicePicker />
         </div>
       </section>
     </main>

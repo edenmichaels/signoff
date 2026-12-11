@@ -22,7 +22,7 @@ export function BottomNav({ links, children }: { links: MenuLink[]; children: Re
   const closeSheet = () => sheet.current?.hidePopover();
 
   return (
-    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
+    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
       <div className="flex">
         {tabs.map((l) => {
           const current = isCurrentPath(pathname, l.href);
@@ -52,7 +52,7 @@ export function BottomNav({ links, children }: { links: MenuLink[]; children: Re
         id="nav-more"
         ref={sheet}
         popover="auto"
-        className="fixed top-auto right-2 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] left-auto m-0 w-56 rounded-xl border border-line bg-white p-2 text-ink shadow-lg"
+        className="fixed top-auto right-2 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] left-auto m-0 w-56 rounded-xl border border-line bg-surface p-2 text-ink shadow-lg"
       >
         <ul className="flex flex-col gap-1">
           {more.map((l) => {

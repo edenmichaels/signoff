@@ -140,7 +140,7 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
       onClick={(e) => {
         if (e.target === e.currentTarget) e.currentTarget.close(); // click on the dark backdrop
       }}
-      className="mx-auto mt-[10vh] max-h-[80vh] w-[min(40rem,calc(100%-2rem))] flex-col rounded-xl border border-line bg-white p-0 text-ink open:flex backdrop:bg-ink/40"
+      className="mx-auto mt-[10vh] max-h-[80vh] w-[min(40rem,calc(100%-2rem))] flex-col rounded-xl border border-line bg-surface p-0 text-ink open:flex backdrop:bg-ink/40"
     >
       <div className="flex items-center gap-2 border-b border-line px-4">
         <Search size={20} aria-hidden="true" className="shrink-0 text-muted" />
@@ -187,7 +187,7 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
                     aria-selected={selected}
                     onClick={() => openItem(item)}
                     onMouseMove={() => setActive(i)}
-                    className={`flex min-h-11 cursor-pointer flex-col justify-center border-l-4 px-4 py-1.5 ${selected ? "border-accent bg-stone-100" : "border-transparent"}`}
+                    className={`flex min-h-11 cursor-pointer flex-col justify-center border-l-4 px-4 py-1.5 ${selected ? "border-accent bg-stone-100 dark:bg-stone-700" : "border-transparent"}`}
                   >
                     <span className="font-semibold">{item.title}</span>
                     {item.detail ? <span className="text-sm text-muted">{item.detail}</span> : null}

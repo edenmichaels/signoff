@@ -40,12 +40,12 @@ export function GetStarted({ list }: { list: Checklist }) {
             hideHint(getHintStorage(), HINT_ID);
             setDismissed(true);
           }}
-          className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-xl leading-none text-muted hover:bg-stone-100 hover:text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-xl leading-none text-muted hover:bg-stone-100 hover:text-ink dark:hover:bg-stone-700 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <span aria-hidden="true">×</span>
         </button>
       </div>
-      <ol className="flex flex-col divide-y divide-stone-200">
+      <ol className="flex flex-col divide-y divide-stone-200 dark:divide-stone-700">
         {list.steps.map((s) => (
           <li key={s.id} className="flex items-center gap-2 py-2">
             <span

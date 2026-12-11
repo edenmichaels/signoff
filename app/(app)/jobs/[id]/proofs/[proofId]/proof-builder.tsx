@@ -275,7 +275,7 @@ export function ProofBuilder({ data }: { data: BuilderData }) {
             </HelpTip>
           </div>
           <p className="flex flex-wrap items-center gap-1.5">
-            <span className="rounded-full bg-stone-200 px-3 py-1 text-sm font-semibold">
+            <span className="rounded-full bg-stone-200 px-3 py-1 text-sm font-semibold dark:bg-stone-700">
               {STATUS_LABELS[proof.status] ?? proof.status}
             </span>
             {STATUS_TIPS[proof.status] ? <HelpTip label={`"${STATUS_LABELS[proof.status]}"`}>{STATUS_TIPS[proof.status]}</HelpTip> : null}
@@ -332,17 +332,17 @@ export function ProofBuilder({ data }: { data: BuilderData }) {
         <p className="text-sm text-muted">Create PDF works once the artwork and its real size are in.</p>
       ) : null}
       {proof.locked ? (
-        <p className="rounded-lg border border-line bg-white px-4 py-3">
+        <p className="rounded-lg border border-line bg-surface px-4 py-3">
           Rev {proof.revision} was approved and is locked forever. To change anything, start the next revision.
         </p>
       ) : null}
       {busy ? (
-        <p role="status" className="rounded-lg border border-accent bg-orange-50 px-4 py-3 font-semibold">
+        <p role="status" className="rounded-lg border border-accent bg-orange-50 px-4 py-3 font-semibold dark:bg-orange-950">
           {busy}
         </p>
       ) : null}
       {error ? (
-        <p role="alert" className="rounded-lg border border-danger bg-white px-4 py-3 font-semibold text-danger">
+        <p role="alert" className="rounded-lg border border-danger bg-surface px-4 py-3 font-semibold text-danger">
           {error}
         </p>
       ) : null}
@@ -380,7 +380,7 @@ export function ProofBuilder({ data }: { data: BuilderData }) {
           ) : null}
           {warning ? (
             <div className="flex items-start gap-1.5">
-              <p role="alert" className="flex-1 rounded-lg border border-danger bg-white px-3 py-2 font-semibold text-danger">
+              <p role="alert" className="flex-1 rounded-lg border border-danger bg-surface px-3 py-2 font-semibold text-danger">
                 ⚠ {warning}
               </p>
               <HelpTip label="dpi">
@@ -559,7 +559,7 @@ function ItemCard({ item, data }: { item: BuilderItem; data: BuilderData }) {
       )}
       <ul className="flex flex-col gap-1">
         {item.materials.map((m) => (
-          <li key={m.id} className="flex items-center justify-between gap-2 rounded bg-stone-100 px-2 py-1">
+          <li key={m.id} className="flex items-center justify-between gap-2 rounded bg-stone-100 px-2 py-1 dark:bg-stone-800">
             <span>
               {m.material_name} <span className="text-muted">({COVERAGE_LABELS[m.coverage].toLowerCase()}{m.coverage_pct ? `, ${m.coverage_pct}%` : ""})</span>
               {m.colour_code ? <span className="font-semibold">: {m.colour_code}</span> : null}
@@ -931,7 +931,7 @@ function SendSection({
       )}
 
       {result ? (
-        <div className="flex flex-col gap-2 rounded-lg border border-accent bg-orange-50 p-3" role="status">
+        <div className="flex flex-col gap-2 rounded-lg border border-accent bg-orange-50 p-3 dark:bg-orange-950" role="status">
           <p className="font-semibold">
             {result.emailed ? "Emailed to the customer. " : ""}Here is the customer&apos;s link. It is only shown once, so copy it now.
           </p>
@@ -983,7 +983,7 @@ function SendSection({
             {links.map((l) => {
               const state = l.revoked ? "Turned off" : new Date(l.expiresAt) <= now ? "Expired" : "Working";
               return (
-                <li key={l.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-white px-3 py-2">
+                <li key={l.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-surface px-3 py-2">
                   <span>
                     Made {formatWhen(l.createdAt)}
                     {l.emailedTo ? `, emailed to ${l.emailedTo}` : ""}.{" "}

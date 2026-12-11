@@ -6,14 +6,14 @@ import type { JobStatus } from "./status";
  * the status word as well: colour is only a scanning aid.
  */
 export const JOB_STATUS_PILL: Record<JobStatus, string> = {
-  enquiry: "border-stone-300 bg-stone-100 text-stone-800",
-  quoted: "border-sky-300 bg-sky-100 text-sky-900",
-  proofing: "border-violet-300 bg-violet-100 text-violet-900",
-  approved: "border-green-300 bg-green-100 text-green-900",
-  in_production: "border-amber-300 bg-amber-100 text-amber-900",
-  installed: "border-teal-300 bg-teal-100 text-teal-900",
-  invoiced: "border-slate-300 bg-slate-200 text-slate-800",
-  cancelled: "border-red-300 bg-red-50 text-red-900",
+  enquiry: "border-stone-300 bg-stone-100 text-stone-800 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-200",
+  quoted: "border-sky-300 bg-sky-100 text-sky-900 dark:border-sky-800 dark:bg-sky-950 dark:text-sky-200",
+  proofing: "border-violet-300 bg-violet-100 text-violet-900 dark:border-violet-800 dark:bg-violet-950 dark:text-violet-200",
+  approved: "border-green-300 bg-green-100 text-green-900 dark:border-green-800 dark:bg-green-950 dark:text-green-200",
+  in_production: "border-amber-300 bg-amber-100 text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200",
+  installed: "border-teal-300 bg-teal-100 text-teal-900 dark:border-teal-800 dark:bg-teal-950 dark:text-teal-200",
+  invoiced: "border-slate-300 bg-slate-200 text-slate-800 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200",
+  cancelled: "border-red-300 bg-red-50 text-red-900 dark:border-red-800 dark:bg-red-950 dark:text-red-200",
 };
 
 /** A small coloured dot for each status, e.g. beside a board column heading. */

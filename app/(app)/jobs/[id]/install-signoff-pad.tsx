@@ -103,7 +103,7 @@ export function SignoffPad({ jobId, shopId, statement }: { jobId: string; shopId
           ref={canvas}
           role="img"
           aria-labelledby="signature-label"
-          className="h-48 w-full touch-none rounded-lg border-2 border-dashed border-line bg-white"
+          className="h-48 w-full touch-none rounded-lg border-2 border-dashed border-line bg-white theme-light"
           onPointerDown={(e) => {
             e.currentTarget.setPointerCapture(e.pointerId);
             last.current = point(e);

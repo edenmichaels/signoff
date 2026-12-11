@@ -118,7 +118,7 @@ export async function QuoteSection({ job, role, shop }: { job: QuoteJob; role: R
             </p>
           ) : null}
           {check?.warnings.length ? (
-            <div role="status" aria-label="Quote check" className="rounded-lg border-2 border-amber-500 bg-amber-50 px-3 py-2 text-amber-900">
+            <div role="status" aria-label="Quote check" className="rounded-lg border-2 border-amber-500 bg-amber-50 px-3 py-2 text-amber-900 dark:bg-amber-950 dark:text-amber-100">
               <ul className="flex flex-col gap-1 text-sm">
                 {check.warnings.includes("no-labour-rate") ? (
                   <li className="flex items-start gap-1.5">

@@ -183,7 +183,7 @@ export function JobsBoard({
       </div>
 
       {message ? (
-        <p role="alert" className="rounded-lg border border-danger bg-white px-3 py-2 font-semibold text-danger">
+        <p role="alert" className="rounded-lg border border-danger bg-surface px-3 py-2 font-semibold text-danger">
           {message}
         </p>
       ) : null}
@@ -223,7 +223,7 @@ export function JobsBoard({
               }}
               onDrop={(e) => onDrop(e, status)}
               className={`flex w-72 shrink-0 flex-col gap-2 rounded-xl border p-2 ${
-                canDropHere ? "border-accent bg-orange-50" : "border-line bg-stone-100"
+                canDropHere ? "border-accent bg-orange-50 dark:bg-orange-950" : "border-line bg-stone-100 dark:bg-stone-950"
               }`}
             >
               <div className="flex items-center justify-between gap-2 px-1">
@@ -234,7 +234,7 @@ export function JobsBoard({
                   </h2>
                   <HelpTip label={JOB_STATUS_LABELS[status]}>{COLUMN_HELP[status]}</HelpTip>
                 </div>
-                <span className="rounded-full bg-white px-2 text-sm text-muted" aria-label={`${inColumn.length} jobs`}>
+                <span className="rounded-full bg-surface px-2 text-sm text-muted" aria-label={`${inColumn.length} jobs`}>
                   {inColumn.length}
                 </span>
               </div>
@@ -296,7 +296,7 @@ function JobCard({
         onDragStart();
       }}
       onDragEnd={onDragEnd}
-      className={`flex cursor-grab flex-col gap-2 rounded-lg border border-line bg-white p-3 active:cursor-grabbing ${cardEdgeClass(job.status, due === "overdue")}`}
+      className={`flex cursor-grab flex-col gap-2 rounded-lg border border-line bg-surface p-3 active:cursor-grabbing ${cardEdgeClass(job.status, due === "overdue")}`}
       aria-label={`${job.jobNumber} ${job.title}`}
     >
       <Link href={`/jobs/${job.id}`} className="flex flex-col gap-0.5 hover:underline">
@@ -314,7 +314,7 @@ function JobCard({
       </Link>
       {job.quoteTotal ? <p className="text-sm font-semibold tabular-nums">Quote {job.quoteTotal}</p> : null}
       {job.waitingForDeposit ? (
-        <p className="self-start rounded-full bg-amber-100 px-2 py-0.5 text-sm font-semibold text-amber-900">Waiting for deposit</p>
+        <p className="self-start rounded-full bg-amber-100 px-2 py-0.5 text-sm font-semibold text-amber-900 dark:bg-amber-950 dark:text-amber-200">Waiting for deposit</p>
       ) : null}
       {badges.length || job.assignedName || next.length ? (
         <div className="flex items-center gap-2">
@@ -329,7 +329,7 @@ function JobCard({
           {job.assignedName ? (
             <span
               title={job.assignedName}
-              className="flex size-8 shrink-0 items-center justify-center rounded-full border border-line bg-stone-100 text-xs font-semibold text-ink"
+              className="flex size-8 shrink-0 items-center justify-center rounded-full border border-line bg-stone-100 text-xs font-semibold text-ink dark:bg-stone-700"
             >
               <span aria-hidden="true">{initials(job.assignedName)}</span>
               <span className="sr-only">Assigned to {job.assignedName}</span>
@@ -394,12 +394,12 @@ function MoveMenu({ job, next, onMove }: { job: BoardJob; next: JobStatus[]; onM
         aria-label={`Move ${job.jobNumber} to…`}
         title="Move to…"
         onClick={() => setOpen((o) => !o)}
-        className="flex size-9 items-center justify-center rounded-lg border border-line bg-white text-lg font-bold leading-none hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-accent"
+        className="flex size-9 items-center justify-center rounded-lg border border-line bg-surface text-lg font-bold leading-none hover:bg-stone-100 dark:hover:bg-stone-700 focus-visible:outline-2 focus-visible:outline-accent"
       >
         <span aria-hidden="true">⋯</span>
       </button>
       {open ? (
-        <ul id={menuId} className="absolute top-full right-0 z-10 mt-1 flex w-48 flex-col rounded-lg border border-line bg-white p-1 shadow-lg">
+        <ul id={menuId} className="absolute top-full right-0 z-10 mt-1 flex w-48 flex-col rounded-lg border border-line bg-surface p-1 shadow-lg">
           <li className="px-2 py-1 text-sm text-muted">Move to…</li>
           {next.map((s) => (
             <li key={s}>
@@ -409,7 +409,7 @@ function MoveMenu({ job, next, onMove }: { job: BoardJob; next: JobStatus[]; onM
                   close(true);
                   onMove(s);
                 }}
-                className="w-full rounded-md px-2 py-2 text-left font-semibold hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-accent"
+                className="w-full rounded-md px-2 py-2 text-left font-semibold hover:bg-stone-100 dark:hover:bg-stone-700 focus-visible:outline-2 focus-visible:outline-accent"
               >
                 {JOB_STATUS_LABELS[s]}
               </button>

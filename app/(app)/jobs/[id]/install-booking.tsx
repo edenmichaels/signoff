@@ -36,7 +36,7 @@ export function InstallBooking({
     });
 
   const booked = installDate ? (
-    <span className="rounded-full bg-sky-100 px-3 py-1 text-sm font-semibold text-sky-900">Install {longDayLabel(installDate)}</span>
+    <span className="rounded-full bg-sky-100 px-3 py-1 text-sm font-semibold text-sky-900 dark:bg-sky-950 dark:text-sky-200">Install {longDayLabel(installDate)}</span>
   ) : (
     <span className="text-sm text-muted">No install day booked yet</span>
   );

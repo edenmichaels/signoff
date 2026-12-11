@@ -11,7 +11,7 @@ import { MainNavLinks } from "./main-nav-links";
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="flex flex-1 flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
-      <header className="sticky top-0 z-10 border-b border-line bg-white">
+      <header className="sticky top-0 z-10 border-b border-line bg-surface">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2">
           <Link href="/jobs" className="font-heading text-xl font-bold">
             Sign<span className="text-accent">Off</span>

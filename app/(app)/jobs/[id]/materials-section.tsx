@@ -95,7 +95,7 @@ export async function MaterialsSection({
         ) : null}
       </p>
       {warnings.length ? (
-        <div role="note" aria-label="Material warnings" className="rounded-lg border-2 border-amber-500 bg-amber-50 p-3">
+        <div role="note" aria-label="Material warnings" className="rounded-lg border-2 border-amber-500 bg-amber-50 p-3 dark:bg-amber-950">
           <p className="flex items-center gap-1.5 font-semibold">
             Check these materials:
             <HelpTip label="these warnings">

@@ -77,7 +77,7 @@ export function LogoForm({ shopId, logoUrl }: { shopId: string; logoUrl: string 
         ) : null}
       </div>
       {message ? (
-        <p role="status" className={message.ok ? "text-green-800" : "text-red-700"}>
+        <p role="status" className={message.ok ? "text-green-800" : "text-danger"}>
           {message.text}
         </p>
       ) : null}

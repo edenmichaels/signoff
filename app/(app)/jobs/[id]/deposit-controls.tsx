@@ -23,7 +23,7 @@ export function DepositControls({ jobId, due, paid }: { jobId: string; due: stri
       <div className="flex flex-wrap items-center gap-2">
         {paid ? (
           <>
-            <span className="rounded-full bg-green-100 px-3 py-1 text-sm font-semibold text-green-900">
+            <span className="rounded-full bg-green-100 px-3 py-1 text-sm font-semibold text-green-900 dark:bg-green-950 dark:text-green-200">
               Deposit paid {paid.amount} on {paid.on}
             </span>
             <button type="button" className="btn-secondary" disabled={pending} onClick={() => {
@@ -36,7 +36,7 @@ export function DepositControls({ jobId, due, paid }: { jobId: string; due: stri
         ) : (
           <>
             <span className="inline-flex items-center gap-1.5">
-              <span className="rounded-full bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-900">Deposit due: {due}</span>
+              <span className="rounded-full bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-900 dark:bg-amber-950 dark:text-amber-200">Deposit due: {due}</span>
               <HelpTip label="deposit due">The quote total including tax, times the deposit % in your Settings.</HelpTip>
             </span>
             <span className="inline-flex items-center gap-1.5">

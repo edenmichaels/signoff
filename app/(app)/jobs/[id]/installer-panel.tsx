@@ -51,14 +51,14 @@ export function InstallerPanel({
             </a>
           ) : null}
         </div>
-        {proofUrl ? null : <p className="rounded-lg bg-stone-100 px-4 py-3 text-center font-semibold text-muted">No approved proof yet</p>}
+        {proofUrl ? null : <p className="rounded-lg bg-stone-100 px-4 py-3 text-center font-semibold text-muted dark:bg-stone-800">No approved proof yet</p>}
         {directions ? null : <p className="text-center text-muted">No site address for directions.</p>}
         {jobSheet}
       </section>
       {proofUrl || directions || tel || takePhoto ? (
         <nav
           aria-label="On-site actions"
-          className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 grid auto-cols-fr grid-flow-col gap-1 border-t border-line bg-white p-1 md:hidden"
+          className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 grid auto-cols-fr grid-flow-col gap-1 border-t border-line bg-surface p-1 md:hidden"
         >
           {proofUrl ? (
             <a href={proofUrl} target="_blank" rel="noopener noreferrer" className={`btn-primary ${cell}`}>

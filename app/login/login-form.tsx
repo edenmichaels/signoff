@@ -47,7 +47,7 @@ export function LoginForm({ next }: { next: string }) {
 
   if (status.kind === "sent") {
     return (
-      <div role="status" className="rounded-lg border border-line bg-white p-4">
+      <div role="status" className="rounded-lg border border-line bg-surface p-4">
         <p className="font-semibold">Check your email</p>
         <p className="text-muted">
           We sent a sign-in link to {status.email}. Open it on this device.

@@ -78,7 +78,7 @@ Item numbers in brackets are from BRAINSTORM.md. Left for later (need Eden): log
 - [x] B13. Job timeline on the job page, read-only from existing data (N2 first half).
 - [x] B14. "Measure up" site survey form on phones, saved into the job notes (2.6).
 - [x] B15. Empty-state line drawings in sign-shop style (1.8).
-- [ ] B16. Workshop dark mode with Light / Dark / Match my device (localStorage), customer page and PDFs stay light (1.10).
+- [x] B16. Workshop dark mode with Light / Dark / Match my device (localStorage), customer page and PDFs stay light (1.10).
 - [ ] B17. Offline read-only for installers: today's jobs cached by a service worker with an "Offline" bar (2.3).
 - [x] B18. Quote from a photo: estimate a sign size from a site photo and one known width, clearly labelled as an estimate (N13).
 

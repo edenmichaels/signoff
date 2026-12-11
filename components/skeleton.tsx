@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 /** A grey placeholder block with a gentle pulse. Size it with className (h-*, w-*). */
 export function SkeletonBlock({ className = "" }: { className?: string }) {
-  return <div aria-hidden="true" className={`animate-pulse rounded-lg bg-stone-200 motion-reduce:animate-none ${className}`} />;
+  return <div aria-hidden="true" className={`animate-pulse rounded-lg bg-stone-200 dark:bg-stone-700 motion-reduce:animate-none ${className}`} />;
 }
 
 /** Wraps a loading layout: announces "Loading…" to screen readers once, hides the grey blocks from them. */

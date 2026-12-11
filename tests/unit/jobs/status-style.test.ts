@@ -24,8 +24,15 @@ describe("job status colours", () => {
     }
   });
 
+  it("uses light text on a dark background in dark mode", () => {
+    for (const s of JOB_STATUSES) {
+      expect(JOB_STATUS_PILL[s]).toMatch(/dark:text-\w+-200\b/);
+      expect(JOB_STATUS_PILL[s]).toMatch(/dark:bg-\w+-(800|950)\b/);
+    }
+  });
+
   it("builds the full pill class", () => {
-    expect(statusPillClass("quoted")).toBe("rounded-full border px-3 py-1 text-sm font-semibold border-sky-300 bg-sky-100 text-sky-900");
+    expect(statusPillClass("quoted")).toBe("rounded-full border px-3 py-1 text-sm font-semibold border-sky-300 bg-sky-100 text-sky-900 dark:border-sky-800 dark:bg-sky-950 dark:text-sky-200");
   });
 });
 

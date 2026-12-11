@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* Workshop dark mode (BRAINSTORM 1.10): `.dark` on <html>, set before first paint by app/layout.tsx.
+   `.theme-light` keeps the light tokens inside it: customer approval page, artwork areas, the always-dark TV board. */
+@custom-variant dark (&:where(.dark, .dark *):not(:where(.theme-light, .theme-light *)));
+
 /* SignOff design tokens: off-white background, near-black text, one safety-orange accent. */
 @theme {
   --color-paper: #fafaf7;
@@ -9,12 +13,60 @@
   --color-accent: #c2410c;
   --color-accent-dark: #9a3412;
   --color-danger: #b91c1c;
+  --color-surface: #ffffff;
+  --color-on-accent: #ffffff;
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-heading: var(--font-space-grotesk), var(--font-inter), system-ui, sans-serif;
 }
 
 @utility text-muted {
   color: var(--color-muted);
+}
+
+/* Dark: ink-dark surfaces, paper-coloured text. Accent is a lighter orange so it passes AA as text
+   on dark (#fb923c: 7.7:1 on paper, 6.7:1 on surface), with dark text on orange buttons (7.7:1).
+   Muted #a8a29e: 7:1 on paper, 6.1:1 on surface. Danger #f87171: 5.5:1 on surface. */
+.dark {
+  color-scheme: dark;
+  --color-paper: #1c1917;
+  --color-surface: #292524;
+  --color-ink: #f5f5f4;
+  --color-muted: #a8a29e;
+  --color-line: #57534e;
+  --color-accent: #fb923c;
+  --color-accent-dark: #fdba74;
+  --color-on-accent: #1c1917;
+  --color-danger: #f87171;
+}
+
+.theme-light {
+  color-scheme: light;
+  --color-paper: #fafaf7;
+  --color-surface: #ffffff;
+  --color-ink: #1c1917;
+  --color-muted: #57534e;
+  --color-line: #d6d3d1;
+  --color-accent: #c2410c;
+  --color-accent-dark: #9a3412;
+  --color-on-accent: #ffffff;
+  --color-danger: #b91c1c;
+}
+
+/* Shared components/help.tsx and components/form.tsx keep their light classes; map them for dark here. */
+.dark .bg-white:not(:where(.theme-light, .theme-light *)) {
+  background-color: var(--color-surface);
+}
+.dark .bg-sky-50:not(:where(.theme-light *)) {
+  background-color: var(--color-sky-950);
+}
+.dark .border-sky-200:not(:where(.theme-light *)) {
+  border-color: var(--color-sky-800);
+}
+.dark .hover\:bg-sky-100:hover:not(:where(.theme-light *)) {
+  background-color: var(--color-sky-900);
+}
+.dark .text-green-800:not(:where(.theme-light *)) {
+  color: var(--color-green-300);
 }
 
 body {
@@ -26,22 +78,22 @@ body {
 /* Every button and field is at least 44px tall so it's easy to hit on a shop-floor tablet. */
 @layer components {
   .btn-primary {
-    @apply inline-flex min-h-11 items-center justify-center rounded-lg bg-accent px-5 font-semibold text-white hover:bg-accent-dark focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60;
+    @apply inline-flex min-h-11 items-center justify-center rounded-lg bg-accent px-5 font-semibold text-on-accent hover:bg-accent-dark focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60;
   }
   .btn-secondary {
-    @apply inline-flex min-h-11 items-center justify-center rounded-lg border border-line bg-white px-4 font-semibold text-ink hover:bg-stone-100 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent;
+    @apply inline-flex min-h-11 items-center justify-center rounded-lg border border-line bg-surface px-4 font-semibold text-ink hover:bg-stone-100 dark:hover:bg-stone-700 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent;
   }
   .field {
-    @apply min-h-11 rounded-lg border border-line bg-white px-3 text-base text-ink focus:border-accent focus:outline-2 focus:outline-accent;
+    @apply min-h-11 rounded-lg border border-line bg-surface px-3 text-base text-ink focus:border-accent focus:outline-2 focus:outline-accent;
   }
 }
 
 @layer components {
   .nav-link {
-    @apply inline-flex min-h-11 items-center rounded-lg px-3 font-semibold hover:bg-stone-100 focus-visible:outline-3 focus-visible:outline-accent;
+    @apply inline-flex min-h-11 items-center rounded-lg px-3 font-semibold hover:bg-stone-100 focus-visible:outline-3 focus-visible:outline-accent dark:hover:bg-stone-700;
   }
   .card {
-    @apply rounded-xl border border-line bg-white p-4;
+    @apply rounded-xl border border-line bg-surface p-4;
   }
   .page {
     @apply mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6;

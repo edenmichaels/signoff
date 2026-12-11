@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { HintBar } from "@/components/help";
+import { ThemeChoicePicker } from "@/components/theme-choice";
 import { requireShop } from "@/lib/data/session";
 import { GLOSSARY } from "@/lib/help/glossary";
 import { JOB_STATUS_LABELS, type JobStatus } from "@/lib/jobs/status";
@@ -52,7 +53,7 @@ export default async function HelpPage() {
               <div className="flex flex-col gap-1">
                 <p className="flex flex-wrap items-center gap-2 font-semibold">
                   {s.title}
-                  {s.status ? <span className="rounded-full bg-stone-200 px-3 py-0.5 text-sm">{JOB_STATUS_LABELS[s.status]}</span> : null}
+                  {s.status ? <span className="rounded-full bg-stone-200 px-3 py-0.5 text-sm dark:bg-stone-700">{JOB_STATUS_LABELS[s.status]}</span> : null}
                 </p>
                 <p>{s.what}</p>
                 <p className="text-sm text-muted">Usually: {s.who}</p>
@@ -82,6 +83,15 @@ export default async function HelpPage() {
         </h2>
         <p>Hid a blue intro bar with ×? This brings every one back on all pages.</p>
         <PageTipsButton />
+      </section>
+
+      <section aria-labelledby="look-h" className="flex flex-col gap-2">
+        <h2 id="look-h" className="font-heading text-xl font-bold">
+          Light or dark
+        </h2>
+        <div className="card">
+          <ThemeChoicePicker />
+        </div>
       </section>
     </main>
   );

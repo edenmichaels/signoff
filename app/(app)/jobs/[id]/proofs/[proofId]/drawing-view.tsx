@@ -51,7 +51,7 @@ export default function DrawingView({
   return (
     <div
       ref={box}
-      className="w-full overflow-hidden rounded-lg border border-line bg-white print:bg-none!"
+      className="w-full overflow-hidden rounded-lg border border-line bg-white theme-light print:bg-none!"
       style={gridPx >= 4 ? matGrid(`${gridPx}px`, `${x % gridPx}px ${y % gridPx}px`) : undefined}
       aria-label="Drawing preview"
     >

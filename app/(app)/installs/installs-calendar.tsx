@@ -106,7 +106,7 @@ export function InstallsCalendar({
         type="button"
         onClick={() => book(pickedJob, date)}
         aria-label={`Book ${pickedJob.jobNumber} on ${longDayLabel(date)}`}
-        className="min-h-11 rounded-lg border-2 border-dashed border-accent bg-white px-2 text-sm font-semibold text-accent-dark hover:bg-orange-50"
+        className="min-h-11 rounded-lg border-2 border-dashed border-accent bg-surface px-2 text-sm font-semibold text-accent-dark hover:bg-orange-50 dark:hover:bg-orange-950"
       >
         Book here
       </button>
@@ -114,7 +114,7 @@ export function InstallsCalendar({
 
   const dayClass = (date: string, inMonth: boolean) =>
     `flex flex-col gap-1.5 rounded-xl border p-2 ${dragging ? "border-dashed border-accent" : "border-line"} ${
-      inMonth ? "bg-white" : "bg-stone-100"
+      inMonth ? "bg-surface" : "bg-stone-100 dark:bg-stone-950"
     } ${date === today ? "ring-2 ring-ink" : ""}`;
 
   const onDay = (date: string) => optimisticJobs.filter((j) => j.installDate === date);
@@ -123,7 +123,7 @@ export function InstallsCalendar({
   return (
     <div className="flex flex-col gap-4">
       {message ? (
-        <p role="alert" className="rounded-lg border border-danger bg-white px-3 py-2 font-semibold text-danger">
+        <p role="alert" className="rounded-lg border border-danger bg-surface px-3 py-2 font-semibold text-danger">
           {message}
         </p>
       ) : null}
@@ -131,7 +131,7 @@ export function InstallsCalendar({
       {pickedJob ? (
         <div
           role="status"
-          className="sticky top-2 z-10 flex flex-wrap items-center gap-2 rounded-xl border-2 border-accent bg-white px-3 py-2 shadow-sm"
+          className="sticky top-2 z-10 flex flex-wrap items-center gap-2 rounded-xl border-2 border-accent bg-surface px-3 py-2 shadow-sm"
         >
           <p className="flex-1 font-semibold">
             Pick a day for {pickedJob.jobNumber} {pickedJob.title}: press &ldquo;Book here&rdquo; on the day.
@@ -208,7 +208,7 @@ export function InstallsCalendar({
       {canBook ? (
         <section
           aria-labelledby="unbooked-h"
-          className={`flex flex-col gap-2 rounded-xl border p-3 ${dragging ? "border-dashed border-accent" : "border-line"} bg-stone-100`}
+          className={`flex flex-col gap-2 rounded-xl border p-3 ${dragging ? "border-dashed border-accent" : "border-line"} bg-stone-100 dark:bg-stone-950`}
           {...dropProps(null)}
         >
           <h2 id="unbooked-h" className="font-heading text-lg font-bold">
@@ -253,7 +253,7 @@ function JobChip({
       }}
       onDragEnd={onDragEnd}
       aria-label={`${job.jobNumber} ${job.title}`}
-      className={`flex min-w-0 flex-col gap-1 rounded-lg bg-white p-2 ${compact ? "w-full" : "w-full sm:w-64"} ${
+      className={`flex min-w-0 flex-col gap-1 rounded-lg bg-surface p-2 ${compact ? "w-full" : "w-full sm:w-64"} ${
         job.mine || picked ? "border-2 border-ink" : "border border-line"
       } ${picked ? "outline-3 outline-offset-1 outline-accent" : ""} ${canBook ? "cursor-grab active:cursor-grabbing" : ""}`}
     >
@@ -264,7 +264,7 @@ function JobChip({
           {compact ? null : <span className="text-sm text-muted">{job.customerName}</span>}
         </Link>
         {job.initials ? (
-          <span title={who} className="shrink-0 rounded-full bg-stone-200 px-1.5 py-0.5 text-xs font-bold text-ink">
+          <span title={who} className="shrink-0 rounded-full bg-stone-200 px-1.5 py-0.5 text-xs font-bold text-ink dark:bg-stone-700">
             <span aria-hidden="true">{job.initials}</span>
             <span className="sr-only">{who}</span>
           </span>
@@ -272,14 +272,14 @@ function JobChip({
           <span className="shrink-0 text-xs text-muted">No installer</span>
         )}
       </div>
-      {job.mine ? <span className="self-start rounded-full bg-ink px-2 text-xs font-bold text-white">Yours</span> : null}
+      {job.mine ? <span className="self-start rounded-full bg-ink px-2 text-xs font-bold text-paper">Yours</span> : null}
       {canBook ? (
         <button
           type="button"
           onClick={onPick}
           aria-pressed={picked}
           aria-label={picked ? `Cancel moving ${job.jobNumber}` : `${job.installDate ? "Move" : "Book"} ${job.jobNumber} to a day`}
-          className="min-h-9 self-start rounded-md border border-line px-2 text-sm font-semibold hover:bg-stone-100"
+          className="min-h-9 self-start rounded-md border border-line px-2 text-sm font-semibold hover:bg-stone-100 dark:hover:bg-stone-700"
         >
           {picked ? "Cancel" : job.installDate ? "Move" : "Book"}
         </button>

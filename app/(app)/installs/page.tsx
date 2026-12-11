@@ -110,7 +110,7 @@ export default async function InstallsPage({ searchParams }: PageProps<"/install
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 px-4 py-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="page-title">Installs</h1>
-        <nav aria-label="Calendar view" className="flex gap-1 rounded-lg border border-line bg-white p-1">
+        <nav aria-label="Calendar view" className="flex gap-1 rounded-lg border border-line bg-surface p-1">
           {(
             [
               ["week", "Week", weekHref],
@@ -122,7 +122,7 @@ export default async function InstallsPage({ searchParams }: PageProps<"/install
               href={href}
               aria-current={view === key ? "page" : undefined}
               className={`inline-flex min-h-10 items-center rounded-md px-4 font-semibold ${
-                view === key ? "bg-ink text-white" : "hover:bg-stone-100"
+                view === key ? "bg-ink text-paper" : "hover:bg-stone-100 dark:hover:bg-stone-700"
               }`}
             >
               {label}

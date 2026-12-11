@@ -16,7 +16,7 @@ export function NeedsChasing({ rows }: { rows: ChaseRow[] }) {
         </h2>
         <HelpTip label="Needs chasing">Quotes unanswered {QUOTED_CHASE_DAYS}+ days and proofs unanswered {PROOF_CHASE_DAYS}+ days. Call or email the customer.</HelpTip>
       </div>
-      <ul className="flex flex-col divide-y divide-stone-200">
+      <ul className="flex flex-col divide-y divide-stone-200 dark:divide-stone-700">
         {rows.slice(0, MAX_ROWS).map((r) => (
           <li key={r.jobId}>
             <Link href={`/jobs/${r.jobId}`} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-2 hover:underline">

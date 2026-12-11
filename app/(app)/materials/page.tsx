@@ -81,7 +81,7 @@ export default async function MaterialsPage({ searchParams }: PageProps<"/materi
             href={href({ category: c.id })}
             aria-current={c.id === categoryId ? "page" : undefined}
             className={`rounded-full border px-3 py-1 text-sm font-semibold ${
-              c.id === categoryId ? "border-accent bg-accent text-white" : "border-line bg-white hover:border-accent"
+              c.id === categoryId ? "border-accent bg-accent text-on-accent" : "border-line bg-surface hover:border-accent"
             }`}
           >
             {c.name}

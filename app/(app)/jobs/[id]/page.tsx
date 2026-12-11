@@ -346,7 +346,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
                       ? `${Math.round(p.artwork_width_mm)} × ${Math.round(p.artwork_height_mm)} mm`
                       : "Size not set yet: open to finish"}
                   </span>
-                  <span className="rounded-full bg-stone-200 px-3 py-1 text-sm font-semibold">
+                  <span className="rounded-full bg-stone-200 px-3 py-1 text-sm font-semibold dark:bg-stone-700">
                     {PROOF_STATUS_LABELS[p.status]}
                     {p.locked ? " (locked)" : ""}
                   </span>

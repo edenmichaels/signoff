@@ -62,7 +62,7 @@ export default function MockupEditor({
   }
 
   return (
-    <div ref={box} className="w-full overflow-hidden rounded-lg border border-line bg-stone-200 print:bg-none!" style={matGrid("10mm")}>
+    <div ref={box} className="w-full overflow-hidden rounded-lg border border-line bg-stone-200 theme-light print:bg-none!" style={matGrid("10mm")}>
       <Stage width={stageW} height={stageH}>
         <Layer>
           {photo ? <KImage image={photo} width={stageW} height={stageH} listening={false} /> : null}

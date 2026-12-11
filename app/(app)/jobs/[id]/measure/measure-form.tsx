@@ -194,7 +194,7 @@ export function MeasureForm({ jobId, units }: { jobId: string; units: Units }) {
       ) : null}
 
       {/* Stays in reach of the thumb above the phone's bottom menu while scrolling. */}
-      <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] flex flex-col gap-2 rounded-xl border border-line bg-white p-2 shadow-lg md:bottom-2">
+      <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] flex flex-col gap-2 rounded-xl border border-line bg-surface p-2 shadow-lg md:bottom-2">
         {message ? (
           <p role="alert" className="rounded-lg border border-danger px-3 py-2 font-semibold text-danger">
             {message}
@@ -233,7 +233,7 @@ function ChoiceGroup({
             <label
               key={o}
               className={`flex min-h-12 cursor-pointer items-center justify-center gap-1.5 rounded-lg border-2 px-3 text-base has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${
-                picked ? "border-ink bg-stone-100 font-bold" : "border-line bg-white font-semibold"
+                picked ? "border-ink bg-stone-100 font-bold dark:bg-stone-700" : "border-line bg-surface font-semibold"
               }`}
             >
               <input

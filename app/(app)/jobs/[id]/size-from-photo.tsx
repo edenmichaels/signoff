@@ -201,7 +201,7 @@ export function SizeFromPhoto() {
                   {[...REFERENCE_PRESETS.map((p) => ({ id: p.id as string, text: `${p.label} ${p.mm} mm` })), { id: "custom", text: "Custom width" }].map((o) => (
                     <label
                       key={o.id}
-                      className="btn-secondary cursor-pointer gap-2 has-checked:border-ink has-checked:bg-stone-100 has-focus-visible:outline-3 has-focus-visible:outline-accent"
+                      className="btn-secondary cursor-pointer gap-2 has-checked:border-ink has-checked:bg-stone-100 dark:has-checked:bg-stone-700 has-focus-visible:outline-3 has-focus-visible:outline-accent"
                     >
                       <input type="radio" name="size-photo-ref" value={o.id} checked={preset === o.id} onChange={() => setPreset(o.id)} className="size-4 accent-ink" />
                       {o.text}

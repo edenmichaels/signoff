@@ -9,7 +9,7 @@ export function JobSteps({ status, help }: { status: JobStatus; help?: ReactNode
   if (progress.cancelled) {
     return (
       <div className="flex flex-wrap items-center gap-2">
-        <p className="inline-flex items-center gap-2 rounded-lg border border-red-300 bg-red-50 px-3 py-2 font-semibold text-red-900">
+        <p className="inline-flex items-center gap-2 rounded-lg border border-red-300 bg-red-50 px-3 py-2 font-semibold text-red-900 dark:border-red-800 dark:bg-red-950 dark:text-red-200">
           <CircleX size={20} aria-hidden />
           Cancelled
         </p>
@@ -24,7 +24,7 @@ export function JobSteps({ status, help }: { status: JobStatus; help?: ReactNode
           {progressSummary(status)}
           {help}
         </p>
-        <div className="h-1.5 overflow-hidden rounded-full bg-stone-200" aria-hidden>
+        <div className="h-1.5 overflow-hidden rounded-full bg-stone-200 dark:bg-stone-700" aria-hidden>
           <div className="h-full rounded-full bg-accent" style={{ width: `${(progress.current / progress.total) * 100}%` }} />
         </div>
       </div>
@@ -42,10 +42,10 @@ export function JobSteps({ status, help }: { status: JobStatus; help?: ReactNode
               <span
                 className={`relative flex size-8 items-center justify-center rounded-full border-2 font-semibold tabular-nums ${
                   s.state === "done"
-                    ? "border-ink bg-ink text-white"
+                    ? "border-ink bg-ink text-paper"
                     : s.state === "current"
-                      ? "border-accent bg-accent text-white"
-                      : "border-line bg-white text-muted"
+                      ? "border-accent bg-accent text-on-accent"
+                      : "border-line bg-surface text-muted"
                 }`}
                 aria-hidden
               >

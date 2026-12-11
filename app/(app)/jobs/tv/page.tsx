@@ -41,7 +41,7 @@ export default async function JobsTvPage() {
   );
 
   return (
-    <main className="flex flex-1 flex-col gap-6 bg-ink px-6 py-6 text-paper">
+    <main className="theme-light flex flex-1 flex-col gap-6 bg-ink px-6 py-6 text-paper">
       <AutoRefresh />
       <div className="flex flex-wrap items-baseline justify-between gap-4">
         <h1 className="font-heading text-5xl font-bold">Workshop board</h1>

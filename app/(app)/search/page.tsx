@@ -53,7 +53,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
               <ul className="card flex flex-col p-0">
                 {group.items.map((item) => (
                   <li key={item.id} className="border-b border-line last:border-b-0">
-                    <Link href={item.href} className="flex min-h-11 flex-col justify-center px-4 py-2 hover:bg-stone-100 focus-visible:outline-3 focus-visible:outline-accent">
+                    <Link href={item.href} className="flex min-h-11 flex-col justify-center px-4 py-2 hover:bg-stone-100 dark:hover:bg-stone-700 focus-visible:outline-3 focus-visible:outline-accent">
                       <span className="font-semibold">{item.title}</span>
                       {item.detail ? <span className="text-sm text-muted">{item.detail}</span> : null}
                     </Link>

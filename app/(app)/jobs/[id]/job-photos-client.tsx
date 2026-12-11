@@ -85,7 +85,7 @@ export function PhotoCamera({ jobId, shopId, firstPhoto }: { jobId: string; shop
           {PHOTO_STAGES.map((s) => (
             <label
               key={s}
-              className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-line bg-white px-3 font-semibold has-checked:border-2 has-checked:border-ink has-checked:bg-stone-100 has-focus-visible:outline-3 has-focus-visible:outline-accent"
+              className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-line bg-surface px-3 font-semibold has-checked:border-2 has-checked:border-ink has-checked:bg-stone-100 dark:has-checked:bg-stone-700 has-focus-visible:outline-3 has-focus-visible:outline-accent"
             >
               <input type="radio" name="photo-stage" value={s} checked={stage === s} onChange={() => setStage(s)} className="size-4 accent-ink" />
               {PHOTO_STAGE_LABELS[s]}
@@ -145,7 +145,7 @@ export function PhotoGrid({ jobId, photos, canDelete }: { jobId: string; photos:
           <li key={p.id}>
             <button
               type="button"
-              className="flex w-full flex-col overflow-hidden rounded-lg border border-line bg-white text-left hover:border-accent focus-visible:outline-3 focus-visible:outline-accent"
+              className="flex w-full flex-col overflow-hidden rounded-lg border border-line bg-surface text-left hover:border-accent focus-visible:outline-3 focus-visible:outline-accent"
               onClick={() => {
                 setError(null);
                 setOpenId(p.id);
@@ -165,7 +165,7 @@ export function PhotoGrid({ jobId, photos, canDelete }: { jobId: string; photos:
         ref={dialog}
         aria-label={open ? `${open.stage} photo` : "Photo"}
         onClose={() => setOpenId(null)}
-        className="m-auto max-h-[95dvh] w-[min(64rem,95vw)] rounded-xl border border-line bg-white p-3 text-ink backdrop:bg-black/70"
+        className="m-auto max-h-[95dvh] w-[min(64rem,95vw)] rounded-xl border border-line bg-surface p-3 text-ink backdrop:bg-black/70"
       >
         {open ? (
           <div className="flex flex-col gap-3">
