@@ -29,7 +29,7 @@ const cases: [string, Partial<OfflineRequestInfo>, OfflineRequestKind][] = [
   ["not a uuid", { url: `${ORIGIN}/jobs/123` }, "ignore"],
   ["customer approval page", { url: `${ORIGIN}/a/some-token` }, "ignore"],
   ["api route", { url: `${ORIGIN}/api/cron/reminders` }, "ignore"],
-  ["auth callback", { url: `${ORIGIN}/auth/callback?code=x` }, "ignore"],
+  ["auth callback clears (new sign-in on this device)", { url: `${ORIGIN}/auth/callback?code=x` }, "clear"],
   ["customers page", { url: `${ORIGIN}/customers` }, "ignore"],
   ["login page clears", { url: `${ORIGIN}/login` }, "clear"],
   ["login with next clears", { url: `${ORIGIN}/login?next=%2Fjobs` }, "clear"],

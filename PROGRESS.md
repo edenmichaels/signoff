@@ -85,7 +85,15 @@ Live at https://signoff-sq88.vercel.app. Eden signed in there with an email link
 - Job page "Next step" strip, owners' "Get started" checklist on the jobs board, and a Help page (menu → Help) with how a job flows and a glossary.
 - Research behind it: `research/ux/UX-AUDIT.md` and `research/ux/notes-help-patterns.md`. No database changes, no prices or maths changed.
 - Round 2 (2026-12-11): the menu marks the page you're on; friendly "Something went wrong" and "We couldn't find that page" pages; "Are you sure?" before removing an order line, turning off a customer link, cancelling an invite, removing a team member or undoing a deposit; each job status has its own colour; red "Overdue" / amber "Due soon" badges on the board and job page; a quote check that warns about a $0 labour rate or 0% markup and shows markup as a % of the price.
-- Tests: 344 unit tests. Not clicked through in a browser yet.
+- Research extras (2026-12-11): Repeat this job, delivery docket PDF, starter material list, customer/job CSV downloads, materials quoted vs ordered.
+- Design round (2026-12-11, from `research/ux/BRAINSTORM.md`, Eden approved icons, install booking and photos):
+  - Look: Lucide icons; phone bottom tab bar; job page step bar and summary tiles (Call/Email/Maps); board cards with coloured edges, badges, a "today" line and column totals; sign-shop empty-state drawings; loading skeletons; workshop dark mode (Settings/Help → Appearance); placeholder tick favicon.
+  - New pages: owner Dashboard, Installs week/month calendar, Search (Ctrl+K), workshop TV board (/jobs/tv), Measure up survey.
+  - Job page: install day booking, install photos from the camera, customer signs off on site (added to the approval record PDF), job timeline, Size from a photo, one-thumb installer bar.
+  - Proofs: "Text it" button (opens the phone's own SMS app), cutting-mat grid.
+  - Monday 7 am what's-on email to owners (needs RESEND_API_KEY live); offline read-only job pages for installers.
+  - Database: two new migrations (20261216000000_install_booking, 20261216000100_job_photos) need `npm run db:push`.
+- Tests: 582 unit tests; `npm run build` passes. Not clicked through in a browser yet.
 
 ## Fixes
 - 2026-12-07: Creating a shop looped back to the set-up page on the live site. Cause: hosted Supabase doesn't let the app reach new tables until they're explicitly granted (local test copies did). Fixed with migration `20261207000000_grant_api_access.sql`, and local Supabase now has `auto_expose_new_tables: false` so tests catch this in future. Each looped attempt created an extra empty shop.

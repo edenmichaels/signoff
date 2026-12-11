@@ -43,7 +43,7 @@ export function classifyRequest({ method, url, origin, mode }: OfflineRequestInf
     return "ignore";
   }
   if (parsed.origin !== origin) return "ignore";
-  if (parsed.pathname === "/login" || parsed.pathname.startsWith("/login/")) return "clear";
+  if (parsed.pathname === "/login" || parsed.pathname.startsWith("/login/") || parsed.pathname.startsWith("/auth/callback")) return "clear";
   if (method !== "GET") return "ignore";
   if (parsed.pathname.startsWith("/_next/static/")) return "static";
   if (mode === "navigate" && isCacheablePagePath(parsed.pathname)) return "page";

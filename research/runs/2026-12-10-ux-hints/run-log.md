@@ -27,3 +27,4 @@ Eden asked (in chat) for UI/ergonomics research and help in the app: hint bars, 
 - 05:52 R14 done: starter material list download (25 generic AU materials, placeholder supplier).
 - 05:52 R15+R16 done: customers and jobs CSV downloads (formula-injection guard).
 - 05:52 R17 done: materials quoted vs ordered on the job page.
+- 12:42 Design round B1-B18 done. Security review fixes: photos/sign-off RLS limited to jobs the user can see (can_see_job), storage paths checked per job, bucket limited to 10 MB JPEG/PNG, unique photo paths, offline cache cleared on /auth/callback. Final: 75 files / 582 tests, typecheck, lint and npm run build pass.
