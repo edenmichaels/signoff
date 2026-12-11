@@ -92,7 +92,7 @@ Live at https://signoff-sq88.vercel.app. Eden signed in there with an email link
   - Job page: install day booking, install photos from the camera, customer signs off on site (added to the approval record PDF), job timeline, Size from a photo, one-thumb installer bar.
   - Proofs: "Text it" button (opens the phone's own SMS app), cutting-mat grid.
   - Monday 7 am what's-on email to owners (needs RESEND_API_KEY live); offline read-only job pages for installers.
-  - Database: two new migrations (20261216000000_install_booking, 20261216000100_job_photos) need `npm run db:push`.
+  - Database: two new migrations (20261216000000_install_booking, 20261216000100_job_photos) applied to the live database on 2026-12-11 (Eden approved in chat).
 - Tests: 582 unit tests; `npm run build` passes. Not clicked through in a browser yet.
 
 ## Fixes
