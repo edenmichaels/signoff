@@ -81,3 +81,27 @@ test("find acrylic suppliers near a postcode, star one and it becomes a favourit
   await page.getByRole("button", { name: "Search" }).click();
   await expect(page.getByText("Couldn't find postcode 9999.")).toBeVisible();
 });
+
+test("paste a business from Google Maps and it fills in a new favourite supplier", async ({ page }) => {
+  await signInNewUser(page, "paster");
+  await createShopThroughUi(page, "Demo Signs");
+  await page.goto("/materials/suppliers/find");
+  const paste = page.getByRole("form", { name: "Paste from Google Maps" });
+  await paste.getByRole("button", { name: "Fill in a new supplier" }).click();
+  await expect(paste.getByText("Paste a Google Maps link or the business details first.")).toBeVisible();
+
+  await paste
+    .getByLabel("Link or details")
+    .fill("Brisbane Acrylics\n4.6\n(38)\nPlastic fabrication service\n12 Example St, Newstead QLD 4006\nbrisbaneacrylics.com.au\n(07) 3252 1234");
+  await paste.getByRole("button", { name: "Fill in a new supplier" }).click();
+  await page.waitForURL(/\/materials\/suppliers\/new\?/);
+  await expect(page.getByText("Filled in from Google Maps.")).toBeVisible();
+  await expect(page.getByLabel("Supplier name")).toHaveValue("Brisbane Acrylics");
+  await expect(page.getByLabel("Phone")).toHaveValue("(07) 3252 1234");
+  await expect(page.getByLabel("Website")).toHaveValue("https://brisbaneacrylics.com.au");
+  await expect(page.getByLabel("Address")).toHaveValue("12 Example St, Newstead QLD 4006");
+  await page.getByLabel("Orders email").fill("sales@brisbaneacrylics.test");
+  await page.getByRole("button", { name: "Add supplier" }).click();
+  await page.waitForURL(/\/materials\/suppliers$/);
+  await expect(page.getByRole("button", { name: "Unstar Brisbane Acrylics" })).toBeVisible();
+});

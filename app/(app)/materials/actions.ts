@@ -7,6 +7,7 @@ import type { FormState } from "@/components/form";
 import { friendlyDbError, parseForm } from "@/lib/data/action-helpers";
 import { fieldErrors, formToObject } from "@/lib/forms";
 import { finderSchema, googleMapsUrl, type FoundSupplier } from "@/lib/suppliers/finder";
+import { nameFromPlaceUrl, parseGoogleMapsPaste } from "@/lib/suppliers/google-paste";
 import { findNearbySuppliers } from "@/lib/suppliers/osm";
 import { requireShop } from "@/lib/data/session";
 import { productFromRow, supplierFromRow } from "@/lib/materials/csv";
@@ -24,10 +25,10 @@ export async function createSupplier(_prev: FormState, form: FormData): Promise<
   const parsed = parseForm(supplierSchema, form);
   if (parsed.error) return parsed.error;
   const { shopId, supabase } = await officeContext();
-  const fromMap = Boolean(parsed.data.osm_id);
+  const fromMap = Boolean(parsed.data.osm_id) || form.get("favourite") === "on";
   const { error } = await supabase
     .from("suppliers")
-    .insert({ ...parsed.data, shop_id: shopId, source: fromMap ? "directory" : "manual", favourite: fromMap });
+    .insert({ ...parsed.data, shop_id: shopId, source: parsed.data.osm_id ? "directory" : "manual", favourite: fromMap });
   if (error) return { ok: false, message: friendlyDbError(error.message), values: Object.fromEntries(form) as never };
   revalidatePath("/materials", "layout");
   redirect("/materials/suppliers");
@@ -163,4 +164,46 @@ export async function findSuppliers(_prev: FinderState, form: FormData): Promise
     googleUrl,
     results: found.results.map((r) => ({ ...r, saved: osmIds.has(r.osmId) || names.has(r.name.toLowerCase()) })),
   };
+}
+
+/** Opens a maps.app.goo.gl short link just far enough to read the place name from where it points. */
+async function nameFromShortLink(link: string): Promise<string | null> {
+  let url = link;
+  for (let i = 0; i < 3; i++) {
+    const host = new URL(url).hostname;
+    if (!/^(maps\.app\.goo\.gl|goo\.gl|g\.co|(www\.)?google\.[a-z.]+)$/i.test(host)) return null;
+    const res = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(6_000), cache: "no-store" });
+    const next = res.headers.get("location");
+    if (!next) return null;
+    url = new URL(next, url).toString();
+    const name = nameFromPlaceUrl(url);
+    if (name) return name;
+  }
+  return null;
+}
+
+export type PasteState = { message?: string; text?: string };
+
+/** Fills in a new supplier from text or a link copied out of Google Maps. */
+export async function pasteFromGoogle(_prev: PasteState, form: FormData): Promise<PasteState> {
+  await officeContext();
+  const text = String(form.get("pasted") ?? "").slice(0, 5000);
+  if (!text.trim()) return { message: "Paste a Google Maps link or the business details first." };
+  const found = parseGoogleMapsPaste(text);
+  if (!found.name && found.shortLink) {
+    try {
+      found.name = await nameFromShortLink(found.shortLink);
+    } catch {
+      // Fall through to the message below.
+    }
+  }
+  if (!found.name && !found.phone && !found.address) {
+    return { text, message: "Couldn't find any business details in that. Try copying the name, address and phone from the business panel too." };
+  }
+  const q = new URLSearchParams({ from: "google" });
+  for (const k of ["name", "phone", "email", "website", "address"] as const) {
+    const v = found[k];
+    if (v) q.set(k, v.slice(0, 500));
+  }
+  redirect(`/materials/suppliers/new?${q}`);
 }

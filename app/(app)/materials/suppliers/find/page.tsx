@@ -5,8 +5,11 @@ import { redirect } from "next/navigation";
 import { requireShop } from "@/lib/data/session";
 import { can } from "@/lib/shops/roles";
 import { FinderForm } from "./finder-form";
+import { PasteForm } from "./paste-form";
 
 export const metadata: Metadata = { title: "Find suppliers nearby" };
+// Map searches can take a while when the free servers are busy.
+export const maxDuration = 60;
 
 export default async function FindSuppliersPage() {
   const { active } = await requireShop();
@@ -23,6 +26,7 @@ export default async function FindSuppliersPage() {
         search in Google Maps too.
       </HintBar>
       <FinderForm defaultPostcode={postcode} />
+      <PasteForm />
     </main>
   );
 }

@@ -27,13 +27,23 @@ export default async function NewSupplierPage({ searchParams }: PageProps<"/mate
       </Link>
       <h1 className="page-title">Add supplier</h1>
       <HintBar id="supplier-form">A place you buy from. Orders for its products are emailed or phoned through to these details.</HintBar>
+      {sp.from === "google" ? (
+        <p className="card">
+          Filled in from Google Maps. Check the details and <strong>add their orders email</strong> (it&apos;s usually on their
+          website). This supplier will be starred as a favourite.
+        </p>
+      ) : null}
       {prefill.osm_id ? (
         <p className="card">
           Check the details from the map. <strong>Add their orders email</strong> if it&apos;s missing (it&apos;s usually on their
           website). This supplier will be starred as a favourite.
         </p>
       ) : null}
-      <SupplierForm action={createSupplier} submitLabel="Add supplier" prefill={prefill} />
+      <SupplierForm
+        action={createSupplier}
+        submitLabel="Add supplier"
+        prefill={sp.from === "google" ? { ...prefill, favourite: "on" } : prefill}
+      />
     </main>
   );
 }
