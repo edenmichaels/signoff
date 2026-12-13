@@ -70,29 +70,34 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
   const { id } = await params;
   const { active } = await requireShop();
   const supabase = await createClient();
-  const { data: job } = await supabase
-    .from("jobs")
-    .select("*, customer:customers(id, name, contact_name, phone, email), site:sites(address, notes)")
-    .eq("id", id)
-    .maybeSingle();
+  const editable = can.createJobs(active.role);
+  const officeView = can.manageQuotes(active.role);
+  // None of these depend on each other, so they load at the same time instead of one after another.
+  const [{ data: job }, { data: proofs }, { data: events }, options, signoff, quoteTotals] = await Promise.all([
+    supabase
+      .from("jobs")
+      .select("*, customer:customers(id, name, contact_name, phone, email), site:sites(address, notes)")
+      .eq("id", id)
+      .maybeSingle(),
+    supabase
+      .from("proofs")
+      .select("id, revision, status, locked, created_at, artwork_width_mm, artwork_height_mm, artwork_kind, artwork_path, preview_path, pdf_path, approval_links(created_at)")
+      .eq("job_id", id)
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("approval_events")
+      .select("id, proof_id, action, customer_name, comment, ip, user_agent, created_at, proof:proofs!inner(revision, job_id)")
+      .eq("proof.job_id", id)
+      .order("created_at", { ascending: false })
+      .limit(200),
+    editable ? getJobFormOptions(active.shop.id) : null,
+    getInstallSignoff(id),
+    officeView ? loadQuoteTotals(supabase, active.shop, id) : null,
+  ]);
   if (!job) notFound();
 
-  const editable = can.createJobs(active.role);
-  const { data: proofs } = await supabase
-    .from("proofs")
-    .select("id, revision, status, locked, created_at, artwork_width_mm, artwork_height_mm, artwork_kind, artwork_path, preview_path, pdf_path, approval_links(created_at)")
-    .eq("job_id", job.id)
-    .order("created_at", { ascending: false });
-  const { data: events } = await supabase
-    .from("approval_events")
-    .select("id, proof_id, action, customer_name, comment, ip, user_agent, created_at, proof:proofs!inner(revision, job_id)")
-    .eq("proof.job_id", job.id)
-    .order("created_at", { ascending: false })
-    .limit(200);
   const answers = (events ?? []).filter((e) => e.action !== "viewed");
   const views = (events ?? []).filter((e) => e.action === "viewed");
-  const options = editable ? await getJobFormOptions(active.shop.id) : null;
-  const officeView = can.manageQuotes(active.role);
   // The approval record (owner/office): every revision the customer was sent or answered, oldest first.
   const approvalRecord: Omit<ApprovalRecordInput, "madeAt"> | null =
     officeView && answers.length > 0
@@ -131,19 +136,33 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
       : null;
   // The job sheet (every role, installers too): signs from the approved proof, or else the latest one. Never prices.
   const sheetProof = proofs?.find((p) => p.status === "approved") ?? proofs?.[0] ?? null;
-  const sheetItems = sheetProof
-    ? ((
-        await supabase
+  const sheetImagePath =
+    sheetProof?.artwork_kind === "png" || sheetProof?.artwork_kind === "jpg" ? sheetProof.artwork_path : (sheetProof?.preview_path ?? null);
+  const installerView = active.role === "installer";
+  // Installers open the approved proof's PDF in one tap (research gap G10).
+  const approvedProof = proofs?.find((p) => p.status === "approved") ?? null;
+  // Second round, also loaded together: these need the job or its proofs from above.
+  const [sheetItems, sheetImageUrl, approvedProofUrl, jobMaterials] = await Promise.all([
+    sheetProof
+      ? supabase
           .from("sign_items")
           .select("name, width_mm, height_mm, qty, fixing, sort, sign_item_materials(material_name, coverage, colour_code, sort, created_at)")
           .eq("proof_id", sheetProof.id)
-      ).data ?? [])
-    : [];
-  const sheetImagePath =
-    sheetProof?.artwork_kind === "png" || sheetProof?.artwork_kind === "jpg" ? sheetProof.artwork_path : (sheetProof?.preview_path ?? null);
-  const sheetImageUrl = sheetImagePath
-    ? ((await supabase.storage.from("artwork").createSignedUrl(sheetImagePath, 60 * 60)).data?.signedUrl ?? null)
-    : null;
+          .then((r) => r.data ?? [])
+      : [],
+    sheetImagePath ? supabase.storage.from("artwork").createSignedUrl(sheetImagePath, 60 * 60).then((r) => r.data?.signedUrl ?? null) : null,
+    installerView && approvedProof?.pdf_path
+      ? supabase.storage.from("artwork").createSignedUrl(approvedProof.pdf_path, 60 * 60).then((r) => r.data?.signedUrl ?? null)
+      : null,
+    // Only needed for the "Next step" on Approved jobs, so it isn't loaded otherwise.
+    job.status === "approved" && can.seeMaterials(active.role)
+      ? supabase
+          .from("job_materials")
+          .select("in_rack, order_line_id")
+          .eq("job_id", job.id)
+          .then((r) => r.data ?? [])
+      : null,
+  ]);
   const jobSheet: Omit<JobSheetInput, "image" | "madeAt"> = {
     shop: { name: active.shop.name, units: active.shop.units },
     job: {
@@ -176,16 +195,8 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
         }
       : null,
   };
-  const installerView = active.role === "installer";
-  // Installers open the approved proof's PDF in one tap (research gap G10).
-  const approvedProof = proofs?.find((p) => p.status === "approved") ?? null;
-  const signoff = await getInstallSignoff(job.id);
-  const approvedProofUrl =
-    installerView && approvedProof?.pdf_path
-      ? ((await supabase.storage.from("artwork").createSignedUrl(approvedProof.pdf_path, 60 * 60)).data?.signedUrl ?? null)
-      : null;
   const jobSheetButton = <JobSheetButton input={jobSheet} imageUrl={sheetImageUrl} />;
-  const quote = officeView ? (await loadQuoteTotals(supabase, active.shop, job.id)).get(job.id) : undefined;
+  const quote = quoteTotals?.get(job.id);
   const depositPercent = active.shop.deposit_percent;
   const depositPaid =
     officeView && job.deposit_paid_at
@@ -198,11 +209,6 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
       : null;
   // A recorded deposit always shows (so it can be undone); otherwise only when the shop asks for one and there's a total.
   const showDeposit = depositPaid !== null || (depositPercent > 0 && !!quote && quote.totalMinor > 0);
-  // Only needed for the "Next step" on Approved jobs, so it isn't loaded otherwise.
-  const jobMaterials =
-    job.status === "approved" && can.seeMaterials(active.role)
-      ? ((await supabase.from("job_materials").select("in_rack, order_line_id").eq("job_id", job.id)).data ?? [])
-      : null;
   const latestProof = proofs?.find((p) => p.status !== "superseded") ?? null;
   const step = nextStep(job, {
     role: active.role,
