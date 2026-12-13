@@ -133,3 +133,36 @@ describe("job site conditions", () => {
     expect(r.is_curved).toBe(true);
   });
 });
+
+describe("job type", () => {
+  const id = "0f3a9c1e-2b44-4c55-8d66-77e8f9a0b1c2";
+  const car = {
+    title: "HiAce half wrap",
+    customer_id: id,
+    job_type: "vehicle",
+    vehicle_make_model: " Toyota HiAce 2022 ",
+    vehicle_colour: "White",
+    vehicle_rego: "123ABC",
+    wrap_coverage: "half",
+  };
+  it("is a sign job when no type is given, like every older job", () => {
+    expect(jobSchema.parse({ title: "Fascia", customer_id: id }).job_type).toBe("sign");
+  });
+  it("keeps the vehicle details on a car job", () => {
+    const r = jobSchema.parse(car);
+    expect(r).toMatchObject({ job_type: "vehicle", vehicle_make_model: "Toyota HiAce 2022", vehicle_colour: "White", vehicle_rego: "123ABC", wrap_coverage: "half" });
+  });
+  it("drops vehicle details from a sign job", () => {
+    const r = jobSchema.parse({ ...car, job_type: "sign" });
+    expect(r).toMatchObject({ vehicle_make_model: null, vehicle_colour: null, vehicle_rego: null, wrap_coverage: null });
+  });
+  it("treats blank vehicle details as empty", () => {
+    const r = jobSchema.parse({ ...car, vehicle_colour: "", vehicle_rego: "", wrap_coverage: "" });
+    expect(r).toMatchObject({ vehicle_colour: null, vehicle_rego: null, wrap_coverage: null });
+  });
+  it("rejects an unknown type, coverage or an over-long rego", () => {
+    expect(jobSchema.safeParse({ ...car, job_type: "boat" }).success).toBe(false);
+    expect(jobSchema.safeParse({ ...car, wrap_coverage: "quarter" }).success).toBe(false);
+    expect(jobSchema.safeParse({ ...car, vehicle_rego: "X".repeat(21) }).success).toBe(false);
+  });
+});

@@ -74,7 +74,7 @@ export async function repeatJob(jobId: string): Promise<RepeatJobResult> {
   const supabase = await createClient();
   const { data: old } = await supabase
     .from("jobs")
-    .select("job_number, title, customer_id, site_id, notes, is_outdoor, is_curved, quote:quotes(id)")
+    .select("job_number, title, customer_id, site_id, notes, is_outdoor, is_curved, job_type, vehicle_make_model, vehicle_colour, vehicle_rego, wrap_coverage, quote:quotes(id)")
     .eq("id", jobId)
     .eq("shop_id", shop.id)
     .maybeSingle();
@@ -91,6 +91,11 @@ export async function repeatJob(jobId: string): Promise<RepeatJobResult> {
       notes: old.notes,
       is_outdoor: old.is_outdoor,
       is_curved: old.is_curved,
+      job_type: old.job_type,
+      vehicle_make_model: old.vehicle_make_model,
+      vehicle_colour: old.vehicle_colour,
+      vehicle_rego: old.vehicle_rego,
+      wrap_coverage: old.wrap_coverage,
     })
     .select("id")
     .single();

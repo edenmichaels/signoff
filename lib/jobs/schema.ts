@@ -6,7 +6,28 @@ const isRealDate = (v: string) => {
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
 };
 
+export const JOB_TYPES = ["sign", "vehicle"] as const;
+export type JobType = (typeof JOB_TYPES)[number];
+export const JOB_TYPE_LABELS: Record<JobType, string> = { sign: "Sign", vehicle: "Car / vehicle" };
+
+export const WRAP_COVERAGES = ["full", "half", "decals"] as const;
+export const WRAP_COVERAGE_LABELS: Record<(typeof WRAP_COVERAGES)[number], string> = {
+  full: "Full wrap",
+  half: "Half wrap",
+  decals: "Decals only",
+};
+
 export const jobSchema = z.object({
+  /** Sign or car/vehicle: decides which proof the job gets. Blank means a sign, like every job made before this. */
+  job_type: z.enum(JOB_TYPES, { error: "Choose Sign or Car / vehicle." }).optional().default("sign"),
+  vehicle_make_model: optionalText(200),
+  vehicle_colour: optionalText(100),
+  vehicle_rego: optionalText(20),
+  wrap_coverage: z
+    .enum(WRAP_COVERAGES, { error: "Choose full wrap, half wrap or decals only." })
+    .or(z.literal(""))
+    .optional()
+    .transform((v) => (v ? v : null)),
   title: requiredText("Job title", 200),
   customer_id: z.uuid({ error: "Choose a customer." }),
   site_id: optionalUuid,
@@ -27,5 +48,8 @@ export const jobSchema = z.object({
     .enum(["yes", "no"])
     .optional()
     .transform((v) => v === "yes"),
-});
+}).transform((job) =>
+  // Vehicle details only belong on car jobs, so a sign job never keeps stale ones.
+  job.job_type === "vehicle" ? job : { ...job, vehicle_make_model: null, vehicle_colour: null, vehicle_rego: null, wrap_coverage: null },
+);
 export type JobInput = z.infer<typeof jobSchema>;

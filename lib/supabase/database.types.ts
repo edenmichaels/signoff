@@ -219,14 +219,14 @@ isOneToOne: false
                   ]
                 },"jobs": {
                   Row: {
-                    "assigned_to": string | null,"created_at": string,"customer_id": string,"deposit_paid_amount": number | null,"deposit_paid_at": string | null,"due_date": string | null,"id": string,"install_date": string | null,"is_curved": boolean,"is_outdoor": boolean,"job_number": string,"notes": string | null,"shop_id": string,"site_id": string | null,"status": Database["public"]['Enums']["job_status"],"title": string,"updated_at": string
+                    "assigned_to": string | null,"created_at": string,"customer_id": string,"deposit_paid_amount": number | null,"deposit_paid_at": string | null,"due_date": string | null,"id": string,"install_date": string | null,"is_curved": boolean,"is_outdoor": boolean,"job_number": string,"job_type": string,"notes": string | null,"shop_id": string,"site_id": string | null,"status": Database["public"]['Enums']["job_status"],"title": string,"updated_at": string,"vehicle_colour": string | null,"vehicle_make_model": string | null,"vehicle_rego": string | null,"wrap_coverage": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "assigned_to"?: string | null,"created_at"?: string,"customer_id": string,"deposit_paid_amount"?: number | null,"deposit_paid_at"?: string | null,"due_date"?: string | null,"id"?: string,"install_date"?: string | null,"is_curved"?: boolean,"is_outdoor"?: boolean,"job_number"?: string,"notes"?: string | null,"shop_id": string,"site_id"?: string | null,"status"?: Database["public"]['Enums']["job_status"],"title": string,"updated_at"?: string
+                    "assigned_to"?: string | null,"created_at"?: string,"customer_id": string,"deposit_paid_amount"?: number | null,"deposit_paid_at"?: string | null,"due_date"?: string | null,"id"?: string,"install_date"?: string | null,"is_curved"?: boolean,"is_outdoor"?: boolean,"job_number"?: string,"job_type"?: string,"notes"?: string | null,"shop_id": string,"site_id"?: string | null,"status"?: Database["public"]['Enums']["job_status"],"title": string,"updated_at"?: string,"vehicle_colour"?: string | null,"vehicle_make_model"?: string | null,"vehicle_rego"?: string | null,"wrap_coverage"?: string | null
                   }
                   Update: {
-                    "assigned_to"?: string | null,"created_at"?: string,"customer_id"?: string,"deposit_paid_amount"?: number | null,"deposit_paid_at"?: string | null,"due_date"?: string | null,"id"?: string,"install_date"?: string | null,"is_curved"?: boolean,"is_outdoor"?: boolean,"job_number"?: string,"notes"?: string | null,"shop_id"?: string,"site_id"?: string | null,"status"?: Database["public"]['Enums']["job_status"],"title"?: string,"updated_at"?: string
+                    "assigned_to"?: string | null,"created_at"?: string,"customer_id"?: string,"deposit_paid_amount"?: number | null,"deposit_paid_at"?: string | null,"due_date"?: string | null,"id"?: string,"install_date"?: string | null,"is_curved"?: boolean,"is_outdoor"?: boolean,"job_number"?: string,"job_type"?: string,"notes"?: string | null,"shop_id"?: string,"site_id"?: string | null,"status"?: Database["public"]['Enums']["job_status"],"title"?: string,"updated_at"?: string,"vehicle_colour"?: string | null,"vehicle_make_model"?: string | null,"vehicle_rego"?: string | null,"wrap_coverage"?: string | null
                   }
                   Relationships: [
                     {
