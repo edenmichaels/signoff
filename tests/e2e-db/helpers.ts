@@ -18,7 +18,8 @@ export async function signInNewUser(page: Page, label: string) {
 
 export async function createShopThroughUi(page: Page, name: string) {
   await page.waitForURL(/\/onboarding$/);
-  await page.getByLabel("Shop name").fill(name);
+  // By role, so the "?" help button next to the field (labelled "What is Shop name?") isn't matched too.
+  await page.getByRole("textbox", { name: "Shop name" }).fill(name);
   await page.getByRole("button", { name: "Create shop" }).click();
   await page.waitForURL(/\/jobs$/);
 }
