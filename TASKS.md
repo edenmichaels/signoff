@@ -89,7 +89,7 @@ Work top to bottom. Speed first, because it helps every screen.
 
 - [x] S1. Speed: run the sign-in check once per page instead of twice (the top menu and the page each run it now, 3 database trips each). Wrap `getCurrentUser` in React `cache()`. Done: job page makes 3 fewer database trips.
 - [x] S2. Speed: the job page loads its parts one after another (about 9 trips in a row). Load the independent ones together with `Promise.all`. Done: job page loads noticeably faster in `npm run dev`; tests pass.
-- [ ] S3. Speed: put the live site next to the database. The database is in Tokyo; Vercel runs in the USA unless told otherwise, so every database trip crosses the Pacific. Add `"regions": ["hnd1"]` (Tokyo) to `vercel.json`. *(Ask Eden first: check the Vercel project's region setting.)*
+- [x] S3. Speed: put the live site next to the database. The database is in Tokyo; Vercel runs in the USA unless told otherwise, so every database trip crosses the Pacific. Add `"regions": ["hnd1"]` (Tokyo) to `vercel.json`. *(Ask Eden first: check the Vercel project's region setting.)*
 - [ ] J1. Job type: pick "Sign" or "Car / vehicle" when making a new job; the board card shows which. *(Ask Eden first: migration adds `jobs.job_type`, default "sign" for existing jobs.)*
 - [ ] J2. Car jobs open the car template generator instead of the sign proof builder; sign jobs keep the live image placing, scaling and proofing. *(Needs from Eden: where the car template generator is, so it can be brought into SignOff.)*
 - [ ] B1. Brand colours on Settings: main colour and accent colour (colour pickers), next to the existing logo. *(Ask Eden first: migration adds two columns to `shops`.)*
