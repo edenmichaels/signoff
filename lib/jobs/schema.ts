@@ -1,20 +1,10 @@
 import { z } from "zod";
 import { optionalText, optionalUuid, requiredText } from "@/lib/forms";
+import { JOB_TYPES, WRAP_COVERAGES } from "@/lib/jobs/job-type";
 
 const isRealDate = (v: string) => {
   const d = new Date(`${v}T00:00:00Z`);
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
-};
-
-export const JOB_TYPES = ["sign", "vehicle"] as const;
-export type JobType = (typeof JOB_TYPES)[number];
-export const JOB_TYPE_LABELS: Record<JobType, string> = { sign: "Sign", vehicle: "Car / vehicle" };
-
-export const WRAP_COVERAGES = ["full", "half", "decals"] as const;
-export const WRAP_COVERAGE_LABELS: Record<(typeof WRAP_COVERAGES)[number], string> = {
-  full: "Full wrap",
-  half: "Half wrap",
-  decals: "Decals only",
 };
 
 export const jobSchema = z.object({

@@ -1,6 +1,6 @@
 "use client";
 
-import { Banknote, CircleCheck, Package } from "lucide-react";
+import { Banknote, Car, CircleCheck, Package } from "lucide-react";
 import Link from "next/link";
 import { useId, useMemo, useOptimistic, useRef, useState, useTransition, type DragEvent } from "react";
 import { HelpTip } from "@/components/help";
@@ -57,6 +57,8 @@ export type BoardJob = {
   depositPaid: boolean;
   /** Everything not in the rack is on a sent supplier order (owner/office only). */
   materialsOrdered: boolean;
+  /** Make and model for car jobs (or "Car / vehicle"); null for signs. */
+  vehicle: string | null;
 };
 
 export function JobsBoard({
@@ -311,6 +313,12 @@ function JobCard({
         </span>
         <span className="font-bold">{job.title}</span>
         <span className="text-sm text-muted">{job.customerName}</span>
+        {job.vehicle ? (
+          <span className="flex items-center gap-1 text-sm text-muted">
+            <Car size={14} aria-hidden="true" />
+            {job.vehicle}
+          </span>
+        ) : null}
       </Link>
       {job.quoteTotal ? <p className="text-sm font-semibold tabular-nums">Quote {job.quoteTotal}</p> : null}
       {job.waitingForDeposit ? (

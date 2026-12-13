@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { initials, materialsOrdered, shortDate } from "@/lib/jobs/board-card";
+import { initials, materialsOrdered, shortDate, vehicleLabel } from "@/lib/jobs/board-card";
 
 describe("shortDate", () => {
   it("drops the year when it's this year", () => {
@@ -40,5 +40,17 @@ describe("materialsOrdered", () => {
   it("is false with nothing ordered", () => {
     expect(materialsOrdered([])).toBe(false);
     expect(materialsOrdered([{ inRack: true, orderStatus: null }])).toBe(false);
+  });
+});
+
+describe("vehicleLabel", () => {
+  it("shows the make and model on car jobs", () => {
+    expect(vehicleLabel({ job_type: "vehicle", vehicle_make_model: "Toyota HiAce 2022" })).toBe("Toyota HiAce 2022");
+  });
+  it("says Car / vehicle when the make and model aren't filled in", () => {
+    expect(vehicleLabel({ job_type: "vehicle", vehicle_make_model: null })).toBe("Car / vehicle");
+  });
+  it("shows nothing for sign jobs", () => {
+    expect(vehicleLabel({ job_type: "sign", vehicle_make_model: null })).toBeNull();
   });
 });

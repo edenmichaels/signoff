@@ -15,12 +15,13 @@ function Tile({ label, wide, children }: { label: string; wide?: boolean; childr
 }
 
 /**
- * The job's key facts in one row of tiles under the title: customer (Call / Email), site (Maps), due date,
- * and for the office the quote total and deposit. Values come ready to show from the page.
+ * The job's key facts in one row of tiles under the title: customer (Call / Email), the vehicle on car jobs,
+ * site (Maps), due date, and for the office the quote total and deposit. Values come ready to show from the page.
  */
 export function JobSummary({
   customer,
   customerHref,
+  vehicle,
   site,
   noSite,
   due,
@@ -31,6 +32,8 @@ export function JobSummary({
   customer: { name: string; contactName: string | null; phone: string | null; email: string | null } | null;
   /** Link to the customer's page, when this person may open it. */
   customerHref: string | null;
+  /** Car jobs only: the vehicle details, already in words. */
+  vehicle: { makeModel: string | null; colour: string | null; rego: string | null; coverage: string | null } | null;
   site: { address: string; notes: string | null } | null;
   /** What to say when there's no site. */
   noSite: ReactNode;
@@ -80,6 +83,14 @@ export function JobSummary({
           <p className="text-muted">No customer</p>
         )}
       </Tile>
+      {vehicle ? (
+        <Tile label="Vehicle">
+          <p className="font-semibold">{vehicle.makeModel ?? "Make and model not set yet"}</p>
+          {vehicle.colour ? <p>{vehicle.colour}</p> : null}
+          {vehicle.rego ? <p className="text-sm text-muted">Rego {vehicle.rego}</p> : null}
+          {vehicle.coverage ? <p className="text-sm text-muted">{vehicle.coverage}</p> : null}
+        </Tile>
+      ) : null}
       <Tile label="Site" wide>
         {site ? (
           <>

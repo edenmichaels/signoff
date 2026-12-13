@@ -11,6 +11,7 @@ import { getJobFormOptions } from "@/lib/data/job-options";
 import { requireShop } from "@/lib/data/session";
 import { isWaitingForDeposit } from "@/lib/jobs/deposit-status";
 import { nextStep } from "@/lib/jobs/next-step";
+import { isWrapCoverage, WRAP_COVERAGE_LABELS } from "@/lib/jobs/job-type";
 import { canMeasureUp } from "@/lib/jobs/survey";
 import { DUE_FLAG_CLASSES, DUE_FLAG_LABELS, dueFlag, todayInBrisbane } from "@/lib/jobs/due";
 import { formatDueDate } from "@/lib/jobs/job-sheet-pdf";
@@ -255,6 +256,16 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
             : null
         }
         customerHref={job.customer && can.manageCustomers(active.role) ? `/customers/${job.customer.id}` : null}
+        vehicle={
+          job.job_type === "vehicle"
+            ? {
+                makeModel: job.vehicle_make_model,
+                colour: job.vehicle_colour,
+                rego: job.vehicle_rego,
+                coverage: isWrapCoverage(job.wrap_coverage) ? WRAP_COVERAGE_LABELS[job.wrap_coverage] : null,
+              }
+            : null
+        }
         site={job.site ? { address: job.site.address, notes: job.site.notes } : null}
         noSite={
           <>

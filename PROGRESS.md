@@ -101,6 +101,7 @@ Live at https://signoff-sq88.vercel.app. Eden signed in there with an email link
 
 - 2026-12-13: Pages were slow to open. The sign-in check ran twice per page (menu + page) and the job page made about 9 database trips one after another. Now the sign-in check runs once per page, and the job page loads its data in two rounds at the same time.
 ## Decisions
+- 2026-12-13: New and edited jobs start with a big Sign / Car / vehicle choice. Car jobs show make/model/year, colour, rego and wrap coverage, and always count as curved (cast vinyl warning stays on). Board cards show a car icon with the make and model; the job page has a Vehicle tile.
 - 2026-12-13: Jobs are a Sign or a Car / vehicle (`jobs.job_type`, older jobs = sign). Car jobs keep make/model/year, colour, rego and wrap coverage (full / half / decals only); these are cleared if a job is switched to a sign. Real size will be optional on car proofs. Approved by Eden; migration `20261217000000_job_type.sql` applied to the live database.
 - 2026-12-13: The live site runs in Vercel's Tokyo region (`hnd1` in `vercel.json`), next to the Supabase database (ap-northeast-1), so each database trip stays short. Approved by Eden.
 - 2026-12-10: Owners see a "Get started" checklist above the jobs board (shop details, labour rate and markup, logo, first customer, first supplier or material, first job, first proof sent). Each step ticks itself from real data; × hides it, and Help → "Show page tips again" brings it back.

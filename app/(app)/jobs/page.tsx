@@ -3,7 +3,7 @@ import Link from "next/link";
 import { HintBar } from "@/components/help";
 import { formatMoney } from "@/lib/calc/money";
 import { requireShop } from "@/lib/data/session";
-import { materialsOrdered } from "@/lib/jobs/board-card";
+import { materialsOrdered, vehicleLabel } from "@/lib/jobs/board-card";
 import { needsChasing, type ChaseLink } from "@/lib/jobs/chasing";
 import { isWaitingForDeposit } from "@/lib/jobs/deposit-status";
 import { installerJobList } from "@/lib/jobs/installer-list";
@@ -28,7 +28,7 @@ export default async function JobsPage() {
     supabase
       .from("jobs")
       .select(
-        "id, job_number, title, status, due_date, assigned_to, deposit_paid_at, updated_at, customer:customers(name), proofs(status), materials:job_materials(in_rack, order_line:material_order_lines(order:material_orders(status)))",
+        "id, job_number, title, status, due_date, assigned_to, deposit_paid_at, updated_at, job_type, vehicle_make_model, customer:customers(name), proofs(status), materials:job_materials(in_rack, order_line:material_order_lines(order:material_orders(status)))",
       )
       .eq("shop_id", active.shop.id)
       .order("created_at", { ascending: false })
@@ -63,6 +63,7 @@ export default async function JobsPage() {
       status: j.status,
       dueDate: j.due_date,
       customerName: j.customer?.name ?? "",
+      vehicle: vehicleLabel(j),
       assignedTo: j.assigned_to,
       assignedName: j.assigned_to ? (people[j.assigned_to] ?? "Team member") : null,
       quoteTotal: quote ? `${formatMoney(quote.totalMinor, active.shop.currency)}${quote.complete ? "" : " (not all priced)"}` : null,

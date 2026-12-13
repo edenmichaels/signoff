@@ -1,3 +1,5 @@
+import { JOB_TYPE_LABELS } from "@/lib/jobs/job-type";
+
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** "2026-12-09" → "9 Dec", with the year only when it isn't this year's ("9 Dec 2027"). Bad input comes back as is. */
@@ -29,4 +31,10 @@ export type BoardMaterialLine = { inRack: boolean; orderStatus: string | null };
 export function materialsOrdered(lines: readonly BoardMaterialLine[]): boolean {
   const onOrder = (l: BoardMaterialLine) => l.orderStatus === "sent" || l.orderStatus === "received";
   return lines.some(onOrder) && lines.every((l) => l.inRack || onOrder(l));
+}
+
+/** What a car job's card says about the vehicle: its make and model, or "Car / vehicle" if not filled in. Null for signs. */
+export function vehicleLabel(job: { job_type: string; vehicle_make_model: string | null }): string | null {
+  if (job.job_type !== "vehicle") return null;
+  return job.vehicle_make_model ?? JOB_TYPE_LABELS.vehicle;
 }
