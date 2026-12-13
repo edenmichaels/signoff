@@ -94,6 +94,27 @@ describe("sending a proof", () => {
   });
 });
 
+describe("sending without a real size", () => {
+  async function sizelessProof(jobType: "sign" | "vehicle") {
+    const { owner, shopId, job } = await shopWithJob();
+    await admin.from("jobs").update({ job_type: jobType }).eq("id", job.id);
+    const a = await draftProof(owner.client, shopId, job.id);
+    await admin.from("proofs").update({ artwork_width_mm: null, artwork_height_mm: null }).eq("id", a.id);
+    return send(owner.client, a.id);
+  }
+
+  it("is refused for a sign proof", async () => {
+    const { error } = await sizelessProof("sign");
+    expect(error?.message).toMatch(/its size before sending/);
+  });
+
+  it("is allowed for a car / vehicle proof", async () => {
+    const { error, linkId } = await sizelessProof("vehicle");
+    expect(error).toBeNull();
+    expect(linkId).not.toBeNull();
+  });
+});
+
 describe("the customer's link", () => {
   it("can only be used by the app's server, not by anyone with the public key", async () => {
     const { owner, shopId, job } = await shopWithJob();

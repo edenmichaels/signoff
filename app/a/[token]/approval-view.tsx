@@ -12,8 +12,18 @@ import { approveProof, requestChanges } from "./actions";
 export type ApprovalData = {
   token: string;
   shop: { name: string; logo: string | null; units: Units; disclaimer: string };
-  job: { number: string; title: string; customer: string | null; site: string | null };
-  proof: { revision: string; status: string; widthMm: number; heightMm: number; image: string | null; pdf: string | null };
+  /** vehicle: the car's details in words on a car job ("" if none filled in); null on a sign job. */
+  job: { number: string; title: string; customer: string | null; site: string | null; vehicle: string | null };
+  proof: {
+    revision: string;
+    status: string;
+    /** Null on a car proof made without a real size. */
+    size: { widthMm: number; heightMm: number } | null;
+    /** Width ÷ height of the picture. */
+    aspect: number;
+    image: string | null;
+    pdf: string | null;
+  };
   mockup: { photo: string; placement: MockupPlacement } | null;
   items: {
     name: string;
@@ -57,7 +67,8 @@ export function ApprovalView({ data }: { data: ApprovalData }) {
   const open = proof.status === "sent";
   const currentComments = data.comments.filter((c) => c.current);
   const earlierComments = data.comments.filter((c) => !c.current);
-  const aspect = proof.widthMm / proof.heightMm;
+  const aspect = proof.aspect;
+  const car = job.vehicle !== null;
 
   function onImageTap(e: React.MouseEvent<HTMLDivElement>) {
     if (!open || mode !== "changes") return;
@@ -115,6 +126,7 @@ export function ApprovalView({ data }: { data: ApprovalData }) {
         </div>
         <h1 className="font-heading text-2xl font-bold sm:text-3xl">{job.title}</h1>
         {job.customer ? <p className="text-muted">For {job.customer}{job.site ? `, ${job.site}` : ""}</p> : null}
+        {job.vehicle ? <p className="text-muted">Vehicle: {job.vehicle}</p> : null}
       </div>
 
       <StatusBanner data={data} />
@@ -142,14 +154,20 @@ export function ApprovalView({ data }: { data: ApprovalData }) {
             <PinMark key={`p${i}`} x={p.x} y={p.y} label={String(i + 1)} />
           ))}
         </div>
-        <div className="flex items-center gap-1.5">
-          <p className="font-semibold">
-            Finished size: {formatLength(proof.widthMm, shop.units)} wide × {formatLength(proof.heightMm, shop.units)} high
-          </p>
-          <HelpTip label="finished size">
-            The real size of the sign once it&apos;s made. Check it fits the space where it&apos;s going.
-          </HelpTip>
-        </div>
+        {proof.size ? (
+          <div className="flex items-center gap-1.5">
+            <p className="font-semibold">
+              Finished size: {formatLength(proof.size.widthMm, shop.units)} wide × {formatLength(proof.size.heightMm, shop.units)} high
+            </p>
+            <HelpTip label="finished size">
+              {car
+                ? "The real size of the printed design. Check it suits your vehicle."
+                : "The real size of the sign once it's made. Check it fits the space where it's going."}
+            </HelpTip>
+          </div>
+        ) : (
+          <p className="text-sm text-muted">This drawing isn&apos;t to scale.</p>
+        )}
         {proof.pdf ? (
           <a href={proof.pdf} className="btn-secondary self-start" target="_blank" rel="noreferrer">
             Download the full proof (PDF)
@@ -160,11 +178,11 @@ export function ApprovalView({ data }: { data: ApprovalData }) {
       {data.mockup ? (
         <section aria-labelledby="mockup-h" className="flex flex-col gap-2">
           <h2 id="mockup-h" className="font-heading text-lg font-bold">
-            How it could look on site
+            {car ? "How it could look on your vehicle" : "How it could look on site"}
           </h2>
           <div className="relative w-full overflow-hidden rounded-lg border border-line">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={data.mockup.photo} alt="Site photo with the sign placed on it" className="block w-full" />
+            <img src={data.mockup.photo} alt={car ? "Photo of the vehicle with the design placed on it" : "Site photo with the sign placed on it"} className="block w-full" />
             {proof.image ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -193,7 +211,9 @@ export function ApprovalView({ data }: { data: ApprovalData }) {
               What we&apos;ll make
             </h2>
             <HelpTip label="materials">
-              What each sign is made from. Backing is the main panel; lettering is the letters or graphics on it.
+              {car
+                ? "What each panel is printed on and laminated with."
+                : "What each sign is made from. Backing is the main panel; lettering is the letters or graphics on it."}
             </HelpTip>
           </div>
           <ul className="flex flex-col gap-3">
@@ -261,7 +281,9 @@ export function ApprovalView({ data }: { data: ApprovalData }) {
             </h2>
             {mode === "approve" ? (
               <HelpTip label="approving">
-                Approving is final for this version: we&apos;ll make your sign exactly as shown. Not quite right? Ask for changes instead.
+                {car
+                  ? "Approving is final for this version: we'll print and wrap your vehicle exactly as shown. Not quite right? Ask for changes instead."
+                  : "Approving is final for this version: we'll make your sign exactly as shown. Not quite right? Ask for changes instead."}
               </HelpTip>
             ) : null}
           </div>
@@ -405,7 +427,7 @@ function StatusBanner({ data }: { data: ApprovalData }) {
   }
   return (
     <div className="rounded-lg bg-white px-4 py-3">
-      <p className="font-semibold">Please check this proof of your sign. Approve it below, or tap &ldquo;Something&apos;s not right: ask for changes&rdquo; and then tap the picture to mark what you want changed.</p>
+      <p className="font-semibold">Please check this proof of your {data.job.vehicle !== null ? "vehicle wrap" : "sign"}. Approve it below, or tap &ldquo;Something&apos;s not right: ask for changes&rdquo; and then tap the picture to mark what you want changed.</p>
       <p className="mt-1 text-muted">Check the spelling, phone numbers, sizes and colours carefully.</p>
     </div>
   );

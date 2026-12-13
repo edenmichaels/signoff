@@ -98,7 +98,7 @@ export function ProofBuilder({ data }: { data: BuilderData }) {
   const hasArtwork = Boolean(urls.artwork && proof.artworkKind);
   const hasSize = Boolean(proof.widthMm && proof.heightMm);
   const words = proofWords(job.type);
-  // Car jobs can list panels, place a mock-up and make the PDF without a real size; signs need the size first.
+  // Car jobs can list panels, place a mock-up, make the PDF and send it without a real size; signs need the size first.
   const itemsReady = hasSize || (job.type === "vehicle" && hasArtwork);
   const pdfReady = hasArtwork && itemsReady;
   const dpi =
@@ -428,7 +428,7 @@ export function ProofBuilder({ data }: { data: BuilderData }) {
         <MockupSection data={data} aspect={aspect} upload={upload} setError={setError} startTransition={startTransition} />
       ) : null}
 
-      {hasArtwork && hasSize && data.canSend ? <SendSection data={data} busy={busy !== null} onSend={onSend} /> : null}
+      {pdfReady && data.canSend ? <SendSection data={data} busy={busy !== null} onSend={onSend} /> : null}
     </div>
   );
 }
