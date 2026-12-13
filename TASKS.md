@@ -82,3 +82,18 @@ Item numbers in brackets are from BRAINSTORM.md. Left for later (need Eden): log
 - [x] B17. Offline read-only for installers: today's jobs cached by a service worker with an "Offline" bar (2.3).
 - [x] B18. Quote from a photo: estimate a sign size from a site photo and one known width, clearly labelled as an estimate (N13).
 
+
+## Eden's changes (2026-12-13): job types, brand colours, a tidier pipeline, speed
+
+Work top to bottom. Speed first, because it helps every screen.
+
+- [x] S1. Speed: run the sign-in check once per page instead of twice (the top menu and the page each run it now, 3 database trips each). Wrap `getCurrentUser` in React `cache()`. Done: job page makes 3 fewer database trips.
+- [ ] S2. Speed: the job page loads its parts one after another (about 9 trips in a row). Load the independent ones together with `Promise.all`. Done: job page loads noticeably faster in `npm run dev`; tests pass.
+- [ ] S3. Speed: put the live site next to the database. The database is in Tokyo; Vercel runs in the USA unless told otherwise, so every database trip crosses the Pacific. Add `"regions": ["hnd1"]` (Tokyo) to `vercel.json`. *(Ask Eden first: check the Vercel project's region setting.)*
+- [ ] J1. Job type: pick "Sign" or "Car / vehicle" when making a new job; the board card shows which. *(Ask Eden first: migration adds `jobs.job_type`, default "sign" for existing jobs.)*
+- [ ] J2. Car jobs open the car template generator instead of the sign proof builder; sign jobs keep the live image placing, scaling and proofing. *(Needs from Eden: where the car template generator is, so it can be brought into SignOff.)*
+- [ ] B1. Brand colours on Settings: main colour and accent colour (colour pickers), next to the existing logo. *(Ask Eden first: migration adds two columns to `shops`.)*
+- [ ] B2. Proofs, the customer approval page and the quote/proof PDFs use the shop's brand colours and logo instead of SignOff orange.
+- [ ] F1. Job page in the order a job really happens: details → quote → proof → customer approval → deposit → materials → install → photos and sign-off → history. Done: each step appears once, in that order.
+- [ ] F2. Duplicate buttons: list every button that does the same job in two places (job page, next-step bar, board, installer panel) and keep one of each. *(Show Eden the list before removing anything.)*
+- [ ] I1. Installable app (free): add a web app manifest so Chrome and Edge offer "Install SignOff". It then opens in its own window with its own icon, like a normal program, and always runs the latest version.

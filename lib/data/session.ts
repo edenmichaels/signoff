@@ -1,6 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import type { Role } from "@/lib/shops/roles";
 import type { Tables } from "@/lib/supabase/database.types";
@@ -19,8 +20,11 @@ export type CurrentUser = {
   active: Membership | null;
 };
 
-/** Signed-in user, their shops and the shop they're working in. Redirects to /login if signed out. */
-export async function getCurrentUser(): Promise<CurrentUser> {
+/**
+ * Signed-in user, their shops and the shop they're working in. Redirects to /login if signed out.
+ * Remembered for the rest of the request, so the menu and the page share one check.
+ */
+export const getCurrentUser = cache(async function getCurrentUser(): Promise<CurrentUser> {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims;
@@ -49,7 +53,7 @@ export async function getCurrentUser(): Promise<CurrentUser> {
     memberships,
     active,
   };
-}
+});
 
 /** Same as getCurrentUser but sends people with no shop to set one up. */
 export async function requireShop(): Promise<CurrentUser & { active: Membership }> {
