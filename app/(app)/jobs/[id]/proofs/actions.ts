@@ -104,23 +104,23 @@ export async function saveSize(jobId: string, proofId: string, _prev: FormState,
     .eq("id", proofId);
   if (error) return { ok: false, message: friendlyDbError(error.message), values };
 
-  // The first sign on the proof follows the artwork size, so the title block matches the drawing.
-  const { data: first } = await supabase
-    .from("sign_items")
-    .select("id")
-    .eq("proof_id", proofId)
-    .order("sort")
-    .limit(1)
-    .maybeSingle();
-  if (first) {
-    await supabase.from("sign_items").update(parsed.data).eq("id", first.id);
-  } else {
-    await supabase.from("sign_items").insert({
-      shop_id: user.active.shop.id,
-      proof_id: proofId,
-      name: "Sign 1",
-      ...parsed.data,
-    });
+  // On a sign job the first sign follows the artwork size, so the title block matches the drawing.
+  // A car job's panels each have their own size, so the overall design size leaves them alone.
+  const [{ data: job }, { data: first }] = await Promise.all([
+    supabase.from("jobs").select("job_type").eq("id", jobId).maybeSingle(),
+    supabase.from("sign_items").select("id").eq("proof_id", proofId).order("sort").limit(1).maybeSingle(),
+  ]);
+  if (job?.job_type !== "vehicle") {
+    if (first) {
+      await supabase.from("sign_items").update(parsed.data).eq("id", first.id);
+    } else {
+      await supabase.from("sign_items").insert({
+        shop_id: user.active.shop.id,
+        proof_id: proofId,
+        name: "Sign 1",
+        ...parsed.data,
+      });
+    }
   }
   refresh(jobId, proofId);
   return { ok: true, message: "Size saved." };

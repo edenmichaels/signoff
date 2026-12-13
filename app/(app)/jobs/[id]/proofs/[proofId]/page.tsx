@@ -27,7 +27,7 @@ export default async function ProofPage({ params }: PageProps<"/jobs/[id]/proofs
       .maybeSingle(),
     supabase
       .from("jobs")
-      .select("id, job_number, title, customer:customers(name, email, contact_name, phone), site:sites(address)")
+      .select("id, job_number, title, job_type, customer:customers(name, email, contact_name, phone), site:sites(address)")
       .eq("id", id)
       .maybeSingle(),
     supabase.from("proofs").select("revision").eq("job_id", id),
@@ -74,6 +74,7 @@ export default async function ProofPage({ params }: PageProps<"/jobs/[id]/proofs
     },
     job: {
       id: job.id,
+      type: job.job_type === "vehicle" ? "vehicle" : "sign",
       number: job.job_number,
       title: job.title,
       customer: job.customer?.name ?? "",

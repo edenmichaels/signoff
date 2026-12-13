@@ -1,4 +1,5 @@
 import type { Units } from "@/lib/calc/units";
+import type { JobType } from "@/lib/jobs/job-type";
 import type { MockupPlacement } from "@/lib/proofs/pdf";
 import type { Coverage } from "@/lib/proofs/title-block";
 
@@ -26,6 +27,8 @@ export type BuilderData = {
   shop: { id: string; name: string; address: string | null; units: Units; disclaimer: string };
   job: {
     id: string;
+    /** Sign or car/vehicle: sets the builder's wording. */
+    type: JobType;
     number: string;
     title: string;
     customer: string;

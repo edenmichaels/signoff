@@ -8,6 +8,7 @@ import { Field, FormMessage, SubmitButton, type FormState } from "@/components/f
 import { HelpTip, HintBar, RequiredLegend } from "@/components/help";
 import { fromMm, formatLength, type Units } from "@/lib/calc/units";
 import { createClient } from "@/lib/supabase/client";
+import { proofWords } from "@/lib/proofs/wording";
 import {
   ACCEPT_ATTRIBUTE,
   AI_NOT_PDF_MESSAGE,
@@ -96,6 +97,9 @@ export function ProofBuilder({ data }: { data: BuilderData }) {
 
   const hasArtwork = Boolean(urls.artwork && proof.artworkKind);
   const hasSize = Boolean(proof.widthMm && proof.heightMm);
+  const words = proofWords(job.type);
+  // Car jobs can list panels and place a mock-up before the size is known; signs need the size first.
+  const itemsReady = hasSize || (job.type === "vehicle" && hasArtwork);
   const dpi =
     proof.pxWidth && proof.pxHeight && proof.widthMm && proof.heightMm
       ? effectiveDpi({ widthPx: proof.pxWidth, heightPx: proof.pxHeight }, { widthMm: proof.widthMm, heightMm: proof.heightMm })
@@ -259,9 +263,9 @@ export function ProofBuilder({ data }: { data: BuilderData }) {
     <div className="flex flex-col gap-6">
       <HintBar
         id="proof-builder"
-        next={canEdit ? "Upload the artwork → set its real size → add the signs → Create PDF to check it → Send to the customer." : undefined}
+        next={canEdit ? words.steps : undefined}
       >
-        A proof is the drawing your customer checks and approves before you make the sign.
+        {words.intro}
       </HintBar>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
@@ -329,7 +333,7 @@ export function ProofBuilder({ data }: { data: BuilderData }) {
       </div>
 
       {!hasArtwork || !hasSize ? (
-        <p className="text-sm text-muted">Create PDF works once the artwork and its real size are in.</p>
+        <p className="text-sm text-muted">{words.pdfNeeds}</p>
       ) : null}
       {proof.locked ? (
         <p className="rounded-lg border border-line bg-surface px-4 py-3">
@@ -348,9 +352,9 @@ export function ProofBuilder({ data }: { data: BuilderData }) {
       ) : null}
 
       <Section
-        title="1. Artwork"
+        title={words.artworkTitle}
         id="artwork-h"
-        help="The design file. PDF, AI (saved PDF-compatible) or SVG stays sharp at any size. CorelDRAW: export as PDF or SVG first."
+        help={words.artworkHelp}
       >
         {hasArtwork ? (
           <p>
@@ -358,9 +362,7 @@ export function ProofBuilder({ data }: { data: BuilderData }) {
             <span className="text-muted">({proof.artworkKind?.toUpperCase()})</span>
           </p>
         ) : (
-          <p className="text-muted">
-            No artwork yet. Upload the design: PDF, AI (saved PDF-compatible), SVG, PNG or JPG, up to 100 MB. CorelDRAW: export as PDF or SVG first.
-          </p>
+          <p className="text-muted">{words.noArtwork}</p>
         )}
         {canEdit ? <ArtworkPicker onFile={onArtwork} disabled={busy !== null} replace={hasArtwork} /> : null}
       </Section>
@@ -369,7 +371,7 @@ export function ProofBuilder({ data }: { data: BuilderData }) {
         <Section
           title="2. Real size"
           id="size-h"
-          help="The finished size of the sign on the wall, not the file's size. It sets the scale drawing and the materials."
+          help={words.sizeHelp}
         >
           {canEdit ? (
             <SizeForm data={data} aspect={aspect} />
@@ -398,20 +400,21 @@ export function ProofBuilder({ data }: { data: BuilderData }) {
               <DrawingView imageUrl={urls.preview} widthMm={proof.widthMm!} heightMm={proof.heightMm!} units={units} />
               <div className="flex items-center gap-1.5">
                 <p className="text-sm text-muted">The drawing is to scale (scale bar bottom left).</p>
-                <HelpTip label="the scale">Scale 1:20 means 1 mm on the printed proof is 20 mm on the real sign.</HelpTip>
+                <HelpTip label="the scale">{words.scaleHelp}</HelpTip>
               </div>
             </>
           ) : null}
         </Section>
       ) : null}
 
-      {hasSize ? (
-        <Section title="3. Signs and materials" id="items-h">
-          <p className="text-sm text-muted">
-            List each sign and what it&apos;s made of. These go in the title block. The first sign follows the artwork size above.
-          </p>
+      {itemsReady ? (
+        <Section title={words.itemsTitle} id="items-h">
+          <p className="text-sm text-muted">{words.itemsIntro}</p>
           {data.items.length === 0 ? (
-            <p className="text-muted">No signs yet.{canEdit ? " Press \"Add another sign\" to list the first one." : ""}</p>
+            <p className="text-muted">
+              {words.noItems}
+              {canEdit ? ` Press "Add another ${words.item}" to list the first one.` : ""}
+            </p>
           ) : null}
           {data.items.map((item) => (
             <ItemCard key={item.id} item={item} data={data} />
@@ -420,7 +423,7 @@ export function ProofBuilder({ data }: { data: BuilderData }) {
         </Section>
       ) : null}
 
-      {hasSize ? (
+      {itemsReady ? (
         <MockupSection data={data} aspect={aspect} upload={upload} setError={setError} startTransition={startTransition} />
       ) : null}
 
@@ -602,19 +605,20 @@ function ItemForm({ data, item, onDone }: { data: BuilderData; item?: BuilderIte
   }, {});
   const u = shop.units === "mm" ? "mm" : "in";
   const px = `item-${item?.id ?? "new"}`;
+  const words = proofWords(job.type);
   return (
     <form action={action} className="flex flex-col gap-3" noValidate key={item ? item.id : state.message}>
       <RequiredLegend />
       <FormMessage state={state} />
       <div className="grid gap-3 sm:grid-cols-[2fr_1fr_1fr_80px]">
-        <Field idPrefix={px} name="name" label="Sign name" required state={state} defaultValue={item?.name ?? ""} />
+        <Field idPrefix={px} name="name" label={words.item === "panel" ? "Panel name" : "Sign name"} required state={state} defaultValue={item?.name ?? ""} />
         <Field idPrefix={px} name="width" label={`Width (${u})`} required inputMode="decimal" state={state} defaultValue={item ? round(fromMm(item.width_mm, shop.units)) : ""} />
         <Field idPrefix={px} name="height" label={`Height (${u})`} required inputMode="decimal" state={state} defaultValue={item ? round(fromMm(item.height_mm, shop.units)) : ""} />
         <Field idPrefix={px} name="qty" label="Qty" required inputMode="numeric" state={state} defaultValue={item?.qty ?? 1} />
       </div>
       <Field idPrefix={px} name="fixing" label="Fixing" state={state} defaultValue={item?.fixing ?? ""} hint="e.g. Rivnuts to fascia, VHB tape, stand-offs" help="How it attaches on site. Prints on the proof and the job sheet." />
       <div className="flex gap-2">
-        <SubmitButton>{item ? "Save sign" : "Add sign"}</SubmitButton>
+        <SubmitButton>{item ? `Save ${words.item}` : `Add ${words.item}`}</SubmitButton>
         {onDone ? (
           <button type="button" className="btn-secondary" onClick={onDone}>
             Cancel
@@ -627,13 +631,14 @@ function ItemForm({ data, item, onDone }: { data: BuilderData; item?: BuilderIte
 
 function NewItemForm({ data }: { data: BuilderData }) {
   const [open, setOpen] = useState(false);
+  const words = proofWords(data.job.type);
   return open ? (
     <div className="rounded-lg border border-dashed border-line p-3">
       <ItemForm data={data} onDone={() => setOpen(false)} />
     </div>
   ) : (
     <button type="button" className="btn-secondary self-start" onClick={() => setOpen(true)}>
-      Add another sign
+      Add another {words.item}
     </button>
   );
 }
@@ -741,6 +746,7 @@ function MockupSection({
   startTransition: (fn: () => Promise<void>) => void;
 }) {
   const { job, proof, urls, canEdit } = data;
+  const words = proofWords(job.type);
   const router = useRouter();
   const [placement, setPlacement] = useState<MockupPlacement>(
     proof.placement ?? { x: 0.25, y: 0.3, width: 0.5, rotation: 0 },
@@ -752,7 +758,7 @@ function MockupSection({
     setError(null);
     const ext = file.name.split(".").pop()?.toLowerCase();
     if (!["jpg", "jpeg", "png"].includes(ext ?? "")) {
-      setError("Site photos need to be JPG or PNG. On iPhone, set the camera to 'Most Compatible' or share the photo as JPG.");
+      setError(words.photoError);
       return;
     }
     setUploading(true);
@@ -770,9 +776,9 @@ function MockupSection({
 
   return (
     <Section
-      title="4. Mock-up on a site photo (optional)"
+      title={words.mockupTitle}
       id="mockup-h"
-      help="A picture of the sign on the building so the customer can imagine it. It isn't to scale."
+      help={words.mockupHelp}
     >
       {urls.mockupPhoto ? (
         <>
@@ -812,9 +818,9 @@ function MockupSection({
       ) : canEdit ? (
         <>
           <p className="text-muted">
-            Add a photo of the site (JPG or PNG, taken straight on) and place the artwork on it so the customer can picture it.
+            {words.mockupIntro}
           </p>
-          <PhotoPicker onFile={onPhoto} label={uploading ? "Uploading…" : "Choose site photo"} disabled={uploading} />
+          <PhotoPicker onFile={onPhoto} label={uploading ? "Uploading…" : words.choosePhoto} disabled={uploading} />
         </>
       ) : (
         <p className="text-muted">No mock-up for this revision.</p>
@@ -856,6 +862,7 @@ function SendSection({
   onSend: (input: { email: string; emailIt: boolean }) => Promise<{ url: string; emailed: boolean; emailNote: string | null } | null>;
 }) {
   const { proof, job, links } = data;
+  const words = proofWords(job.type);
   const router = useRouter();
   const [email, setEmail] = useState(data.customerEmail ?? "");
   const [emailIt, setEmailIt] = useState(data.emailReady && Boolean(data.customerEmail));
@@ -961,7 +968,7 @@ function SendSection({
                 type="button"
                 className="btn-secondary"
                 onClick={() =>
-                  navigator.share({ title: `${job.number} Rev ${proof.revision}`, text: "Here's your sign proof to check:", url: result.url }).catch(() => {})
+                  navigator.share({ title: `${job.number} Rev ${proof.revision}`, text: words.shareText, url: result.url }).catch(() => {})
                 }
               >
                 Share…
