@@ -29,6 +29,8 @@ export type BuilderData = {
     id: string;
     /** Sign or car/vehicle: sets the builder's wording. */
     type: JobType;
+    /** Car jobs only: the vehicle, in words, for the proof's heading. */
+    vehicle: { makeModel: string | null; colour: string | null; rego: string | null; coverage: string | null } | null;
     number: string;
     title: string;
     customer: string;

@@ -36,7 +36,8 @@ export type MockupPlacement = { x: number; y: number; width: number; rotation: n
 
 export type ProofPdfInput = {
   artwork: EmbeddableArtwork;
-  artworkSizeMm: { widthMm: number; heightMm: number };
+  /** The real size. Null on a car proof without one: the design then fits the sheet, marked "Not to scale". */
+  artworkSizeMm: { widthMm: number; heightMm: number } | null;
   mockup: { photo: { kind: "png" | "jpg"; bytes: Uint8Array | ArrayBuffer }; placement: MockupPlacement } | null;
   logo: { kind: "png" | "jpg"; bytes: Uint8Array | ArrayBuffer } | null;
   titleBlock: TitleBlock;
@@ -52,18 +53,24 @@ const MARGIN = mmToPt(10);
 /** Height of the bottom strip (details table + small print). */
 const STRIP_H = mmToPt(33);
 
-type Drawable = { draw: (page: PDFPage, x: number, y: number, w: number, h: number, rotate?: number) => void };
+type Drawable = {
+  /** The file's own shape, used when there's no real size. */
+  aspect: number;
+  draw: (page: PDFPage, x: number, y: number, w: number, h: number, rotate?: number) => void;
+};
 
 async function embedArtwork(doc: PDFDocument, art: EmbeddableArtwork): Promise<Drawable> {
   if (art.kind === "pdf") {
     const [embedded]: PDFEmbeddedPage[] = await doc.embedPdf(art.bytes, [0]);
     return {
+      aspect: embedded.width / embedded.height,
       draw: (page, x, y, width, height, rotate = 0) =>
         page.drawPage(embedded, { x, y, width, height, rotate: degrees(rotate) }),
     };
   }
   const image: PDFImage = await embedImage(doc, art.bytes, "artwork");
   return {
+    aspect: image.width / image.height,
     draw: (page, x, y, width, height, rotate = 0) =>
       page.drawImage(image, { x, y, width, height, rotate: degrees(rotate) }),
   };
@@ -300,7 +307,7 @@ export function proofSheetScale(size: { widthMm: number; heightMm: number }): nu
   return chooseScale(size, { widthMm: ptToMm(area.w), heightMm: ptToMm(area.h) });
 }
 
-/** Builds the proof: A3 proof sheet, optional mock-up page, then the artwork at exact size. */
+/** Builds the proof: A3 proof sheet, optional mock-up page, then the artwork at exact size (when the real size is known). */
 export async function buildProofPdf(input: ProofPdfInput): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   doc.setTitle(pdfSafe(`${input.titleBlock.strip.jobNumber} ${input.jobTitle} ${input.titleBlock.strip.version}`));
@@ -314,10 +321,73 @@ export async function buildProofPdf(input: ProofPdfInput): Promise<Uint8Array> {
   const logo = input.logo
     ? await embedImage(doc, input.logo.bytes, "logo")
     : null;
-  const { widthMm, heightMm } = input.artworkSizeMm;
+  const size = input.artworkSizeMm;
+  const aspect = size ? size.widthMm / size.heightMm : artwork.aspect;
 
   // ---- Page 1: proof sheet
   const sheet = doc.addPage([A3.w, A3.h]);
+  const area = drawingArea();
+  const sheetCount = input.mockup ? 2 : 1;
+  if (size) {
+    drawToScale(sheet, fonts, artwork, size);
+  } else {
+    // No real size: fit the design to the drawing space, keeping its shape.
+    const fit = Math.min(area.w / aspect, area.h);
+    const drawW = fit * aspect;
+    const drawH = fit;
+    const ox = area.x + (area.w - drawW) / 2;
+    const oy = area.y + (area.h - drawH) / 2;
+    artwork.draw(sheet, ox, oy, drawW, drawH);
+    sheet.drawRectangle({ x: ox, y: oy, width: drawW, height: drawH, borderColor: LINE, borderWidth: 0.5 });
+    sheet.drawText("NOT TO SCALE", { x: area.x, y: MARGIN + STRIP_H + mmToPt(16), size: 8, font: fonts.bold, color: INK });
+  }
+
+  const notes = [input.titleBlock.heading, size ? null : "NOT TO SCALE"].filter(Boolean).join("  ·  ");
+  drawJobNotes(sheet, fonts, input.titleBlock, input.jobTitle, notes || null);
+  drawStrip(sheet, fonts, input.titleBlock, logo, 1, sheetCount);
+
+  // ---- Page 2: mock-up on the site or vehicle photo (indicative only)
+  if (input.mockup) {
+    const photo = await embedImage(doc, input.mockup.photo.bytes, input.titleBlock.heading ? "vehicle photo" : "site photo");
+    const page = doc.addPage([A3.w, A3.h]);
+    const notesBottom = drawJobNotes(page, fonts, input.titleBlock, input.jobTitle, input.titleBlock.mockupLabel);
+    const floor = MARGIN + STRIP_H + mmToPt(14);
+    const maxW = A3.w - 2 * MARGIN;
+    const maxH = Math.min(notesBottom - 6, A3.h - MARGIN - mmToPt(30)) - floor;
+    const ratio = Math.min(maxW / photo.width, maxH / photo.height);
+    const pw = photo.width * ratio;
+    const ph = photo.height * ratio;
+    const px = MARGIN + (maxW - pw) / 2;
+    const py = floor + (maxH - ph) / 2;
+    page.drawImage(photo, { x: px, y: py, width: pw, height: ph });
+    const { x, y, width, rotation } = input.mockup.placement;
+    const aw = width * pw;
+    const ah = aw / aspect;
+    // Placement is the artwork's top-left corner, measured from the photo's top-left,
+    // rotated clockwise around that corner (as on screen). PDF y grows upwards and
+    // rotates anticlockwise around the bottom-left corner, so convert.
+    const phi = (-rotation * Math.PI) / 180;
+    const topLeft = { x: px + x * pw, y: py + ph - y * ph };
+    artwork.draw(page, topLeft.x + ah * Math.sin(phi), topLeft.y - ah * Math.cos(phi), aw, ah, -rotation);
+    drawStrip(page, fonts, input.titleBlock, logo, 2, sheetCount);
+  }
+
+  // ---- Last page: artwork at exact full size (only when the real size is known)
+  if (size) {
+    const wPt = mmToPt(size.widthMm);
+    const hPt = mmToPt(size.heightMm);
+    const largest = Math.max(wPt, hPt);
+    const userUnit = largest > PDF_MAX_PT ? Math.ceil((largest / PDF_MAX_PT) * 1000) / 1000 : 1;
+    const full = doc.addPage([wPt / userUnit, hPt / userUnit]);
+    if (userUnit !== 1) full.node.set(PDFName.of("UserUnit"), PDFNumber.of(userUnit));
+    artwork.draw(full, 0, 0, wPt / userUnit, hPt / userUnit);
+  }
+
+  return doc.save();
+}
+
+/** The proof sheet drawing at a standard scale, with dimension lines and a scale bar. */
+function drawToScale(sheet: PDFPage, fonts: Fonts, artwork: Drawable, { widthMm, heightMm }: { widthMm: number; heightMm: number }) {
   const area = drawingArea();
   const scale = proofSheetScale({ widthMm, heightMm });
   const drawW = mmToPt(widthMm / scale);
@@ -325,7 +395,6 @@ export async function buildProofPdf(input: ProofPdfInput): Promise<Uint8Array> {
   const ox = area.x + (area.w - drawW) / 2;
   const oy = area.y + (area.h - drawH) / 2;
 
-  const sheetCount = input.mockup ? 2 : 1;
   artwork.draw(sheet, ox, oy, drawW, drawH);
   sheet.drawRectangle({ x: ox, y: oy, width: drawW, height: drawH, borderColor: LINE, borderWidth: 0.5 });
 
@@ -360,44 +429,4 @@ export async function buildProofPdf(input: ProofPdfInput): Promise<Uint8Array> {
   sheet.drawText(barLabel, { x: bx + barLen - 4, y: by + 7, size: 7, font: fonts.regular, color: INK });
   const scaleText = `Scale 1:${scale} at A3`;
   sheet.drawText(scaleText, { x: bx + barLen + 24, y: by, size: 8, font: fonts.bold, color: INK });
-
-  drawJobNotes(sheet, fonts, input.titleBlock, input.jobTitle, null);
-  drawStrip(sheet, fonts, input.titleBlock, logo, 1, sheetCount);
-
-  // ---- Page 2: mock-up on the site photo (indicative only)
-  if (input.mockup) {
-    const photo = await embedImage(doc, input.mockup.photo.bytes, "site photo");
-    const page = doc.addPage([A3.w, A3.h]);
-    const notesBottom = drawJobNotes(page, fonts, input.titleBlock, input.jobTitle, "MOCK-UP ON SITE PHOTO (FOR ILLUSTRATION, NOT TO SCALE)");
-    const floor = MARGIN + STRIP_H + mmToPt(14);
-    const maxW = A3.w - 2 * MARGIN;
-    const maxH = Math.min(notesBottom - 6, A3.h - MARGIN - mmToPt(30)) - floor;
-    const ratio = Math.min(maxW / photo.width, maxH / photo.height);
-    const pw = photo.width * ratio;
-    const ph = photo.height * ratio;
-    const px = MARGIN + (maxW - pw) / 2;
-    const py = floor + (maxH - ph) / 2;
-    page.drawImage(photo, { x: px, y: py, width: pw, height: ph });
-    const { x, y, width, rotation } = input.mockup.placement;
-    const aw = width * pw;
-    const ah = aw * (heightMm / widthMm);
-    // Placement is the artwork's top-left corner, measured from the photo's top-left,
-    // rotated clockwise around that corner (as on screen). PDF y grows upwards and
-    // rotates anticlockwise around the bottom-left corner, so convert.
-    const phi = (-rotation * Math.PI) / 180;
-    const topLeft = { x: px + x * pw, y: py + ph - y * ph };
-    artwork.draw(page, topLeft.x + ah * Math.sin(phi), topLeft.y - ah * Math.cos(phi), aw, ah, -rotation);
-    drawStrip(page, fonts, input.titleBlock, logo, 2, sheetCount);
-  }
-
-  // ---- Last page: artwork at exact full size
-  const wPt = mmToPt(widthMm);
-  const hPt = mmToPt(heightMm);
-  const largest = Math.max(wPt, hPt);
-  const userUnit = largest > PDF_MAX_PT ? Math.ceil((largest / PDF_MAX_PT) * 1000) / 1000 : 1;
-  const full = doc.addPage([wPt / userUnit, hPt / userUnit]);
-  if (userUnit !== 1) full.node.set(PDFName.of("UserUnit"), PDFNumber.of(userUnit));
-  artwork.draw(full, 0, 0, wPt / userUnit, hPt / userUnit);
-
-  return doc.save();
 }

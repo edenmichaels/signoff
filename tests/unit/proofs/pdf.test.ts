@@ -19,6 +19,8 @@ async function baseInput(widthMm = 2400, heightMm = 600): Promise<ProofPdfInput>
     titleBlock: {
       shopName: "Demo Signs",
       shopAddress: "1 Main St",
+      heading: null,
+      mockupLabel: "MOCK-UP ON SITE PHOTO (FOR ILLUSTRATION, NOT TO SCALE)",
       fields: [
         { label: "Job", value: "J-2026-0001" },
         { label: "Revision", value: "Rev A" },
@@ -82,6 +84,30 @@ describe("proof PDF", () => {
   });
 });
 
+describe("car proof without a real size", () => {
+  const ONE_PX_PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
+  async function carInput(): Promise<ProofPdfInput> {
+    const input = await baseInput(3000, 1000);
+    input.artworkSizeMm = null;
+    input.titleBlock.heading = "VEHICLE WRAP PROOF: Toyota HiAce 2022 · White";
+    input.titleBlock.mockupLabel = "MOCK-UP ON VEHICLE PHOTO (FOR ILLUSTRATION, NOT TO SCALE)";
+    return input;
+  }
+
+  it("is just the A3 proof sheet: no full-size page, because there's no size to print at", async () => {
+    const doc = await PDFDocument.load(await buildProofPdf(await carInput()));
+    expect(doc.getPageCount()).toBe(1);
+    expect(doc.getPage(0).getWidth()).toBeCloseTo(mmToPt(420), 1);
+  });
+
+  it("still adds the vehicle photo mock-up page", async () => {
+    const input = await carInput();
+    input.mockup = { photo: { kind: "png", bytes: Uint8Array.from(Buffer.from(ONE_PX_PNG, "base64")) }, placement: { x: 0.1, y: 0.2, width: 0.5, rotation: 0 } };
+    const doc = await PDFDocument.load(await buildProofPdf(input));
+    expect(doc.getPageCount()).toBe(2);
+  });
+});
+
 describe("proofSheetScale", () => {
   it("picks the same standard scale the A3 sheet uses", async () => {
     const { proofSheetScale } = await import("@/lib/proofs/pdf");
@@ -108,7 +134,7 @@ describe("images whose name doesn't match what they really are", () => {
       mockup: null,
       logo: { kind: "jpg", bytes: png },
       titleBlock: {
-        shopName: "Demo Signs", shopAddress: null, fields: [], items: [], disclaimer: "Colours on screen are approximate.",
+        shopName: "Demo Signs", shopAddress: null, heading: null, mockupLabel: "MOCK-UP", fields: [], items: [], disclaimer: "Colours on screen are approximate.",
         strip: {
         client: "Bean There Cafe",
         location: "12 Example St",
@@ -134,7 +160,7 @@ describe("images whose name doesn't match what they really are", () => {
       artworkSizeMm: { widthMm: 500, heightMm: 500 },
       mockup: null,
       logo: null,
-      titleBlock: { shopName: "Demo Signs", shopAddress: null, fields: [], items: [], disclaimer: "x", strip: {         client: "Bean There Cafe",         location: "12 Example St",         preparedBy: "JM",         date: "08/12/2026",         contact: "Sam 0400 111 222",         version: "Rev A",         jobNumber: "J-2026-0001",       },       colourNote: ["Colours may vary."],       proofReadNote: "Please check all details carefully.",  },
+      titleBlock: { shopName: "Demo Signs", shopAddress: null, heading: null, mockupLabel: "MOCK-UP", fields: [], items: [], disclaimer: "x", strip: {         client: "Bean There Cafe",         location: "12 Example St",         preparedBy: "JM",         date: "08/12/2026",         contact: "Sam 0400 111 222",         version: "Rev A",         jobNumber: "J-2026-0001",       },       colourNote: ["Colours may vary."],       proofReadNote: "Please check all details carefully.",  },
       jobTitle: "Test",
     } as ProofPdfInput;
     await expect(buildProofPdf(input)).rejects.toThrow(/isn't a PNG or JPG/);

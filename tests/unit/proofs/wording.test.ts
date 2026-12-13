@@ -9,6 +9,7 @@ describe("proofWords", () => {
       artworkTitle: "1. Artwork",
       artworkHelp: "The design file. PDF, AI (saved PDF-compatible) or SVG stays sharp at any size. CorelDRAW: export as PDF or SVG first.",
       noArtwork: "No artwork yet. Upload the design: PDF, AI (saved PDF-compatible), SVG, PNG or JPG, up to 100 MB. CorelDRAW: export as PDF or SVG first.",
+      sizeTitle: "2. Real size",
       sizeHelp: "The finished size of the sign on the wall, not the file's size. It sets the scale drawing and the materials.",
       scaleHelp: "Scale 1:20 means 1 mm on the printed proof is 20 mm on the real sign.",
       itemsTitle: "3. Signs and materials",

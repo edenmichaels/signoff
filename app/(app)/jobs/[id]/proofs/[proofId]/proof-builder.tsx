@@ -98,8 +98,9 @@ export function ProofBuilder({ data }: { data: BuilderData }) {
   const hasArtwork = Boolean(urls.artwork && proof.artworkKind);
   const hasSize = Boolean(proof.widthMm && proof.heightMm);
   const words = proofWords(job.type);
-  // Car jobs can list panels and place a mock-up before the size is known; signs need the size first.
+  // Car jobs can list panels, place a mock-up and make the PDF without a real size; signs need the size first.
   const itemsReady = hasSize || (job.type === "vehicle" && hasArtwork);
+  const pdfReady = hasArtwork && itemsReady;
   const dpi =
     proof.pxWidth && proof.pxHeight && proof.widthMm && proof.heightMm
       ? effectiveDpi({ widthPx: proof.pxWidth, heightPx: proof.pxHeight }, { widthMm: proof.widthMm, heightMm: proof.heightMm })
@@ -166,14 +167,13 @@ export function ProofBuilder({ data }: { data: BuilderData }) {
 
   /** Builds the proof PDF in the browser. */
   async function buildPdf(): Promise<Uint8Array> {
-    if (!urls.artwork || !proof.artworkKind || !proof.widthMm || !proof.heightMm) {
-      throw new Error("Add the artwork and its size first.");
-    }
+    if (!urls.artwork || !proof.artworkKind || !pdfReady) throw new Error(words.pdfNeeds);
+    const size = proof.widthMm && proof.heightMm ? { widthMm: proof.widthMm, heightMm: proof.heightMm } : null;
     let artwork: EmbeddableArtwork;
     const bytes = await fetchBytes(urls.artwork);
     if (proof.artworkKind === "svg") {
-      // PDFs can't hold SVG directly, so draw it at about 150 dpi at full size (capped).
-      const px = Math.min(8000, Math.round((proof.widthMm / 25.4) * 150));
+      // PDFs can't hold SVG directly, so draw it at about 150 dpi at full size (capped), or 4000 px wide without a size.
+      const px = size ? Math.min(8000, Math.round((size.widthMm / 25.4) * 150)) : 4000;
       const png = await svgToPng(new TextDecoder().decode(bytes), px);
       artwork = { kind: "png", bytes: await png.arrayBuffer() };
     } else {
@@ -194,6 +194,7 @@ export function ProofBuilder({ data }: { data: BuilderData }) {
       customer: { name: job.customer, contactName: job.customerContact, phone: job.customerPhone },
       preparedBy: data.preparedBy,
       site: job.site ? { address: job.site } : null,
+      vehicle: job.vehicle,
       proof: { revision: proof.revision, date: new Date(), disclaimer: shop.disclaimer },
       items: data.items.map((i) => ({
         name: i.name,
@@ -206,7 +207,7 @@ export function ProofBuilder({ data }: { data: BuilderData }) {
     });
     return buildProofPdf({
       artwork,
-      artworkSizeMm: { widthMm: proof.widthMm, heightMm: proof.heightMm },
+      artworkSizeMm: size,
       mockup,
       logo,
       titleBlock,
@@ -294,7 +295,7 @@ export function ProofBuilder({ data }: { data: BuilderData }) {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" className="btn-primary" disabled={!hasArtwork || !hasSize || busy !== null} onClick={onExport}>
+          <button type="button" className="btn-primary" disabled={!pdfReady || busy !== null} onClick={onExport}>
             Create PDF
           </button>
           <HelpTip label="Create PDF">
@@ -332,7 +333,7 @@ export function ProofBuilder({ data }: { data: BuilderData }) {
         </div>
       </div>
 
-      {!hasArtwork || !hasSize ? (
+      {!pdfReady ? (
         <p className="text-sm text-muted">{words.pdfNeeds}</p>
       ) : null}
       {proof.locked ? (
@@ -369,7 +370,7 @@ export function ProofBuilder({ data }: { data: BuilderData }) {
 
       {hasArtwork ? (
         <Section
-          title="2. Real size"
+          title={words.sizeTitle}
           id="size-h"
           help={words.sizeHelp}
         >

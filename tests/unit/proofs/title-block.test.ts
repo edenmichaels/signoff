@@ -114,3 +114,34 @@ describe("initials for 'Prepared by'", () => {
     expect(initialsFrom(email)).toBe(initials);
   });
 });
+
+describe("vehicle wrap proofs", () => {
+  const input: TitleBlockInput = {
+    shop: { name: "Demo Signs", address: null, units: "mm" },
+    job: { jobNumber: "J-2026-0042", title: "HiAce half wrap" },
+    customer: { name: "Yeppoon Plumbing" },
+    site: null,
+    proof: { revision: "A", date: new Date("2026-12-13T02:00:00Z"), disclaimer: null },
+    items: [],
+  };
+
+  it("has no vehicle heading on a sign proof", () => {
+    const b = buildTitleBlock(input);
+    expect(b.heading).toBeNull();
+    expect(b.mockupLabel).toBe("MOCK-UP ON SITE PHOTO (FOR ILLUSTRATION, NOT TO SCALE)");
+  });
+
+  it("heads a car proof with the vehicle and lists its details", () => {
+    const b = buildTitleBlock({ ...input, vehicle: { makeModel: "Toyota HiAce 2022", colour: "White", rego: "123ABC", coverage: "Half wrap" } });
+    expect(b.heading).toBe("VEHICLE WRAP PROOF: Toyota HiAce 2022 · White · Rego 123ABC · Half wrap");
+    expect(b.mockupLabel).toBe("MOCK-UP ON VEHICLE PHOTO (FOR ILLUSTRATION, NOT TO SCALE)");
+    expect(b.fields).toContainEqual({ label: "Rego", value: "123ABC" });
+  });
+
+  it("leaves out vehicle details that aren't filled in", () => {
+    const b = buildTitleBlock({ ...input, vehicle: { makeModel: null, colour: null, rego: "123ABC", coverage: null } });
+    expect(b.heading).toBe("VEHICLE WRAP PROOF: Rego 123ABC");
+    expect(b.fields.map((f) => f.label)).not.toContain("Vehicle");
+    expect(buildTitleBlock({ ...input, vehicle: { makeModel: null, colour: null, rego: null, coverage: null } }).heading).toBe("VEHICLE WRAP PROOF");
+  });
+});

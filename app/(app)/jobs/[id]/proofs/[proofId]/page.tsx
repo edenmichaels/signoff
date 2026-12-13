@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireShop } from "@/lib/data/session";
 import { emailConfigured } from "@/lib/email/send";
+import { isWrapCoverage, WRAP_COVERAGE_LABELS } from "@/lib/jobs/job-type";
 import { initialsFrom } from "@/lib/proofs/title-block";
 import { can } from "@/lib/shops/roles";
 import { createClient } from "@/lib/supabase/server";
@@ -27,7 +28,9 @@ export default async function ProofPage({ params }: PageProps<"/jobs/[id]/proofs
       .maybeSingle(),
     supabase
       .from("jobs")
-      .select("id, job_number, title, job_type, customer:customers(name, email, contact_name, phone), site:sites(address)")
+      .select(
+        "id, job_number, title, job_type, vehicle_make_model, vehicle_colour, vehicle_rego, wrap_coverage, customer:customers(name, email, contact_name, phone), site:sites(address)",
+      )
       .eq("id", id)
       .maybeSingle(),
     supabase.from("proofs").select("revision").eq("job_id", id),
@@ -75,6 +78,15 @@ export default async function ProofPage({ params }: PageProps<"/jobs/[id]/proofs
     job: {
       id: job.id,
       type: job.job_type === "vehicle" ? "vehicle" : "sign",
+      vehicle:
+        job.job_type === "vehicle"
+          ? {
+              makeModel: job.vehicle_make_model,
+              colour: job.vehicle_colour,
+              rego: job.vehicle_rego,
+              coverage: isWrapCoverage(job.wrap_coverage) ? WRAP_COVERAGE_LABELS[job.wrap_coverage] : null,
+            }
+          : null,
       number: job.job_number,
       title: job.title,
       customer: job.customer?.name ?? "",

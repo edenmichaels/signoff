@@ -7,6 +7,7 @@ export type ProofWords = {
   artworkTitle: string;
   artworkHelp: string;
   noArtwork: string;
+  sizeTitle: string;
   sizeHelp: string;
   scaleHelp: string;
   itemsTitle: string;
@@ -31,6 +32,7 @@ const SIGN: ProofWords = {
   artworkTitle: "1. Artwork",
   artworkHelp: "The design file. PDF, AI (saved PDF-compatible) or SVG stays sharp at any size. CorelDRAW: export as PDF or SVG first.",
   noArtwork: `No artwork yet. Upload the design: ${FILE_TYPES}`,
+  sizeTitle: "2. Real size",
   sizeHelp: "The finished size of the sign on the wall, not the file's size. It sets the scale drawing and the materials.",
   scaleHelp: "Scale 1:20 means 1 mm on the printed proof is 20 mm on the real sign.",
   itemsTitle: "3. Signs and materials",
@@ -52,6 +54,7 @@ const VEHICLE: ProofWords = {
   artworkTitle: "1. Wrap design",
   artworkHelp: "The wrap design file, flat or on a vehicle outline. PDF, AI (saved PDF-compatible) or SVG stays sharp. CorelDRAW: export as PDF or SVG first.",
   noArtwork: `No wrap design yet. Upload it: ${FILE_TYPES}`,
+  sizeTitle: "2. Real size (optional)",
   sizeHelp: "The overall size of the printed design, if you know it. It sets the scale drawing.",
   scaleHelp: "Scale 1:20 means 1 mm on the printed proof is 20 mm on the vehicle.",
   itemsTitle: "3. Panels and materials",
@@ -64,7 +67,7 @@ const VEHICLE: ProofWords = {
   choosePhoto: "Choose vehicle photo",
   photoError: `Vehicle photos need to be JPG or PNG.${IPHONE}`,
   shareText: "Here's your vehicle wrap proof to check:",
-  pdfNeeds: "Create PDF works once the wrap design and its real size are in.",
+  pdfNeeds: "Create PDF works once the wrap design is in.",
 };
 
 export function proofWords(jobType: JobType): ProofWords {

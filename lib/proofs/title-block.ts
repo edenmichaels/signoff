@@ -15,6 +15,8 @@ export type TitleBlockInput = {
   job: { jobNumber: string; title: string };
   customer: { name: string; contactName?: string | null; phone?: string | null };
   site: { address: string } | null;
+  /** Car jobs only: the vehicle, in words. Makes it a vehicle wrap proof. */
+  vehicle?: { makeModel: string | null; colour: string | null; rego: string | null; coverage: string | null } | null;
   /** Initials of the person who made the proof. */
   preparedBy?: string | null;
   proof: { revision: string; date: Date; disclaimer: string | null };
@@ -31,6 +33,10 @@ export type TitleBlockInput = {
 export type TitleBlock = {
   shopName: string;
   shopAddress: string | null;
+  /** Car jobs: "VEHICLE WRAP PROOF: Toyota HiAce 2022 · White · Rego 123ABC · Half wrap". Null on sign proofs. */
+  heading: string | null;
+  /** The line above the mock-up page. */
+  mockupLabel: string;
   fields: { label: string; value: string }[];
   items: { name: string; size: string; qty: string; fixing: string | null; materials: string[] }[];
   /** Small print along the bottom. The shop's own text, or the standard colour line. */
@@ -94,7 +100,14 @@ export function formatSignItems(items: TitleBlockInput["items"], units: Units): 
   }));
 }
 
+/** "VEHICLE WRAP PROOF: Toyota HiAce 2022 · White · Rego 123ABC · Half wrap", leaving out anything not filled in. */
+function vehicleHeading(v: NonNullable<TitleBlockInput["vehicle"]>): string {
+  const parts = [v.makeModel, v.colour, v.rego ? `Rego ${v.rego}` : null, v.coverage].filter((p): p is string => Boolean(p));
+  return parts.length > 0 ? `VEHICLE WRAP PROOF: ${parts.join(" · ")}` : "VEHICLE WRAP PROOF";
+}
+
 export function buildTitleBlock(input: TitleBlockInput): TitleBlock {
+  const vehicle = input.vehicle ?? null;
   const date = input.proof.date.toLocaleDateString("en-AU", {
     day: "numeric",
     month: "short",
@@ -106,6 +119,14 @@ export function buildTitleBlock(input: TitleBlockInput): TitleBlock {
     { label: "Project", value: input.job.title },
     { label: "Customer", value: input.customer.name },
     ...(input.site ? [{ label: "Site", value: input.site.address }] : []),
+    ...(vehicle
+      ? [
+          { label: "Vehicle", value: vehicle.makeModel },
+          { label: "Colour", value: vehicle.colour },
+          { label: "Rego", value: vehicle.rego },
+          { label: "Coverage", value: vehicle.coverage },
+        ].filter((f): f is { label: string; value: string } => Boolean(f.value))
+      : []),
     { label: "Revision", value: `Rev ${input.proof.revision}` },
     { label: "Date", value: date },
   ];
@@ -121,6 +142,8 @@ export function buildTitleBlock(input: TitleBlockInput): TitleBlock {
   return {
     shopName: input.shop.name,
     shopAddress: input.shop.address,
+    heading: vehicle ? vehicleHeading(vehicle) : null,
+    mockupLabel: `MOCK-UP ON ${vehicle ? "VEHICLE" : "SITE"} PHOTO (FOR ILLUSTRATION, NOT TO SCALE)`,
     fields,
     items: formatSignItems(input.items, input.shop.units),
     disclaimer,
