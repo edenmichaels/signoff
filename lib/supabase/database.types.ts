@@ -101,6 +101,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"install_checklists": {
+                  Row: {
+                    "created_at": string,"finished_at": string | null,"finished_by": string | null,"id": string,"items": NonNullable<Json>,"job_id": string,"shop_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"finished_at"?: string | null,"finished_by"?: string | null,"id"?: string,"items"?: NonNullable<Json>,"job_id": string,"shop_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"finished_at"?: string | null,"finished_by"?: string | null,"id"?: string,"items"?: NonNullable<Json>,"job_id"?: string,"shop_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "install_checklists_job_id_shop_id_fkey"
+      columns: ["job_id","shop_id"]
+isOneToOne: false
+      referencedRelation: "jobs"
+      referencedColumns: ["id","shop_id"]
+    },{
+      foreignKeyName: "install_checklists_shop_id_fkey"
+      columns: ["shop_id"]
+isOneToOne: false
+      referencedRelation: "shops"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"install_signoffs": {
                   Row: {
                     "id": string,"job_id": string,"proof_id": string | null,"recorded_by": string | null,"shop_id": string,"signature_path": string,"signed_at": string,"signed_name": string
@@ -127,32 +153,6 @@ isOneToOne: false
       referencedColumns: ["id","shop_id"]
     },{
       foreignKeyName: "install_signoffs_shop_id_fkey"
-      columns: ["shop_id"]
-isOneToOne: false
-      referencedRelation: "shops"
-      referencedColumns: ["id"]
-    }
-                  ]
-                },"job_photos": {
-                  Row: {
-                    "created_at": string,"id": string,"job_id": string,"note": string | null,"path": string,"shop_id": string,"stage": string,"taken_by": string | null
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "created_at"?: string,"id"?: string,"job_id": string,"note"?: string | null,"path": string,"shop_id": string,"stage": string,"taken_by"?: string | null
-                  }
-                  Update: {
-                    "created_at"?: string,"id"?: string,"job_id"?: string,"note"?: string | null,"path"?: string,"shop_id"?: string,"stage"?: string,"taken_by"?: string | null
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "job_photos_job_id_shop_id_fkey"
-      columns: ["job_id","shop_id"]
-isOneToOne: false
-      referencedRelation: "jobs"
-      referencedColumns: ["id","shop_id"]
-    },{
-      foreignKeyName: "job_photos_shop_id_fkey"
       columns: ["shop_id"]
 isOneToOne: false
       referencedRelation: "shops"
@@ -211,6 +211,32 @@ isOneToOne: false
       referencedColumns: ["id","shop_id"]
     },{
       foreignKeyName: "job_materials_shop_id_fkey"
+      columns: ["shop_id"]
+isOneToOne: false
+      referencedRelation: "shops"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"job_photos": {
+                  Row: {
+                    "created_at": string,"id": string,"job_id": string,"note": string | null,"path": string,"shop_id": string,"stage": string,"taken_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"job_id": string,"note"?: string | null,"path": string,"shop_id": string,"stage": string,"taken_by"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"job_id"?: string,"note"?: string | null,"path"?: string,"shop_id"?: string,"stage"?: string,"taken_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "job_photos_job_id_shop_id_fkey"
+      columns: ["job_id","shop_id"]
+isOneToOne: false
+      referencedRelation: "jobs"
+      referencedColumns: ["id","shop_id"]
+    },{
+      foreignKeyName: "job_photos_shop_id_fkey"
       columns: ["shop_id"]
 isOneToOne: false
       referencedRelation: "shops"
@@ -404,12 +430,6 @@ isOneToOne: false
       referencedRelation: "products"
       referencedColumns: ["id","shop_id"]
     },{
-      foreignKeyName: "quote_lines_vinyl_product_fk"
-      columns: ["vinyl_product_id","shop_id"]
-isOneToOne: false
-      referencedRelation: "products"
-      referencedColumns: ["id","shop_id"]
-    },{
       foreignKeyName: "quote_lines_quote_id_shop_id_fkey"
       columns: ["quote_id","shop_id"]
 isOneToOne: false
@@ -421,18 +441,50 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "shops"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "quote_lines_vinyl_product_fk"
+      columns: ["vinyl_product_id","shop_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id","shop_id"]
+    }
+                  ]
+                },"quote_links": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"emailed_to": string | null,"expires_at": string,"id": string,"quote_id": string,"revoked": boolean,"shop_id": string,"token_hash": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"emailed_to"?: string | null,"expires_at": string,"id"?: string,"quote_id": string,"revoked"?: boolean,"shop_id": string,"token_hash": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"emailed_to"?: string | null,"expires_at"?: string,"id"?: string,"quote_id"?: string,"revoked"?: boolean,"shop_id"?: string,"token_hash"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "quote_links_quote_id_shop_id_fkey"
+      columns: ["quote_id","shop_id"]
+isOneToOne: false
+      referencedRelation: "quotes"
+      referencedColumns: ["id","shop_id"]
+    },{
+      foreignKeyName: "quote_links_shop_id_fkey"
+      columns: ["shop_id"]
+isOneToOne: false
+      referencedRelation: "shops"
+      referencedColumns: ["id"]
     }
                   ]
                 },"quotes": {
                   Row: {
-                    "created_at": string,"id": string,"job_id": string,"labour_rate_minor": number,"markup_pct": number,"shop_id": string,"tax_rate": number,"updated_at": string
+                    "answered_at": string | null,"answered_comment": string | null,"answered_ip": unknown,"answered_name": string | null,"answered_user_agent": string | null,"answered_via": string | null,"created_at": string,"id": string,"job_id": string,"labour_rate_minor": number,"markup_pct": number,"sent_at": string | null,"sent_snapshot": Json | null,"shop_id": string,"status": string,"tax_rate": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"job_id": string,"labour_rate_minor": number,"markup_pct": number,"shop_id": string,"tax_rate": number,"updated_at"?: string
+                    "answered_at"?: string | null,"answered_comment"?: string | null,"answered_ip"?: unknown,"answered_name"?: string | null,"answered_user_agent"?: string | null,"answered_via"?: string | null,"created_at"?: string,"id"?: string,"job_id": string,"labour_rate_minor": number,"markup_pct": number,"sent_at"?: string | null,"sent_snapshot"?: Json | null,"shop_id": string,"status"?: string,"tax_rate": number,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"job_id"?: string,"labour_rate_minor"?: number,"markup_pct"?: number,"shop_id"?: string,"tax_rate"?: number,"updated_at"?: string
+                    "answered_at"?: string | null,"answered_comment"?: string | null,"answered_ip"?: unknown,"answered_name"?: string | null,"answered_user_agent"?: string | null,"answered_via"?: string | null,"created_at"?: string,"id"?: string,"job_id"?: string,"labour_rate_minor"?: number,"markup_pct"?: number,"sent_at"?: string | null,"sent_snapshot"?: Json | null,"shop_id"?: string,"status"?: string,"tax_rate"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -622,6 +674,12 @@ isOneToOne: false
 "add_job_to_draft_orders":
 { Args: { "p_job": string }; Returns: number
                            },
+"answer_quote":
+{ Args: { "p_accept": boolean,"p_comment": string,"p_ip": unknown,"p_name": string,"p_token_hash": string,"p_user_agent": string }; Returns: undefined
+                           },
+"answer_quote_for_customer":
+{ Args: { "p_accept": boolean,"p_comment"?: string,"p_name": string,"p_quote": string }; Returns: undefined
+                           },
 "answerable_link":
 { Args: { "p_token_hash": string }; Returns: {
               "created_at": string,
@@ -677,6 +735,9 @@ isOneToOne: false
 "create_shop":
 { Args: { "p_currency"?: string,"p_name": string,"p_tax_name"?: string,"p_tax_rate"?: number,"p_units"?: Database["public"]['Enums']["length_units"] }; Returns: string
                            },
+"finish_install":
+{ Args: { "p_job": string }; Returns: undefined
+                           },
 "has_shop_role":
 { Args: { "p_roles": (Database["public"]['Enums']["member_role"])[],"p_shop": string }; Returns: boolean
                            },
@@ -692,8 +753,39 @@ isOneToOne: false
 "new_proof_revision":
 { Args: { "p_copy_from"?: string,"p_job": string }; Returns: string
                            },
+"quote_accepted_move_job":
+{ Args: { "p_quote": string }; Returns: undefined
+                           },
+"quote_link_for":
+{ Args: { "p_token_hash": string }; Returns: {
+              "created_at": string,
+"created_by": string | null,
+"emailed_to": string | null,
+"expires_at": string,
+"id": string,
+"quote_id": string,
+"revoked": boolean,
+"shop_id": string,
+"token_hash": string,
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "quote_links"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"quote_page":
+{ Args: { "p_token_hash": string }; Returns: Json
+                           },
 "record_proof_view":
 { Args: { "p_ip": unknown,"p_token_hash": string,"p_user_agent": string }; Returns: undefined
+                           },
+"reopen_install":
+{ Args: { "p_job": string }; Returns: undefined
+                           },
+"reopen_quote":
+{ Args: { "p_quote": string }; Returns: undefined
                            },
 "request_proof_changes":
 { Args: { "p_comments": Json,"p_ip": unknown,"p_name": string,"p_token_hash": string,"p_user_agent": string }; Returns: string
@@ -709,6 +801,12 @@ isOneToOne: false
                            },
 "send_proof":
 { Args: { "p_email"?: string,"p_proof": string,"p_token_hash": string }; Returns: string
+                           },
+"send_quote":
+{ Args: { "p_email"?: string,"p_quote": string,"p_snapshot": Json,"p_token_hash": string }; Returns: string
+                           },
+"storage_job_id":
+{ Args: { "p_name": string }; Returns: string
                            },
 "storage_shop_id":
 { Args: { "p_name": string }; Returns: string
