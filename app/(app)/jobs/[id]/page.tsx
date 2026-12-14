@@ -433,6 +433,8 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
           title: job.title,
           customerName: job.customer?.name ?? "",
           contactName: job.customer?.contact_name ?? null,
+          customerEmail: job.customer?.email ?? null,
+          customerPhone: job.customer?.phone ?? null,
           siteAddress: job.site?.address ?? null,
         }}
         role={active.role}

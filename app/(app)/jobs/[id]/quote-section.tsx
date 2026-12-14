@@ -1,17 +1,27 @@
 import Link from "next/link";
 import { HelpTip } from "@/components/help";
-import { depositMinor } from "@/lib/calc/deposit";
 import { formatMoney } from "@/lib/calc/money";
-import { formatLength } from "@/lib/calc/units";
+import { emailConfigured } from "@/lib/email/send";
 import { quoteCheck } from "@/lib/quotes/quote-check";
+import { quoteDate, quoteSnapshot, quoteSnapshotSchema } from "@/lib/quotes/snapshot";
 import { PRICED_PRODUCT_COLUMNS, priceQuote, toPricedProduct } from "@/lib/quotes/totals";
 import { can, type Role } from "@/lib/shops/roles";
 import type { Tables } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 import { QuoteLines, RatesNote, type ProductOption, type QuoteLine } from "./quote-lines";
 import { QuotePdfButton } from "./quote-pdf-button";
+import { QuoteSend, type QuoteSendData } from "./quote-send";
 
-export type QuoteJob = { id: string; number: string; title: string; customerName: string; contactName: string | null; siteAddress: string | null };
+export type QuoteJob = {
+  id: string;
+  number: string;
+  title: string;
+  customerName: string;
+  contactName: string | null;
+  customerEmail: string | null;
+  customerPhone: string | null;
+  siteAddress: string | null;
+};
 
 export async function QuoteSection({ job, role, shop }: { job: QuoteJob; role: Role; shop: Tables<"shops"> }) {
   const jobId = job.id;
@@ -21,7 +31,7 @@ export async function QuoteSection({ job, role, shop }: { job: QuoteJob; role: R
     supabase
       .from("quotes")
       .select(
-        "id, labour_rate_minor, markup_pct, tax_rate, quote_lines(id, sign_type, width_mm, height_mm, qty, product_id, material_name, vinyl_m2, vinyl_product_id, labour_hours, position)",
+        "id, labour_rate_minor, markup_pct, tax_rate, status, sent_at, sent_snapshot, answered_at, answered_name, answered_comment, answered_via, quote_links(expires_at, revoked), quote_lines(id, sign_type, width_mm, height_mm, qty, product_id, material_name, vinyl_m2, vinyl_product_id, labour_hours, position)",
       )
       .eq("job_id", jobId)
       .maybeSingle(),
@@ -69,6 +79,41 @@ export async function QuoteSection({ job, role, shop }: { job: QuoteJob; role: R
       Number(quote.markup_pct) !== Number(shop.markup_pct) ||
       Number(quote.tax_rate) !== Number(shop.tax_rate));
 
+  const status = (quote?.status ?? "draft") as QuoteSendData["status"];
+  const locked = status !== "draft";
+  // A sent quote's PDF is exactly what the customer got; a draft's is priced from today's numbers.
+  const sent = quote?.sent_snapshot ? quoteSnapshotSchema.safeParse(quote.sent_snapshot) : null;
+  const pdfInput = sent?.success
+    ? sent.data
+    : quote && priced
+      ? quoteSnapshot({
+          shop: { name: shop.name, address: shop.address, taxName: shop.tax_name, currency: shop.currency, units: shop.units, depositPercent: shop.deposit_percent },
+          job: { number: job.number, title: job.title },
+          customer: { name: job.customerName, contactName: job.contactName, siteAddress: job.siteAddress },
+          lines,
+          totals: priced.totals,
+          taxRate: Number(quote.tax_rate),
+          date: quoteDate(),
+        })
+      : null;
+  const liveLink = (quote?.quote_links ?? []).find((l) => !l.revoked);
+  const send: QuoteSendData = {
+    jobId,
+    jobTitle: job.title,
+    shopName: shop.name,
+    status,
+    sentAt: quote?.sent_at ?? null,
+    sentTotal: sent?.success ? sent.data.totals.total : null,
+    linkExpiresAt: liveLink?.expires_at ?? null,
+    answer:
+      quote?.answered_at && quote.answered_name
+        ? { name: quote.answered_name, at: quote.answered_at, via: quote.answered_via === "shop" ? "shop" : "link", comment: quote.answered_comment }
+        : null,
+    customer: { email: job.customerEmail, phone: job.customerPhone, contactName: job.contactName },
+    emailReady: emailConfigured(),
+    unpriced: Boolean(priced?.notes.length),
+  };
+
   const logoUrl =
     priced && shop.logo_path ? ((await supabase.storage.from("shop-assets").createSignedUrl(shop.logo_path, 60 * 60)).data?.signedUrl ?? null) : null;
 
@@ -82,7 +127,10 @@ export async function QuoteSection({ job, role, shop }: { job: QuoteJob; role: R
           Add a line per sign. Prices come from your Materials list and Settings rates. Then download the quote PDF.
         </HelpTip>
       </div>
-      <QuoteLines jobId={jobId} units={shop.units} lines={lines} products={options} />
+      {locked ? (
+        <p className="text-sm text-muted">The quote is locked because it has been sent. Press &ldquo;Change the quote&rdquo; below to edit it.</p>
+      ) : null}
+      <QuoteLines jobId={jobId} units={shop.units} lines={lines} products={options} locked={locked} />
       {quote && priced ? (
         <div className="card flex flex-col gap-2" aria-label="Quote total">
           <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1">
@@ -161,33 +209,11 @@ export async function QuoteSection({ job, role, shop }: { job: QuoteJob; role: R
               </ul>
             </div>
           ) : null}
-          <QuotePdfButton
-            logoUrl={logoUrl}
-            input={{
-              shop: { name: shop.name, address: shop.address, taxName: shop.tax_name },
-              job: { number: job.number, title: job.title },
-              customer: { name: job.customerName, contactName: job.contactName, siteAddress: job.siteAddress },
-              lines: lines.map((l) => ({
-                signType: l.sign_type,
-                size: `${formatLength(l.width_mm, shop.units)} × ${formatLength(l.height_mm, shop.units)}`,
-                qty: l.qty,
-                material: l.material_name,
-              })),
-              totals: {
-                subtotal: money(priced.totals.subtotalMinor),
-                tax: money(priced.totals.taxMinor),
-                total: money(priced.totals.totalMinor),
-                taxLabel: `${shop.tax_name} (${Number(quote.tax_rate)}%)`,
-              },
-              deposit:
-                shop.deposit_percent > 0 && priced.totals.totalMinor > 0
-                  ? { amount: money(depositMinor(priced.totals.totalMinor, shop.deposit_percent)), percent: shop.deposit_percent }
-                  : null,
-            }}
-          />
-          <RatesNote jobId={jobId} outOfDate={ratesOutOfDate} noLabourRate={false} taxName={shop.tax_name} />
+          {pdfInput ? <QuotePdfButton logoUrl={logoUrl} input={pdfInput} /> : null}
+          {locked ? null : <RatesNote jobId={jobId} outOfDate={ratesOutOfDate} noLabourRate={false} taxName={shop.tax_name} />}
         </div>
       ) : null}
+      {quote && priced ? <QuoteSend data={send} /> : null}
     </section>
   );
 }

@@ -109,3 +109,51 @@ export function shopNoticeEmail(p: {
   );
   return { subject, text, html };
 }
+
+export function customerQuoteEmail(p: Omit<ProofInfo, "revision"> & { total: string }): Email {
+  const subject = `Your quote: ${p.jobNumber} ${p.jobTitle} (${p.total})`;
+  const greeting = p.customerName ? `Hi ${p.customerName},` : "Hi,";
+  const expires = formatDate(p.expiresAt);
+  const text = [
+    greeting,
+    "",
+    `${p.shopName} has sent you a quote for ${p.jobNumber} ${p.jobTitle}: ${p.total}.`,
+    "Open the link to read it, then accept it or tell us why not:",
+    p.url,
+    "",
+    `The link works until ${expires}.`,
+    "",
+    p.shopName,
+  ].join("\n");
+  const html = layout(
+    [
+      escapeHtml(greeting),
+      `${escapeHtml(p.shopName)} has sent you a quote for <strong>${escapeHtml(p.jobNumber)} ${escapeHtml(p.jobTitle)}</strong>: <strong>${escapeHtml(p.total)}</strong>.`,
+      "Open it on your phone or computer, then accept it or tell us why not.",
+      `The link works until ${escapeHtml(expires)}.`,
+    ],
+    { label: "View the quote", url: p.url },
+  );
+  return { subject, text, html };
+}
+
+export function quoteAnsweredEmail(p: {
+  jobNumber: string;
+  jobTitle: string;
+  total: string;
+  accepted: boolean;
+  by: string;
+  comment: string | null;
+  jobUrl: string;
+}): Email {
+  const subject = p.accepted ? `Quote accepted: ${p.jobNumber} by ${p.by}` : `Quote declined: ${p.jobNumber}`;
+  const lead = p.accepted
+    ? `${p.by} accepted the quote for ${p.jobNumber} ${p.jobTitle} (${p.total}). The job has moved to Proofing.`
+    : `${p.by} declined the quote for ${p.jobNumber} ${p.jobTitle} (${p.total}).`;
+  const text = [lead, ...(p.comment ? ["", `"${p.comment}"`] : []), "", p.jobUrl].join("\n");
+  const html = layout([escapeHtml(lead), ...(p.comment ? [`<em>${escapeHtml(p.comment)}</em>`] : [])], {
+    label: "Open the job",
+    url: p.jobUrl,
+  });
+  return { subject, text, html };
+}

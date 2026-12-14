@@ -1,8 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { z } from "zod";
 import { customerProofEmail } from "@/lib/approval/emails";
+import { sendLinkSchema } from "@/lib/approval/schema";
 import { createApprovalToken } from "@/lib/approval/token";
 import { friendlyDbError } from "@/lib/data/action-helpers";
 import { requireShop } from "@/lib/data/session";
@@ -15,17 +15,6 @@ export type SendResult =
   | { ok: true; url: string; emailed: boolean; emailNote: string | null }
   | { ok: false; message: string };
 
-const sendSchema = z.object({
-  email: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .max(320)
-    .optional()
-    .transform((v) => v || null)
-    .pipe(z.email({ error: "That email address doesn't look right." }).nullable()),
-  emailIt: z.boolean(),
-});
 
 /**
  * Sends a proof to the customer: makes a new private link, and emails it if asked.
@@ -38,7 +27,7 @@ export async function sendProofToCustomer(
 ): Promise<SendResult> {
   const user = await requireShop();
   if (!can.editProofs(user.active.role)) return { ok: false, message: "Your role can't send proofs." };
-  const parsed = sendSchema.safeParse(input);
+  const parsed = sendLinkSchema.safeParse(input);
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Check the email address." };
   const { email, emailIt } = parsed.data;
   if (emailIt && !email) return { ok: false, message: "Add the customer's email address, or untick the email box." };

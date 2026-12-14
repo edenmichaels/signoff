@@ -29,3 +29,16 @@ export const changesSchema = z.object({
     .max(20, { error: "That's a lot of comments. Please combine some." }),
 });
 export type ChangesInput = z.infer<typeof changesSchema>;
+
+/** The email box and "Email it" tick when sending a customer a proof or quote link. */
+export const sendLinkSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .max(320)
+    .optional()
+    .transform((v) => v || null)
+    .pipe(z.email({ error: "That email address doesn't look right." }).nullable()),
+  emailIt: z.boolean(),
+});

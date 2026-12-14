@@ -24,7 +24,20 @@ export type ProductOption = { id: string; name: string; category: string; isRoll
 
 const round = (n: number) => Math.round(n * 100) / 100;
 
-export function QuoteLines({ jobId, units, lines, products }: { jobId: string; units: Units; lines: QuoteLine[]; products: ProductOption[] }) {
+export function QuoteLines({
+  jobId,
+  units,
+  lines,
+  products,
+  locked,
+}: {
+  jobId: string;
+  units: Units;
+  lines: QuoteLine[];
+  products: ProductOption[];
+  /** A sent quote can't be edited until "Change the quote". */
+  locked: boolean;
+}) {
   const [adding, setAdding] = useState(false);
   const [fromProof, setFromProof] = useState<FromProofResult | null>(null);
   const [filling, startFill] = useTransition();
@@ -47,7 +60,7 @@ export function QuoteLines({ jobId, units, lines, products }: { jobId: string; u
         <ul className="flex flex-col gap-2">
           {lines.map((line) => (
             <li key={line.id}>
-              <LineCard jobId={jobId} units={units} line={line} products={products} />
+              <LineCard jobId={jobId} units={units} line={line} products={products} locked={locked} />
             </li>
           ))}
         </ul>
@@ -56,7 +69,7 @@ export function QuoteLines({ jobId, units, lines, products }: { jobId: string; u
           No quote yet. Press &ldquo;Start from the proof&rdquo; for a line per sign (it needs a proof with signs), or add lines by hand.
         </p>
       )}
-      {adding ? (
+      {locked ? null : adding ? (
         <div className="card">
           <LineForm jobId={jobId} units={units} products={products} onDone={() => setAdding(false)} />
         </div>
@@ -92,7 +105,7 @@ export function QuoteLines({ jobId, units, lines, products }: { jobId: string; u
   );
 }
 
-function LineCard({ jobId, units, line, products }: { jobId: string; units: Units; line: QuoteLine; products: ProductOption[] }) {
+function LineCard({ jobId, units, line, products, locked }: { jobId: string; units: Units; line: QuoteLine; products: ProductOption[]; locked: boolean }) {
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -123,26 +136,28 @@ function LineCard({ jobId, units, line, products }: { jobId: string; units: Unit
           </p>
         ) : null}
       </div>
-      <div className="flex gap-2">
-        <button type="button" className="btn-secondary" onClick={() => setEditing(true)}>
-          Edit
-        </button>
-        <button
-          type="button"
-          className="btn-secondary"
-          disabled={pending}
-          onClick={() => {
-            if (!window.confirm(`Remove ${line.sign_type} from this quote?`)) return;
-            startTransition(async () => {
-              const result = await deleteQuoteLine(jobId, line.id);
-              if (result.ok) router.refresh();
-              else setError(result.message);
-            });
-          }}
-        >
-          Remove
-        </button>
-      </div>
+      {locked ? null : (
+        <div className="flex gap-2">
+          <button type="button" className="btn-secondary" onClick={() => setEditing(true)}>
+            Edit
+          </button>
+          <button
+            type="button"
+            className="btn-secondary"
+            disabled={pending}
+            onClick={() => {
+              if (!window.confirm(`Remove ${line.sign_type} from this quote?`)) return;
+              startTransition(async () => {
+                const result = await deleteQuoteLine(jobId, line.id);
+                if (result.ok) router.refresh();
+                else setError(result.message);
+              });
+            }}
+          >
+            Remove
+          </button>
+        </div>
+      )}
     </div>
   );
 }
