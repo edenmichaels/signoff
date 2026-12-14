@@ -1,8 +1,18 @@
 # SignOff progress
 
-## Current: Phases 3 and 4 live (2026-12-09). Extras waiting for Eden: supplier finder (branch `supplier-finder`) and Sign Industry Research features (branch `research/sign-industry-features`) and in-app help (branch `research/ux-hints`, built on top of it)
+## Current: Phase 5 finished on branch `phase-5-finish` (2026-12-14), waiting for Eden's OK to go live
 
-Phases 0 to 4 are live. Eden asked for a supplier finder by postcode and radius; it's built on its own branch, not live yet.
+Phases 0 to 4, the supplier finder and all the extras are live. Most of Phase 5 (quotes, deposits, install booking, photos, on-site sign-off) went live from the extras; the branch `phase-5-finish` adds the missing pieces below. The installable phone app is left for later (Eden wants a real App Store app).
+
+### Phase 5 finish (2026-12-14). Built on branch `phase-5-finish`, not live yet.
+- Send the quote: under the quote, "Make the customer link" (or "Send the quote" when email is set up) freezes the quote exactly as it is, makes a private link (copy, Text it, or email) and moves an Enquiry to Quoted. While sent, lines can't be changed; "Change the quote" puts it back to draft and turns the link off. "Customer answered by phone or email" records a yes or no from the office.
+- Customer quote page `/q/<link>` (no login, phone-first): shop logo, each sign, subtotal, GST, total, deposit, a PDF download, Accept (full name + tick) or Decline (needs a reason). Accepting moves the job to Proofing. The office gets an email when email is set up. Expired, turned-off and changed quotes say so. It shows the quote as sent, even if prices change later.
+- Install checklist on the job page (Approved, In production, Installed): 6 standard items ticked on the phone. "Finish install" needs every tick and at least one After photo, then moves the job to Installed. Only the owner/office can open a finished install again. Designers can look but not tick.
+- Dashboard "Ready to invoice": installed jobs with the amount to charge (the accepted quote's total, or today's quote if none was accepted online, less any deposit paid) and "Mark invoiced".
+- Job page order now follows the job: quote, proofs and approval history, materials, then install (booking, photos, checklist, sign-off), then the timeline. Installers see the install part first. The "Next step" strip points to the new buttons.
+- Database: migration `20261219000000_quote_acceptance.sql` (adds columns to `quotes`, new tables `quote_links` and `install_checklists`, new functions). Only adds; nothing existing is removed. Needs `npm run db:push`.
+- Tests: 8 database tests, unit tests for the quote snapshot, emails, checklist and invoice amounts, and browser tests for the quote link and a whole job from enquiry to invoiced. Also fixed two older browser tests that had fallen behind the new screens.
+- Not included: materials ordering in the start-to-finish browser test (it has its own test); installing SignOff as a phone app.
 
 ### Phase 0 (Setup): DONE 2026-12-07
 Live at https://signoff-sq88.vercel.app. Eden signed in there with an email link.

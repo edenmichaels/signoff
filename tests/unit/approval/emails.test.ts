@@ -53,8 +53,7 @@ describe("emails", () => {
   });
 
   it("the quote email has the job, total, link and expiry date", () => {
-    const { revision: _r, ...rest } = base;
-    const e = customerQuoteEmail({ ...rest, url: "https://example.test/q/abc", total: "$457.82" });
+    const e = customerQuoteEmail({ ...base, url: "https://example.test/q/abc", total: "$457.82" });
     expect(e.subject).toBe("Your quote: J-2026-0001 Shopfront fascia ($457.82)");
     for (const part of ["https://example.test/q/abc", "$457.82", "Demo Signs", "22 Dec 2026"]) {
       expect(e.text).toContain(part);

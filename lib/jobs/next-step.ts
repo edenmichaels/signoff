@@ -30,6 +30,8 @@ const BOARD = { href: "/jobs", label: "Go to the Jobs board" };
 export function nextStep(job: { id: string; status: JobStatus }, facts: NextStepFacts): NextStep | null {
   if (facts.role === "installer") return installerStep(job.status, facts);
   const proofs = { href: `/jobs/${job.id}#proofs-h`, label: "Go to Proofs" };
+  const quote = { href: `/jobs/${job.id}#quote-h`, label: "Go to Quote" };
+  const checklist = { href: `/jobs/${job.id}#checklist-h`, label: "Go to the install checklist" };
   const office = facts.role === "owner" || facts.role === "office";
   const deposit = facts.waitingForDeposit ? "The deposit hasn't been paid yet. Mark it paid at the top once it's in." : undefined;
 
@@ -37,10 +39,12 @@ export function nextStep(job: { id: string; status: JobStatus }, facts: NextStep
     case "enquiry":
       if (!office) return { text: "Waiting for the office to quote this job." };
       return facts.hasQuote
-        ? { text: "Send the quote to the customer, then move the job to Quoted.", link: BOARD }
-        : { text: "Add quote lines below, then move the job to Quoted.", link: { href: `/jobs/${job.id}#quote-h`, label: "Go to Quote" } };
+        ? { text: "Send the quote to the customer. The job moves to Quoted by itself.", link: quote }
+        : { text: "Add quote lines below, then send the quote to the customer.", link: quote };
     case "quoted":
-      return { text: "Waiting for the customer to accept the quote, then start a proof and move the job to Proofing.", link: proofs };
+      return office
+        ? { text: "Waiting for the customer to accept the quote. When they do, the job moves to Proofing by itself.", link: quote }
+        : { text: "Waiting for the customer to accept the quote.", link: proofs };
     case "proofing":
       return proofStep(job.id, facts, proofs);
     case "approved": {
@@ -54,9 +58,11 @@ export function nextStep(job: { id: string; status: JobStatus }, facts: NextStep
       return { text: "Materials are sorted. Move the job to In production when work starts.", link: BOARD, note: deposit };
     }
     case "in_production":
-      return { text: "Make the signs, then move the job to Installed once they're up.", link: BOARD, note: deposit };
+      return { text: "Make the signs. On site, tick the install checklist and press Finish install.", link: checklist, note: deposit };
     case "installed":
-      return office ? { text: "Send the invoice, then move the job to Invoiced.", link: BOARD } : { text: "Installed. The office will invoice it." };
+      return office
+        ? { text: "Make the invoice, then press Mark invoiced under Ready to invoice.", link: { href: "/dashboard#invoice-h", label: "Go to the Dashboard" } }
+        : { text: "Installed. The office will invoice it." };
     case "invoiced":
       return null;
     case "cancelled":
@@ -86,7 +92,7 @@ function installerStep(status: JobStatus, facts: NextStepFacts): NextStep | null
     case "approved":
     case "in_production":
       return facts.hasApprovedProof
-        ? { text: "Check the approved proof and job sheet before you install." }
+        ? { text: "Check the approved proof and job sheet before you install. When it's up, tick the checklist and press Finish install." }
         : { text: "No approved proof yet. Check with the office before installing." };
     case "installed":
     case "invoiced":

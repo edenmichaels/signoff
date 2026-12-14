@@ -17,8 +17,7 @@ test("office sends a quote; the customer must give a reason to decline, then acc
   await admin.from("shops").update({ labour_rate_minor: 9000, tax_rate: 10, deposit_percent: 50 }).eq("name", shopName);
 
   await expect(page.getByText("No jobs yet.")).toBeVisible();
-  await page.getByRole("link", { name: "Customers" }).click();
-  await page.getByRole("link", { name: "New customer" }).click();
+  await page.goto("/customers/new");
   await page.getByLabel("Customer or business name").fill("Bean There Cafe");
   await page.getByRole("button", { name: "Save customer" }).click();
   await expect(page.getByRole("heading", { name: "Bean There Cafe" })).toBeVisible();

@@ -103,10 +103,10 @@ Work top to bottom. Speed first, because it helps every screen.
 
 ## Phase 5 finish (2026-12-14, Eden: "go ahead with phase 5 … on your own", leave out the installable phone app)
 
-- [ ] P1. Quote status + customer link, database: additive migration `quotes.status` (draft/sent/accepted/declined), sent/answer details and a snapshot of what was sent; new `quote_links` table (hashed tokens, expiry, revoke); database functions to send, accept, decline and mark answered by phone; sent/accepted quotes can't be edited until put back to draft. Database tests.
-- [ ] P2. Send the quote from the job page: "Send to the customer" makes the link (copy / Text it / email when set up), shows the status, "Customer said yes/no by phone", "Change the quote" (back to draft). Sending moves an enquiry to Quoted; accepting moves it to Proofing.
-- [ ] P3. Customer quote page `/q/<token>` (no login, phone-first): lines, total, deposit, PDF download, Accept (name + tick) or Decline (with a reason). Wrong/expired/turned-off links say so.
-- [ ] P4. Install checklist: new `install_checklists` table; installer ticks items on the phone; "Finish install" needs every item ticked and an After photo, then moves the job to Installed.
-- [ ] P5. Ready to invoice: dashboard list of installed jobs with quote totals and "Mark invoiced".
-- [ ] P6. (F1) Job page in the order a job really happens.
-- [ ] P7. Start-to-finish browser test: enquiry → quote accepted online → proof approved → materials ordered → install finished → invoiced.
+- [x] P1. Quote status + customer link, database: additive migration `quotes.status` (draft/sent/accepted/declined), sent/answer details and a snapshot of what was sent; new `quote_links` table (hashed tokens, expiry, revoke); database functions to send, accept, decline and mark answered by phone; sent/accepted quotes can't be edited until put back to draft. Database tests.
+- [x] P2. Send the quote from the job page: "Send to the customer" makes the link (copy / Text it / email when set up), shows the status, "Customer said yes/no by phone", "Change the quote" (back to draft). Sending moves an enquiry to Quoted; accepting moves it to Proofing.
+- [x] P3. Customer quote page `/q/<token>` (no login, phone-first): lines, total, deposit, PDF download, Accept (name + tick) or Decline (with a reason). Wrong/expired/turned-off links say so.
+- [x] P4. Install checklist: new `install_checklists` table; installer ticks items on the phone; "Finish install" needs every item ticked and an After photo, then moves the job to Installed.
+- [x] P5. Ready to invoice: dashboard list of installed jobs with quote totals and "Mark invoiced".
+- [x] P6. (F1) Job page in the order a job really happens.
+- [x] P7. Start-to-finish browser test: enquiry → quote accepted online → proof approved → install finished → invoiced (materials ordering has its own test).

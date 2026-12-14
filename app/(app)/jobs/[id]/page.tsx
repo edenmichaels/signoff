@@ -24,6 +24,7 @@ import { ApprovalRecordButton } from "./approval-record-button";
 import { JobSheetButton } from "./job-sheet-button";
 import { DepositControls } from "./deposit-controls";
 import { InstallerBarSpacer, InstallerPanel } from "./installer-panel";
+import { InstallChecklist } from "./install-checklist";
 import { InstallSignoff, getInstallSignoff } from "./install-signoff";
 import { JobPhotos } from "./job-photos";
 import { SizeFromPhoto } from "./size-from-photo";
@@ -229,6 +230,16 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
 
   const dueSoonOrLate = dueFlag(job.due_date, job.status, todayInBrisbane());
 
+  // Booking, photos, checklist and sign-off: last for the office, first for installers on site.
+  const installSection = (
+    <>
+      <InstallBooking jobId={job.id} installDate={job.install_date} installer={options?.people.find((p) => p.id === job.assigned_to)?.label ?? null} canBook={editable} />
+      <JobPhotos jobId={job.id} shopId={active.shop.id} role={active.role} />
+      <InstallChecklist jobId={job.id} status={job.status} role={active.role} />
+      <InstallSignoff jobId={job.id} shopId={active.shop.id} role={active.role} signoff={signoff} approvedRevision={approvedProof?.revision ?? null} />
+    </>
+  );
+
   return (
     <main className={step ? "page pb-36 md:pb-6" : "page"}>
       <div className="flex flex-col gap-1">
@@ -298,8 +309,6 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
         tapButtons={!installerView}
       />
 
-      <InstallBooking jobId={job.id} installDate={job.install_date} installer={options?.people.find((p) => p.id === job.assigned_to)?.label ?? null} canBook={editable} />
-
       <div className="flex flex-wrap items-start gap-2">
         {installerView ? null : jobSheetButton}
         {editable ? <RepeatJobButton jobId={job.id} /> : null}
@@ -322,6 +331,24 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
           takePhoto
         />
       ) : null}
+
+      {installerView ? installSection : null}
+
+      <QuoteSection
+        job={{
+          id: job.id,
+          number: job.job_number,
+          title: job.title,
+          customerName: job.customer?.name ?? "",
+          contactName: job.customer?.contact_name ?? null,
+          customerEmail: job.customer?.email ?? null,
+          customerPhone: job.customer?.phone ?? null,
+          siteAddress: job.site?.address ?? null,
+        }}
+        role={active.role}
+        shop={active.shop}
+      />
+      {can.editProofs(active.role) ? <SizeFromPhoto /> : null}
 
       <section aria-labelledby="proofs-h" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -391,9 +418,6 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
         ) : null}
       </section>
 
-      <JobPhotos jobId={job.id} shopId={active.shop.id} role={active.role} />
-      <InstallSignoff jobId={job.id} shopId={active.shop.id} role={active.role} signoff={signoff} approvedRevision={approvedProof?.revision ?? null} />
-
       {!installerView && (answers.length > 0 || views.length > 0) ? (
         <section aria-labelledby="history-h" className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -425,24 +449,12 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
         </section>
       ) : null}
 
-      <JobTimeline jobId={job.id} shopId={active.shop.id} role={active.role} currency={active.shop.currency} />
-      <QuoteSection
-        job={{
-          id: job.id,
-          number: job.job_number,
-          title: job.title,
-          customerName: job.customer?.name ?? "",
-          contactName: job.customer?.contact_name ?? null,
-          customerEmail: job.customer?.email ?? null,
-          customerPhone: job.customer?.phone ?? null,
-          siteAddress: job.site?.address ?? null,
-        }}
-        role={active.role}
-        shop={active.shop}
-      />
-      {can.editProofs(active.role) ? <SizeFromPhoto /> : null}
-
       <MaterialsSection job={job} role={active.role} currency={active.shop.currency} />
+
+      {installerView ? null : installSection}
+
+      <JobTimeline jobId={job.id} shopId={active.shop.id} role={active.role} currency={active.shop.currency} />
+
 
       {editable && options ? (
         <section aria-labelledby="edit-h" className="flex flex-col gap-3">

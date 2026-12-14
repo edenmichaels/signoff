@@ -15,7 +15,7 @@ const job = (status: Parameters<typeof nextStep>[0]["status"]) => ({ id: "j1", s
 describe("next step on the job page", () => {
   it("Enquiry with no quote: add quote lines, linked to the quote", () => {
     const step = nextStep(job("enquiry"), facts);
-    expect(step?.text).toBe("Add quote lines below, then move the job to Quoted.");
+    expect(step?.text).toBe("Add quote lines below, then send the quote to the customer.");
     expect(step?.link?.href).toBe("/jobs/j1#quote-h");
   });
 
@@ -29,6 +29,11 @@ describe("next step on the job page", () => {
 
   it("Quoted: wait for the customer", () => {
     expect(nextStep(job("quoted"), facts)?.text).toMatch(/Waiting for the customer to accept the quote/);
+  });
+
+  it("In production: points to the install checklist; Installed: points the office to Ready to invoice", () => {
+    expect(nextStep(job("in_production"), facts)?.link?.href).toBe("/jobs/j1#checklist-h");
+    expect(nextStep(job("installed"), facts)?.link?.href).toBe("/dashboard#invoice-h");
   });
 
   it("Proofing with no proof: start one", () => {

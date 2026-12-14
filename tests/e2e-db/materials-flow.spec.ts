@@ -47,18 +47,17 @@ test("approving a proof produces a correct order list, split by supplier, minus 
   await expect(page.getByText("2,440 × 1,220 mm sheet")).toBeVisible();
 
   // A curved job, so calendered vinyl gets a warning
-  await page.getByRole("link", { name: "Customers" }).click();
-  await page.getByRole("link", { name: "New customer" }).click();
+  await page.goto("/customers/new");
   await page.getByLabel("Customer or business name").fill("Bean There Cafe");
   await page.getByRole("button", { name: "Save customer" }).click();
   await page.getByRole("link", { name: "New job for this customer" }).click();
   await page.getByLabel("Job title").fill("Shopfront fascia");
-  await page.getByLabel("Curved surface or vehicle?").selectOption("yes");
+  await page.getByRole("combobox", { name: "Curved surface?" }).selectOption("yes");
   await page.getByRole("button", { name: "Create job" }).click();
   await page.waitForURL(/\/jobs\/[0-9a-f-]{36}$/);
   const jobUrl = page.url();
 
-  await page.getByRole("button", { name: "Start a proof" }).click();
+  await page.getByRole("button", { name: "Start a proof", exact: true }).click();
   await page.locator("#artwork-file").setInputFiles({ name: "fascia.svg", mimeType: "image/svg+xml", buffer: Buffer.from(SVG) });
   await expect(page.getByText("fascia.svg")).toBeVisible({ timeout: 20_000 });
   await page.getByLabel(/^Width \(mm\)/).fill("2400");
@@ -69,14 +68,14 @@ test("approving a proof produces a correct order list, split by supplier, minus 
   const addMaterial = async (product: RegExp, covers: string, pct?: string) => {
     const form = page.getByRole("form", { name: "New material" });
     if (!(await form.isVisible())) await page.getByRole("button", { name: "Add a material" }).click();
-    const select = form.getByLabel("From your product list");
+    const select = form.getByRole("combobox", { name: "From your product list" });
     const value = await select.locator("option", { hasText: product }).getAttribute("value");
     await select.selectOption(value!);
-    await form.getByLabel("Covers").selectOption({ label: covers });
+    await form.getByRole("combobox", { name: "Covers" }).selectOption({ label: covers });
     if (pct) await form.getByLabel(/^Coverage %/).fill(pct);
     await form.getByRole("button", { name: "Add material" }).click();
     await expect(page.getByText("Material added.")).toBeVisible();
-    await expect(form.getByLabel("From your product list")).toHaveValue("");
+    await expect(form.getByRole("combobox", { name: "From your product list" })).toHaveValue("");
   };
   await addMaterial(/ACM 3 mm/, "Backing / substrate");
   await addMaterial(/Cast vinyl gloss white/, "Lettering", "30");
@@ -85,7 +84,7 @@ test("approving a proof produces a correct order list, split by supplier, minus 
 
   // Customer approves
   await page.getByRole("button", { name: "Make the customer link" }).click();
-  const link = await page.getByLabel("Customer link").inputValue();
+  const link = await page.getByRole("textbox", { name: "Customer link" }).inputValue();
   const { defaultBrowserType: _ignored, ...iphone } = devices["iPhone 13"];
   void _ignored;
   const cust = await (await browser.newContext(iphone)).newPage();

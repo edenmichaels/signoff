@@ -10,6 +10,7 @@ import { requireShop } from "@/lib/data/session";
 import { loadQuoteTotals } from "@/lib/quotes/load";
 import { can } from "@/lib/shops/roles";
 import { createClient } from "@/lib/supabase/server";
+import { ReadyToInvoice } from "./ready-to-invoice";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -88,6 +89,7 @@ export default async function DashboardPage() {
           action="See approved jobs"
         />
       </div>
+      <ReadyToInvoice shop={active.shop} totals={quotes} />
     </main>
   );
 }

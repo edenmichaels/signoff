@@ -13,8 +13,7 @@ test("make a proof: upload artwork, set the real size, add a material and export
   await createShopThroughUi(page, "Demo Signs");
 
   // A job to proof
-  await page.getByRole("link", { name: "Customers" }).click();
-  await page.getByRole("link", { name: "New customer" }).click();
+  await page.goto("/customers/new");
   await page.getByLabel("Customer or business name").fill("Bean There Cafe");
   await page.getByRole("button", { name: "Save customer" }).click();
   await page.getByRole("link", { name: "New job for this customer" }).click();
@@ -23,7 +22,7 @@ test("make a proof: upload artwork, set the real size, add a material and export
   await expect(page.getByText("No proofs yet.")).toBeVisible();
 
   // Rev A
-  await page.getByRole("button", { name: "Start a proof" }).click();
+  await page.getByRole("button", { name: "Start a proof", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Proof Rev A" })).toBeVisible();
 
   // Wrong file type is refused with a plain message
@@ -50,7 +49,7 @@ test("make a proof: upload artwork, set the real size, add a material and export
 
   // Export
   const downloadPromise = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Create PDF" }).click();
+  await page.getByRole("button", { name: "Create PDF", exact: true }).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toMatch(/^J-\d{4}-0001 Rev A\.pdf$/);
   const pdf = await PDFDocument.load(await readFile((await download.path())!));

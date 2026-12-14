@@ -12,8 +12,7 @@ test("create a customer and job, move it across the board, and keep it from othe
   await expect(page.getByText("No jobs yet.")).toBeVisible();
 
   // Customer and site
-  await page.getByRole("link", { name: "Customers" }).click();
-  await page.getByRole("link", { name: "New customer" }).click();
+  await page.goto("/customers/new");
   await page.getByLabel("Customer or business name").fill("Bean There Cafe");
   await page.getByLabel("Phone", { exact: true }).fill("0400 000 000");
   await page.getByRole("button", { name: "Save customer" }).click();
@@ -36,14 +35,19 @@ test("create a customer and job, move it across the board, and keep it from othe
   const card = page.getByRole("article", { name: /Shopfront fascia/ });
   const column = (name: string) => page.getByRole("region", { name: new RegExp(`^${name}`) });
   await expect(column("Enquiry").getByRole("article")).toHaveCount(1);
+  // On a computer "Move to…" sits behind the ⋯ button on the card.
+  const moveTo = async (label: string) => {
+    await card.getByRole("button", { name: /^Move .* to…$/ }).click();
+    await card.getByRole("button", { name: label, exact: true }).click();
+  };
 
-  await card.getByLabel(/Move .* to/).selectOption("quoted");
+  await moveTo("Quoted");
   await expect(column("Quoted").getByRole("article")).toHaveCount(1);
-  await card.getByLabel(/Move .* to/).selectOption("proofing");
+  await moveTo("Proofing");
   await expect(column("Proofing").getByRole("article")).toHaveCount(1);
 
   // Can't approve without an approved proof
-  await card.getByLabel(/Move .* to/).selectOption("approved");
+  await moveTo("Approved");
   await expect(page.getByRole("alert").filter({ hasText: /approved proof/i })).toBeVisible();
   await page.reload();
   await expect(column("Proofing").getByRole("article")).toHaveCount(1);
@@ -54,7 +58,7 @@ test("create a customer and job, move it across the board, and keep it from othe
   await createShopThroughUi(other, "Rival Signs");
   await expect(other.getByText("No jobs yet.")).toBeVisible();
   await other.goto(jobUrl);
-  await expect(other.getByRole("heading", { name: /could not be found/i })).toBeVisible();
+  await expect(other.getByRole("heading", { name: /couldn.t find that page/i })).toBeVisible();
   await other.close();
 });
 
@@ -91,7 +95,7 @@ test("an invited installer only sees jobs assigned to them and can't reach setti
   await installerPage.goto(
     `/auth/callback?token_hash=${link.data.properties!.hashed_token}&type=email&next=/jobs`,
   );
-  await expect(installerPage.getByText("Jobs will show here once the office adds them.")).toBeVisible();
+  await expect(installerPage.getByText("No jobs assigned to you yet.")).toBeVisible();
   await expect(installerPage.getByRole("link", { name: "Settings" })).toHaveCount(0);
 
   await page.goto("/customers");
@@ -104,8 +108,8 @@ test("an invited installer only sees jobs assigned to them and can't reach setti
   await expect(page.getByText(/J-\d{4}-0002/)).toBeVisible();
 
   await installerPage.reload();
-  await expect(installerPage.getByRole("article", { name: /Install job/ })).toBeVisible();
-  await expect(installerPage.getByRole("article", { name: /Unassigned job/ })).toHaveCount(0);
+  await expect(installerPage.getByRole("listitem").filter({ hasText: "Install job" })).toBeVisible();
+  await expect(installerPage.getByText("Unassigned job")).toHaveCount(0);
   await installerPage.goto("/settings");
   await expect(installerPage).toHaveURL(/\/jobs$/);
   await installerPage.close();
