@@ -1,8 +1,13 @@
 # SignOff progress
 
-## Current: Phase 5 finished on branch `phase-5-finish` (2026-12-14), waiting for Eden's OK to go live
+## Current: Phase 5 live (2026-12-14). Install-from-website phone app on branch `install-app`, waiting for Eden
 
 Phases 0 to 4, the supplier finder and all the extras are live. Most of Phase 5 (quotes, deposits, install booking, photos, on-site sign-off) went live from the extras; the branch `phase-5-finish` adds the missing pieces below. The installable phone app is left for later (Eden wants a real App Store app).
+
+### Extra: Install SignOff from the website (2026-12-14). Built on branch `install-app`, not live yet.
+- Eden asked for a phone app installed from the SignOff website instead of the App Store, and chose "install from the website" for both iPhone and Android first. (Apple doesn't allow installing app files from websites in Australia before 1 March 2027 (court order, Apple appealing). Android app files work, but Google wants developers verified from 2027. Both can come later by wrapping this same app.)
+- SignOff now has an app manifest (name, orange tick icon, opens full screen on Jobs) and an iPhone home-screen icon. On phones the jobs page shows "Put SignOff on your home screen": Android Chrome gets an Install SignOff button (the browser's own install box), iPhone gets the Share, then Add to Home Screen steps. Hide it with ×. Help has a "SignOff on your phone" section with the same steps. Placeholder icon until Eden designs a logo.
+- No database change, no new library. Rules in `lib/pwa/`.
 
 ### Phase 5 finish (2026-12-14). Built on branch `phase-5-finish`, not live yet.
 - Send the quote: under the quote, "Make the customer link" (or "Send the quote" when email is set up) freezes the quote exactly as it is, makes a private link (copy, Text it, or email) and moves an Enquiry to Quoted. While sent, lines can't be changed; "Change the quote" puts it back to draft and turns the link off. "Customer answered by phone or email" records a yes or no from the office.

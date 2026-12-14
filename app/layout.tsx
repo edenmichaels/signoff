@@ -9,6 +9,8 @@ const spaceGrotesk = Space_Grotesk({ variable: "--font-space-grotesk", subsets: 
 export const metadata: Metadata = {
   title: { default: "SignOff", template: "%s · SignOff" },
   description: "Proofing, approval and ordering for sign shops.",
+  // Opened from the iPhone home screen: full screen, named SignOff.
+  appleWebApp: { capable: true, title: "SignOff", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = { themeColor: "#C2410C", viewportFit: "cover" };

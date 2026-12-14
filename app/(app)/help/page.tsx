@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { HintBar } from "@/components/help";
+import { InstallHelp } from "@/components/install-app";
 import { ThemeChoicePicker } from "@/components/theme-choice";
 import { requireShop } from "@/lib/data/session";
 import { GLOSSARY } from "@/lib/help/glossary";
@@ -75,6 +76,15 @@ export default async function HelpPage() {
             </div>
           ))}
         </dl>
+      </section>
+
+      <section aria-labelledby="install-h" className="flex flex-col gap-2">
+        <h2 id="install-h" className="font-heading text-xl font-bold">
+          SignOff on your phone
+        </h2>
+        <div className="card">
+          <InstallHelp />
+        </div>
       </section>
 
       <section aria-labelledby="tips-h" className="flex flex-col gap-2">

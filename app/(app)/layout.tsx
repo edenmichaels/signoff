@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { SearchButton } from "@/components/search-dialog";
 import { LogOut } from "lucide-react";
+import { InstallOfferKeeper } from "@/components/install-app";
 import { OfflineSupport } from "@/components/offline-support";
 import { requireShop } from "@/lib/data/session";
 import { menuLinksFor } from "@/lib/nav/menu";
@@ -30,6 +31,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={null}>
           <OfflineSupport />
         </Suspense>
+        <InstallOfferKeeper />
       </header>
       {children}
     </div>
