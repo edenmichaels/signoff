@@ -167,3 +167,10 @@ body {
     @apply font-heading font-extrabold tabular-nums;
   }
 }
+
+/* Some browser extensions add their own unlayered `a { color: … }` rule, which beats every Tailwind
+   colour class (those live in layers) and turned the top bar's links black on the dark bar.
+   revert-layer hands link colour back to our own classes. */
+:root a {
+  color: revert-layer;
+}
