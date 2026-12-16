@@ -8,6 +8,7 @@ import { ROLES, ROLE_LABELS, can } from "@/lib/shops/roles";
 import { createClient } from "@/lib/supabase/server";
 import { cancelInvite, changeRole, removeMember } from "./actions";
 import { ColoursForm } from "./colours-form";
+import { DemoShopForms, MakeDemoForm } from "./demo-forms";
 import { LogoForm } from "./logo-form";
 import { CategoryWasteForm, InviteForm, RoleHelp, ShopSettingsForm } from "./settings-forms";
 
@@ -146,6 +147,29 @@ export default async function SettingsPage() {
           </p>
           <InviteForm />
         </div>
+      </section>
+
+      <section aria-labelledby="demo-h" className="flex flex-col gap-3">
+        <h2 id="demo-h" className="font-heading text-xl font-bold">
+          Demo shop
+        </h2>
+        {active.shop.is_demo ? (
+          <>
+            <p className="text-muted">
+              You&apos;re in the demo shop. Everything here is made up, so click around freely. Switch back to your real shop from the menu under the shop name.
+            </p>
+            <DemoShopForms />
+          </>
+        ) : user.memberships.some((m) => m.shop.is_demo) ? (
+          <p className="text-muted">You have a demo shop. Open it from the menu under your shop name.</p>
+        ) : (
+          <>
+            <p className="text-muted">
+              A separate practice shop full of made-up suppliers, materials, customers and 30 jobs, for showing SignOff to someone or trying things out. Your real shop isn&apos;t touched, and you can delete the demo any time.
+            </p>
+            <MakeDemoForm />
+          </>
+        )}
       </section>
 
       <section aria-labelledby="look-h" className="flex flex-col gap-3">

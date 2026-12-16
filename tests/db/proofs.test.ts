@@ -104,6 +104,15 @@ describe("locked proofs", () => {
     expect((await owner.client.from("proofs").delete().eq("id", b.id)).error).toBeNull();
   });
 
+  it("an approved proof still stops its job being deleted, but a whole shop can go (demo shops)", async () => {
+    const { owner, shopId, job } = await shopWithJob();
+    const a = await newProof(owner.client, shopId, job.id);
+    await approve(a.id);
+    expect((await admin.from("jobs").delete().eq("id", job.id)).error?.message).toMatch(/draft/i);
+    expect((await admin.from("shops").delete().eq("id", shopId)).error).toBeNull();
+    expect((await admin.from("proofs").select("id").eq("id", a.id)).data).toEqual([]);
+  });
+
   it("editing an approved proof means starting the next revision", async () => {
     const { owner, shopId, job } = await shopWithJob();
     const a = await newProof(owner.client, shopId, job.id);

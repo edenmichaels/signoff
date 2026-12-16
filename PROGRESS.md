@@ -1,6 +1,15 @@
 # SignOff progress
 
-## Current: UI overhaul push 1 on branch `ui-overhaul-1`, waiting for Eden's OK (2026-12-16)
+## Current: Demo shop on branch `demo-shop`, waiting for Eden's OK (2026-12-16)
+Eden asked for a dummy version to show the boss. Settings → Demo shop → **Make a demo shop** makes a separate shop (marked "(demo)") owned by the owner, filled with made-up data: 20 suppliers, 45 materials across 16 categories, 22 Brisbane customers with sites, 30 jobs across every stage (5 car/vehicle jobs, deposits, install dates around today, draft quotes that fully price), and 3 draft material orders. Emails use the reserved `.example` domain, so nothing can reach a real inbox.
+- `lib/demo/data.ts` (pure, tested: counts, cents, enums, every quote prices with no warnings), `lib/demo/create.ts` (server only, admin client; removes a half-made shop if anything fails).
+- In the demo shop, Settings has **Start the demo again** (fresh data) and **Delete this demo shop** (refuses real shops; owner only; also removes its uploaded files).
+- The account menu (and phone "More" sheet) lists "Open <other shop>" when someone belongs to more than one shop.
+- Migration `20261221000000_delete_whole_shop.sql`: changes one function only (no tables, no data). Approved proofs still can't be deleted on their own, but deleting a whole shop now takes them too. Needs `npm run db:push`. Without it, deleting a demo shop fails only after a proof in it was approved.
+- No proofs in the demo data (they'd need artwork files). Add one live while showing it.
+- Tests: unit `tests/unit/demo/data.test.ts`, db `tests/db/proofs.test.ts` (whole-shop delete), e2e `tests/e2e-db/demo-shop.spec.ts`.
+
+## UI overhaul push 1 + company colours: LIVE (2026-12-16)
 Phase 5 and the install-from-website phone app are live. Eden approved the overhaul change list with "keep orange" (Shop Floor colours: today's orange plus signal yellow, warm paper background, dark top bar). Push 1 (TASKS.md "UI overhaul push 1"):
 - New colour tokens (light and dark) in `app/globals.css`, Archivo headings, 48px buttons and fields, rounder cards, ink links with an orange underline (`.link`).
 - Solid stage colours (`bg-stage-*`); a unit test checks each one against white or ink text for contrast.

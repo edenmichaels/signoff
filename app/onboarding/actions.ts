@@ -1,10 +1,9 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { cookies } from "next/headers";
 import type { FormState } from "@/components/form";
 import { friendlyDbError, parseForm } from "@/lib/data/action-helpers";
-import { ACTIVE_SHOP_COOKIE } from "@/lib/data/session";
+import { setActiveShop } from "@/lib/data/active-shop";
 import { newShopSchema } from "@/lib/shops/schema";
 import { createClient } from "@/lib/supabase/server";
 
@@ -20,6 +19,6 @@ export async function createShop(_prev: FormState, form: FormData): Promise<Form
     p_units: parsed.data.units,
   });
   if (error || !data) return { ok: false, message: friendlyDbError(error?.message) };
-  (await cookies()).set(ACTIVE_SHOP_COOKIE, data, { path: "/", httpOnly: true, sameSite: "lax" });
+  await setActiveShop(data);
   redirect("/jobs");
 }

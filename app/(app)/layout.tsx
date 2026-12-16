@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { SearchButton } from "@/components/search-dialog";
-import { LogOut } from "lucide-react";
+import { ArrowLeftRight, LogOut } from "lucide-react";
 import { BrandStyle } from "@/components/brand-style";
 import { InstallOfferKeeper } from "@/components/install-app";
 import { OfflineSupport } from "@/components/offline-support";
@@ -11,6 +11,7 @@ import { AccountMenu } from "./account-menu";
 import { BottomNav } from "./bottom-nav";
 import { MainNavLinks } from "./main-nav-links";
 import { SignOutForm } from "./sign-out-form";
+import { switchShop } from "./switch-shop";
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
@@ -56,9 +57,24 @@ function NavPlaceholder() {
 
 const signOutButtonClass = "nav-link w-full gap-2";
 
+/** "Open Demo Signs Co (demo)" for each other shop this person belongs to. */
+function OtherShops({ shops }: { shops: { id: string; name: string }[] }) {
+  return shops.map((s) => (
+    <form key={s.id} action={switchShop.bind(null, s.id)}>
+      <button type="submit" className={signOutButtonClass}>
+        <ArrowLeftRight size={20} aria-hidden="true" />
+        <span className="truncate">Open {s.name}</span>
+      </button>
+    </form>
+  ));
+}
+
 async function MainNav() {
-  const { active } = await requireShop();
+  const { active, memberships } = await requireShop();
   const links = menuLinksFor(active.role);
+  const others = memberships
+    .filter((m) => m.shop.id !== active.shop.id)
+    .map((m) => ({ id: m.shop.id, name: `${m.shop.name}${m.shop.is_demo ? " (demo)" : ""}` }));
   const { main, account } = splitDesktop(links);
   const shopName = `${active.shop.name}${active.shop.is_demo ? " (demo)" : ""}`;
   return (
@@ -69,6 +85,7 @@ async function MainNav() {
       <span className="ml-auto truncate text-sm text-on-bar-muted md:hidden">{shopName}</span>
       <SearchButton />
       <AccountMenu shopName={shopName} links={account}>
+        <OtherShops shops={others} />
         <SignOutForm>
           <button type="submit" className={signOutButtonClass}>
             <LogOut size={20} aria-hidden="true" />
@@ -77,6 +94,7 @@ async function MainNav() {
         </SignOutForm>
       </AccountMenu>
       <BottomNav links={links}>
+        <OtherShops shops={others} />
         <SignOutForm>
           <button type="submit" className={signOutButtonClass}>
             <LogOut size={20} aria-hidden="true" />

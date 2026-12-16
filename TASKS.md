@@ -121,3 +121,9 @@ Plan: /mnt/project-files/ui-overhaul/ (change list doc, design-system.md, ux-rev
 - [x] U6. Help diet: only key "?" tips show unless Help → "Show all tips" is on; Get started moves to the Dashboard.
 - [x] U7. Phone bugs: Settings sideways scroll (invite form), Team "Change" button cut off, Jobs page sideways overflow; ? and × buttons at least 44px.
 - [x] U8. Company colours: owner picks a main and highlight colour in Settings; used across the app, customer pages and proof/quote PDFs, with readable shades and warnings (2 new empty columns on shops).
+
+## Demo shop for showing SignOff (2026-12-16, Eden: "create a dummy version… 20-odd suppliers and 20-odd customers… 30 jobs on the board")
+- [x] D1. Made-up demo data (suppliers, materials, customers and sites, 30 jobs across every stage, quotes, draft orders) as pure tested data.
+- [x] D2. Make the demo shop: new shop marked demo, owned by the person, filled in one go; cleans up if anything fails.
+- [x] D3. Settings → Demo shop: Make a demo shop; inside it, Start the demo again and Delete this demo shop (with "Are you sure?").
+- [x] D4. "Open <shop>" in the account menu to switch between the real shop and the demo.
