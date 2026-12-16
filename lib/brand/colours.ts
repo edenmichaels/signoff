@@ -9,15 +9,34 @@ const INK = "#1c1917";
 const PAPER = "#faf7f2";
 const DARK_PAPER = "#17130f";
 const BAR = "#1c1917";
+const DARK_BAR = "#0f0c0a";
 
 /** Today's SignOff values, used as they are when the shop hasn't picked a main colour. */
 const STOCK = {
-  light: { "--color-accent": "#c2410c", "--color-accent-dark": "#9a3412", "--color-accent-tint": "#fff7ed", "--color-on-accent": WHITE },
-  dark: { "--color-accent": "#fb923c", "--color-accent-dark": "#fdba74", "--color-accent-tint": "#2a1d12", "--color-on-accent": INK },
+  light: {
+    "--color-accent": "#c2410c",
+    "--color-accent-dark": "#9a3412",
+    "--color-accent-tint": "#fff7ed",
+    "--color-on-accent": WHITE,
+    "--color-accent-on-bar": "#ea580c",
+  },
+  dark: {
+    "--color-accent": "#fb923c",
+    "--color-accent-dark": "#fdba74",
+    "--color-accent-tint": "#2a1d12",
+    "--color-on-accent": INK,
+    "--color-accent-on-bar": "#fb923c",
+  },
 };
 
 type Tokens = Record<
-  "--color-accent" | "--color-accent-dark" | "--color-accent-tint" | "--color-on-accent" | "--color-highlight" | "--color-on-highlight",
+  | "--color-accent"
+  | "--color-accent-dark"
+  | "--color-accent-tint"
+  | "--color-on-accent"
+  | "--color-accent-on-bar"
+  | "--color-highlight"
+  | "--color-on-highlight",
   string
 >;
 
@@ -116,18 +135,22 @@ function lightAccent(main: string) {
     "--color-accent-dark": shiftUntil(accent, "darker", (c) => contrast(c, tint) >= 4.5),
     "--color-accent-tint": tint,
     "--color-on-accent": textOn(accent),
+    "--color-accent-on-bar": shiftUntil(main, "lighter", (c) => contrast(c, BAR) >= 4.5),
   };
 }
 
+// In dark mode a colour either keeps white text, or becomes a clear light shade with ink text.
+// Ink on a mid shade (4.5 to 7) looks like black on grey, so a light shade must reach 7:1.
 function darkAccent(main: string) {
-  const accent =
-    contrast(main, DARK_PAPER) >= 3 && readableText(main) ? main : shiftUntil(main, "lighter", (c) => contrast(c, INK) >= 4.5);
+  const keeps = contrast(main, DARK_PAPER) >= 3 && (contrast(main, WHITE) >= 4.5 || contrast(main, INK) >= 7);
+  const accent = keeps ? main : shiftUntil(main, "lighter", (c) => contrast(c, INK) >= 7);
   const tint = mix(main, DARK_PAPER, 0.85);
   return {
     "--color-accent": accent,
     "--color-accent-dark": shiftUntil(accent, "lighter", (c) => contrast(c, tint) >= 4.5),
     "--color-accent-tint": tint,
     "--color-on-accent": textOn(accent),
+    "--color-accent-on-bar": shiftUntil(main, "lighter", (c) => contrast(c, DARK_BAR) >= 4.5),
   };
 }
 

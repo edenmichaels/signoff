@@ -89,7 +89,7 @@ export function ColoursForm({ brand, highlight, shopName }: { brand: string | nu
       <div aria-label="Preview" role="group" className="theme-light overflow-hidden rounded-xl border border-line bg-paper text-ink" style={tokens as CSSProperties}>
         <div className="flex items-center gap-3 bg-bar px-3 py-2 text-on-bar">
           <span className="font-heading text-lg font-extrabold">
-            Sign<span className="ml-0.5 rounded-md bg-accent px-1 text-on-accent ring-1 ring-white/30 ring-inset">Off</span>
+            Sign<span className="text-accent-on-bar">Off</span>
           </span>
           <span className="rounded-md bg-white/10 px-2 py-1 text-sm font-semibold shadow-[inset_0_-3px_0_var(--color-highlight)]">Jobs</span>
           <span className="ml-auto inline-flex size-7 items-center justify-center rounded-full bg-highlight text-xs font-bold text-on-highlight">

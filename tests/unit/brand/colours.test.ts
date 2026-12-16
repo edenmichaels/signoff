@@ -51,7 +51,7 @@ describe("brandTokens", () => {
   });
 
   // Real shop colours: a navy, a lime green, a pale yellow, a mid red.
-  for (const main of ["#14213d", "#8bc34a", "#fff59d", "#e53935", "#c2410c"]) {
+  for (const main of ["#14213d", "#8bc34a", "#fff59d", "#e53935", "#c2410c", "#4a4a4a", "#2e7d32", "#000000", "#ffffff"]) {
     it(`keeps text readable with ${main}`, () => {
       const t = brandTokens(main, "#facc15");
       // Buttons: their text on the main colour.
@@ -60,6 +60,11 @@ describe("brandTokens", () => {
       // The main colour as a mark (required *, focus ring, underline) on the page.
       expect(contrast(t.light["--color-accent"], PAPER)).toBeGreaterThanOrEqual(3);
       expect(contrast(t.dark["--color-accent"], DARK_PAPER)).toBeGreaterThanOrEqual(3);
+      // "Off" in the SignOff name, on the dark top bar.
+      expect(contrast(t.light["--color-accent-on-bar"], BAR)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(t.dark["--color-accent-on-bar"], "#0f0c0a")).toBeGreaterThanOrEqual(4.5);
+      // Dark mode never shows ink on a murky mid shade ("black on grey").
+      if (t.dark["--color-on-accent"] === "#1c1917") expect(contrast(t.dark["--color-accent"], "#1c1917")).toBeGreaterThanOrEqual(7);
       // Small text in the darker shade, on the pale tint.
       expect(contrast(t.light["--color-accent-dark"], t.light["--color-accent-tint"])).toBeGreaterThanOrEqual(4.5);
       expect(contrast(t.dark["--color-accent-dark"], t.dark["--color-accent-tint"])).toBeGreaterThanOrEqual(4.5);

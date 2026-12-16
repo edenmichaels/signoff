@@ -446,7 +446,7 @@ function PinMark({ x, y, label, muted }: { x: number; y: number; label: string; 
   return (
     <span
       aria-hidden="true"
-      className={`pointer-events-none absolute flex size-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white text-sm font-bold text-white shadow ${muted ? "bg-stone-600" : "bg-accent"}`}
+      className={`pointer-events-none absolute flex size-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white text-sm font-bold shadow ${muted ? "bg-stone-600 text-white" : "bg-accent text-on-accent"}`}
       style={{ left: `${x * 100}%`, top: `${y * 100}%` }}
     >
       {label}

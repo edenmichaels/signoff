@@ -26,6 +26,8 @@
   --color-bar: #1c1917;
   --color-on-bar: #faf7f2;
   --color-on-bar-muted: #c9c2b8;
+  /* The main colour as text on the dark top bar ("Off" in SignOff). */
+  --color-accent-on-bar: #ea580c;
   /* Job stages as solid "vinyl chips". White text on each passes AA (5.0:1 or more); yellow takes ink text. */
   --color-stage-enquiry: #5b6472;
   --color-stage-quoted: #1f5fd6;
@@ -37,7 +39,7 @@
   --color-stage-cancelled: #b91c1c;
   --shadow-card: 0 1px 2px rgb(28 25 23 / 0.06), 0 2px 8px rgb(28 25 23 / 0.04);
   --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-heading: var(--font-archivo), var(--font-inter), system-ui, sans-serif;
+  --font-heading: var(--font-inter), system-ui, sans-serif;
 }
 
 @utility text-muted {
@@ -61,6 +63,7 @@
   --color-on-accent: #1c1917;
   --color-danger: #f87171;
   --color-bar: #0f0c0a;
+  --color-accent-on-bar: #fb923c;
   --color-stage-invoiced: #57534e;
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
 }
@@ -135,7 +138,7 @@ body {
     @apply mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6;
   }
   .page-title {
-    @apply font-heading text-3xl font-extrabold tracking-tight sm:text-4xl;
+    @apply font-heading text-3xl font-bold tracking-tight sm:text-4xl;
   }
   .table {
     @apply w-full border-collapse text-left;
@@ -163,13 +166,4 @@ body {
   .money {
     @apply font-heading font-extrabold tabular-nums;
   }
-}
-
-/* Archivo a little wide for headings, like sign lettering. */
-.font-heading,
-.page-title,
-.section-title,
-.card-title,
-.money {
-  font-stretch: 112%;
 }

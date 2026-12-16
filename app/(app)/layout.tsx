@@ -19,7 +19,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       <header className="sticky top-0 z-10 bg-bar text-on-bar">
         <div className="mx-auto flex min-h-14 max-w-[1600px] items-center gap-x-4 px-4 py-1.5 md:min-h-16">
           <Link href="/jobs" aria-label="SignOff, go to Jobs" className="font-heading text-2xl font-extrabold tracking-tight">
-            Sign<span className="ml-0.5 rounded-md bg-accent px-1.5 text-on-accent ring-1 ring-white/30 ring-inset">Off</span>
+            Sign<span className="text-accent-on-bar">Off</span>
           </Link>
           <Suspense fallback={<NavPlaceholder />}>
             <MainNav />
