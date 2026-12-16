@@ -74,6 +74,7 @@ export default async function ProofPage({ params }: PageProps<"/jobs/[id]/proofs
       address: active.shop.address,
       units: active.shop.units,
       disclaimer: active.shop.proof_disclaimer,
+      brandColor: active.shop.brand_color,
     },
     job: {
       id: job.id,

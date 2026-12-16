@@ -1,4 +1,5 @@
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
+import { pdfBrand } from "@/lib/brand/colours";
 import { pdfSafe, sniffImage, wrap } from "@/lib/proofs/pdf";
 import { mmToPt } from "@/lib/proofs/scale";
 
@@ -13,6 +14,8 @@ export type QuotePdfInput = {
   totals: { subtotal: string; tax: string; total: string; taxLabel: string };
   /** Deposit asked before work starts, already formatted, or null when the shop doesn't ask for one. */
   deposit: { amount: string; percent: number } | null;
+  /** The shop's main colour (#rrggbb) for the bar, heading and total line. Null or missing: black. */
+  brand?: string | null;
 };
 
 /** The line under the total, e.g. "Deposit of $228.91 (50%) due before work starts". */
@@ -42,7 +45,11 @@ function rightText(page: PDFPage, s: string, right: number, y: number, font: PDF
 const COLS = { sign: M, size: M + mmToPt(62), qty: M + mmToPt(100), material: M + mmToPt(114) };
 const WIDTHS = { sign: mmToPt(60), material: A4.w - M - (M + mmToPt(114)) };
 
-function header(page: PDFPage, fonts: Fonts, input: QuotePdfInput, logo: PDFImage | null): number {
+type Brand = ReturnType<typeof pdfBrand>;
+
+function header(page: PDFPage, fonts: Fonts, input: QuotePdfInput, logo: PDFImage | null, brand: Brand): number {
+  // A bar of the shop's colour across the top edge.
+  page.drawRectangle({ x: 0, y: A4.h - mmToPt(6), width: A4.w, height: mmToPt(6), color: rgb(...brand.fill) });
   let y = A4.h - M;
   if (logo) {
     const ratio = Math.min(mmToPt(50) / logo.width, mmToPt(22) / logo.height);
@@ -72,12 +79,12 @@ function header(page: PDFPage, fonts: Fonts, input: QuotePdfInput, logo: PDFImag
   return y - mmToPt(22);
 }
 
-function tableHead(page: PDFPage, fonts: Fonts, y: number): number {
+function tableHead(page: PDFPage, fonts: Fonts, y: number, brand: Brand): number {
   text(page, "Sign", COLS.sign, y, fonts.bold, 9, MUTED);
   text(page, "Size", COLS.size, y, fonts.bold, 9, MUTED);
   text(page, "Qty", COLS.qty, y, fonts.bold, 9, MUTED);
   text(page, "Material", COLS.material, y, fonts.bold, 9, MUTED);
-  page.drawLine({ start: { x: M, y: y - 5 }, end: { x: A4.w - M, y: y - 5 }, thickness: 0.75, color: LINE });
+  page.drawLine({ start: { x: M, y: y - 5 }, end: { x: A4.w - M, y: y - 5 }, thickness: 1.5, color: rgb(...brand.fill) });
   return y - ROW - 4;
 }
 
@@ -93,8 +100,9 @@ export async function buildQuotePdf(input: QuotePdfInput): Promise<Uint8Array> {
     else if (kind === "jpg") logo = await doc.embedJpg(input.logo);
   }
 
+  const brand = pdfBrand(input.brand ?? null);
   let page = doc.addPage([A4.w, A4.h]);
-  let y = tableHead(page, fonts, header(page, fonts, input, logo));
+  let y = tableHead(page, fonts, header(page, fonts, input, logo, brand), brand);
   const totalsHeight = ROW * (input.deposit ? 6 : 4);
 
   for (const line of input.lines) {
@@ -103,7 +111,7 @@ export async function buildQuotePdf(input: QuotePdfInput): Promise<Uint8Array> {
     const rowH = Math.max(signLines.length, materialLines.length) * 12 + 3;
     if (y - rowH < M + totalsHeight) {
       page = doc.addPage([A4.w, A4.h]);
-      y = tableHead(page, fonts, A4.h - M);
+      y = tableHead(page, fonts, A4.h - M, brand);
     }
     signLines.forEach((s, i) => text(page, s, COLS.sign, y - i * 12, fonts.regular, 10));
     text(page, line.size, COLS.size, y, fonts.regular, 10);
@@ -122,6 +130,7 @@ export async function buildQuotePdf(input: QuotePdfInput): Promise<Uint8Array> {
   text(page, input.totals.taxLabel, labelX, y, fonts.regular, 10);
   rightText(page, input.totals.tax, right, y, fonts.regular, 10);
   y -= ROW + 4;
+  page.drawLine({ start: { x: labelX, y: y + 14 }, end: { x: right, y: y + 14 }, thickness: 1.5, color: rgb(...brand.fill) });
   text(page, "Total", labelX, y, fonts.bold, 13);
   rightText(page, input.totals.total, right, y, fonts.bold, 13);
   if (input.deposit) {

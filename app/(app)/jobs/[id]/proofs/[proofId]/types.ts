@@ -24,7 +24,7 @@ export type BuilderItem = {
 };
 
 export type BuilderData = {
-  shop: { id: string; name: string; address: string | null; units: Units; disclaimer: string };
+  shop: { id: string; name: string; address: string | null; units: Units; disclaimer: string; brandColor: string | null };
   job: {
     id: string;
     /** Sign or car/vehicle: sets the builder's wording. */

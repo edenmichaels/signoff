@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { normaliseHex } from "@/lib/brand/colours";
 import { parseMoneyToMinor } from "@/lib/calc/money";
 import { optionalText, requiredText } from "@/lib/forms";
 import { ROLES } from "./roles";
@@ -79,4 +80,24 @@ export const newShopSchema = shopSettingsSchema.pick({
 export const inviteSchema = z.object({
   email: z.string().trim().toLowerCase().pipe(z.email({ error: "Enter a valid email address." })),
   role: z.enum(ROLES, { error: "Choose a role." }),
+});
+
+const colour = (label: string) =>
+  z
+    .string()
+    .optional()
+    .transform((v, ctx) => {
+      if (!v?.trim()) return null;
+      const hex = normaliseHex(v);
+      if (!hex) {
+        ctx.addIssue({ code: "custom", message: `${label}: use a colour code like #C2410C, or pick one with the colour button.` });
+        return z.NEVER;
+      }
+      return hex;
+    });
+
+/** Settings → Company colours. Blank means SignOff's own orange and yellow. */
+export const shopColoursSchema = z.object({
+  brand_color: colour("Main colour"),
+  highlight_color: colour("Highlight colour"),
 });

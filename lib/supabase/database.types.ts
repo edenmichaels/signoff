@@ -543,14 +543,14 @@ isOneToOne: false
                   ]
                 },"shops": {
                   Row: {
-                    "address": string | null,"approval_expiry_days": number,"approval_reminder_days": number,"created_at": string,"currency": string,"deposit_percent": number,"id": string,"is_demo": boolean,"job_prefix": string,"kerf_mm": number,"labour_rate_minor": number,"logo_path": string | null,"markup_pct": number,"name": string,"proof_disclaimer": string,"tax_name": string,"tax_rate": number,"units": Database["public"]['Enums']["length_units"],"updated_at": string
+                    "address": string | null,"approval_expiry_days": number,"approval_reminder_days": number,"brand_color": string | null,"created_at": string,"currency": string,"deposit_percent": number,"highlight_color": string | null,"id": string,"is_demo": boolean,"job_prefix": string,"kerf_mm": number,"labour_rate_minor": number,"logo_path": string | null,"markup_pct": number,"name": string,"proof_disclaimer": string,"tax_name": string,"tax_rate": number,"units": Database["public"]['Enums']["length_units"],"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"approval_expiry_days"?: number,"approval_reminder_days"?: number,"created_at"?: string,"currency"?: string,"deposit_percent"?: number,"id"?: string,"is_demo"?: boolean,"job_prefix"?: string,"kerf_mm"?: number,"labour_rate_minor"?: number,"logo_path"?: string | null,"markup_pct"?: number,"name": string,"proof_disclaimer"?: string,"tax_name"?: string,"tax_rate"?: number,"units"?: Database["public"]['Enums']["length_units"],"updated_at"?: string
+                    "address"?: string | null,"approval_expiry_days"?: number,"approval_reminder_days"?: number,"brand_color"?: string | null,"created_at"?: string,"currency"?: string,"deposit_percent"?: number,"highlight_color"?: string | null,"id"?: string,"is_demo"?: boolean,"job_prefix"?: string,"kerf_mm"?: number,"labour_rate_minor"?: number,"logo_path"?: string | null,"markup_pct"?: number,"name": string,"proof_disclaimer"?: string,"tax_name"?: string,"tax_rate"?: number,"units"?: Database["public"]['Enums']["length_units"],"updated_at"?: string
                   }
                   Update: {
-                    "address"?: string | null,"approval_expiry_days"?: number,"approval_reminder_days"?: number,"created_at"?: string,"currency"?: string,"deposit_percent"?: number,"id"?: string,"is_demo"?: boolean,"job_prefix"?: string,"kerf_mm"?: number,"labour_rate_minor"?: number,"logo_path"?: string | null,"markup_pct"?: number,"name"?: string,"proof_disclaimer"?: string,"tax_name"?: string,"tax_rate"?: number,"units"?: Database["public"]['Enums']["length_units"],"updated_at"?: string
+                    "address"?: string | null,"approval_expiry_days"?: number,"approval_reminder_days"?: number,"brand_color"?: string | null,"created_at"?: string,"currency"?: string,"deposit_percent"?: number,"highlight_color"?: string | null,"id"?: string,"is_demo"?: boolean,"job_prefix"?: string,"kerf_mm"?: number,"labour_rate_minor"?: number,"logo_path"?: string | null,"markup_pct"?: number,"name"?: string,"proof_disclaimer"?: string,"tax_name"?: string,"tax_rate"?: number,"units"?: Database["public"]['Enums']["length_units"],"updated_at"?: string
                   }
                   Relationships: [
                     

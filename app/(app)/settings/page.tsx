@@ -7,6 +7,7 @@ import { requireShop } from "@/lib/data/session";
 import { ROLES, ROLE_LABELS, can } from "@/lib/shops/roles";
 import { createClient } from "@/lib/supabase/server";
 import { cancelInvite, changeRole, removeMember } from "./actions";
+import { ColoursForm } from "./colours-form";
 import { LogoForm } from "./logo-form";
 import { CategoryWasteForm, InviteForm, RoleHelp, ShopSettingsForm } from "./settings-forms";
 
@@ -49,6 +50,14 @@ export default async function SettingsPage() {
         <p className="text-muted">Prints on quotes and proofs, and sets the rates every new quote uses.</p>
         <ShopSettingsForm shop={active.shop} />
         <LogoForm shopId={active.shop.id} logoUrl={logoUrl} />
+      </section>
+
+      <section aria-labelledby="colours-h" className="flex flex-col gap-3">
+        <h2 id="colours-h" className="font-heading text-xl font-bold">
+          Company colours
+        </h2>
+        <p className="text-muted">Match SignOff to your company colours. Everyone in your shop sees them, and so do your customers on proofs, quotes and their links.</p>
+        <ColoursForm brand={active.shop.brand_color} highlight={active.shop.highlight_color} shopName={active.shop.name} />
       </section>
 
       <section aria-labelledby="waste-h" className="flex flex-col gap-3">

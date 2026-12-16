@@ -120,3 +120,4 @@ Plan: /mnt/project-files/ui-overhaul/ (change list doc, design-system.md, ux-rev
 - [x] U5. Dark top bar on one row; Settings, Help and Sign out under the shop name; nav links show while loading; phone bottom bar with a yellow pill.
 - [x] U6. Help diet: only key "?" tips show unless Help → "Show all tips" is on; Get started moves to the Dashboard.
 - [x] U7. Phone bugs: Settings sideways scroll (invite form), Team "Change" button cut off, Jobs page sideways overflow; ? and × buttons at least 44px.
+- [x] U8. Company colours: owner picks a main and highlight colour in Settings; used across the app, customer pages and proof/quote PDFs, with readable shades and warnings (2 new empty columns on shops).

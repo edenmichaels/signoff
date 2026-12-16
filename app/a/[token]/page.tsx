@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { Suspense } from "react";
+import { BrandStyle } from "@/components/brand-style";
 import { clientIp } from "@/lib/approval/client-ip";
 import { hashToken, looksLikeToken } from "@/lib/approval/token";
 import { isWrapCoverage, WRAP_COVERAGE_LABELS } from "@/lib/jobs/job-type";
@@ -78,7 +79,7 @@ async function Approval({ params }: { params: Promise<{ token: string }> }) {
   };
   const p = page.proof;
   const isImage = p.artwork_kind === "png" || p.artwork_kind === "jpg";
-  const [image, pdf, photo, logo, { data: kind }, { data: pixels }] = await Promise.all([
+  const [image, pdf, photo, logo, { data: kind }, { data: pixels }, { data: colours }] = await Promise.all([
     sign("artwork", isImage ? p.artwork_path : p.preview_path),
     sign("artwork", p.pdf_path, `${page.job.job_number} Rev ${p.revision}.pdf`),
     sign("artwork", p.mockup_photo_path),
@@ -86,6 +87,7 @@ async function Approval({ params }: { params: Promise<{ token: string }> }) {
     // Car or sign, and the file's own shape for a car proof without a real size. Looked up by the ids the link gave.
     admin.from("jobs").select("job_type, vehicle_make_model, vehicle_colour, vehicle_rego, wrap_coverage").eq("id", page.job.id).maybeSingle(),
     admin.from("proofs").select("artwork_px_width, artwork_px_height").eq("id", p.id).maybeSingle(),
+    admin.from("shops").select("brand_color, highlight_color").eq("id", page.shop.id).maybeSingle(),
   ]);
   const size = p.width_mm && p.height_mm ? { widthMm: Number(p.width_mm), heightMm: Number(p.height_mm) } : null;
   const aspect = size
@@ -128,7 +130,12 @@ async function Approval({ params }: { params: Promise<{ token: string }> }) {
     comments: page.comments ?? [],
     expiresAt: page.link!.expires_at,
   };
-  return <ApprovalView data={view} />;
+  return (
+    <>
+      <BrandStyle main={colours?.brand_color} highlight={colours?.highlight_color} />
+      <ApprovalView data={view} />
+    </>
+  );
 }
 
 function Problem({ state, shopName }: { state: PageData["state"]; shopName?: string }) {

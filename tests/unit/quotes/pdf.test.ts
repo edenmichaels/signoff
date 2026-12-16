@@ -45,4 +45,9 @@ describe("quote PDF", () => {
     const doc = await PDFDocument.load(await buildQuotePdf({ ...input(3), deposit: { amount: "$228.91", percent: 50 } }));
     expect(doc.getPageCount()).toBe(1);
   });
+
+  it("makes the quote in the shop's company colour", async () => {
+    const doc = await PDFDocument.load(await buildQuotePdf({ ...input(3), brand: "#14213d" }));
+    expect(doc.getPageCount()).toBe(1);
+  });
 });

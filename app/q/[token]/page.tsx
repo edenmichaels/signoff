@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { BrandStyle } from "@/components/brand-style";
 import { hashToken, looksLikeToken } from "@/lib/approval/token";
 import { quoteSnapshotSchema } from "@/lib/quotes/snapshot";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -34,24 +35,31 @@ async function Quote({ params }: { params: Promise<{ token: string }> }) {
   if (!looksLikeToken(token)) return <Problem state="not_found" />;
 
   const admin = createAdminClient();
-  const { data, error } = await admin.rpc("quote_page", { p_token_hash: hashToken(token) });
+  const hash = hashToken(token);
+  const { data, error } = await admin.rpc("quote_page", { p_token_hash: hash });
   if (error) throw new Error("The quote couldn't be loaded.");
   const page = data as unknown as PageData;
   if (page.state === "expired" || page.state === "revoked" || page.state === "not_found") return <Problem state={page.state} shopName={page.shop?.name} />;
   const snapshot = quoteSnapshotSchema.safeParse(page.quote?.snapshot);
   if (!snapshot.success || !page.shop) return <Problem state="not_found" />;
-  const logo = page.shop.logo_path
-    ? ((await admin.storage.from("shop-assets").createSignedUrl(page.shop.logo_path, 60 * 60)).data?.signedUrl ?? null)
-    : null;
+  const [logo, { data: link }] = await Promise.all([
+    page.shop.logo_path ? admin.storage.from("shop-assets").createSignedUrl(page.shop.logo_path, 60 * 60).then((r) => r.data?.signedUrl ?? null) : null,
+    admin.from("quote_links").select("shop:shops(brand_color, highlight_color)").eq("token_hash", hash).maybeSingle(),
+  ]);
+  const colours = link?.shop ?? null;
   return (
-    <QuoteView
-      token={token}
-      logo={logo}
-      quote={snapshot.data}
-      state={page.state}
-      answer={page.quote?.answered_name && page.quote.answered_at ? { name: page.quote.answered_name, at: page.quote.answered_at } : null}
-      expiresAt={page.expires_at ?? null}
-    />
+    <>
+      <BrandStyle main={colours?.brand_color} highlight={colours?.highlight_color} />
+      <QuoteView
+        token={token}
+        logo={logo}
+        quote={snapshot.data}
+        state={page.state}
+        answer={page.quote?.answered_name && page.quote.answered_at ? { name: page.quote.answered_name, at: page.quote.answered_at } : null}
+        expiresAt={page.expires_at ?? null}
+        brand={colours?.brand_color ?? null}
+      />
+    </>
   );
 }
 

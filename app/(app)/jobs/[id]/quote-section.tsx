@@ -209,7 +209,7 @@ export async function QuoteSection({ job, role, shop }: { job: QuoteJob; role: R
               </ul>
             </div>
           ) : null}
-          {pdfInput ? <QuotePdfButton logoUrl={logoUrl} input={pdfInput} /> : null}
+          {pdfInput ? <QuotePdfButton logoUrl={logoUrl} input={{ ...pdfInput, brand: shop.brand_color }} /> : null}
           {locked ? null : <RatesNote jobId={jobId} outOfDate={ratesOutOfDate} noLabourRate={false} taxName={shop.tax_name} />}
         </div>
       ) : null}

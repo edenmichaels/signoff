@@ -9,7 +9,7 @@ import type { QuotePdfInput } from "./pdf";
  * The quote exactly as the customer was sent it. Saved with the quote when it is sent, so the customer's page
  * and PDF never change if prices in Materials or Settings change later.
  */
-export type QuoteSnapshot = Omit<QuotePdfInput, "logo"> & {
+export type QuoteSnapshot = Omit<QuotePdfInput, "logo" | "brand"> & {
   totalMinor: number;
   currency: string;
 };

@@ -7,7 +7,7 @@ import { friendlyDbError, parseForm } from "@/lib/data/action-helpers";
 import { formToObject } from "@/lib/forms";
 import { requireShop } from "@/lib/data/session";
 import { ROLES, can, type Role } from "@/lib/shops/roles";
-import { inviteSchema, shopSettingsSchema } from "@/lib/shops/schema";
+import { inviteSchema, shopColoursSchema, shopSettingsSchema } from "@/lib/shops/schema";
 import { createClient } from "@/lib/supabase/server";
 
 async function ownerShopId() {
@@ -29,6 +29,20 @@ export async function saveShopSettings(_prev: FormState, form: FormData): Promis
   if (error) return { ok: false, message: friendlyDbError(error.message) };
   revalidatePath("/", "layout");
   return { ok: true, message: "Settings saved." };
+}
+
+export async function saveShopColours(_prev: FormState, form: FormData): Promise<FormState> {
+  const parsed = parseForm(shopColoursSchema, form);
+  if (parsed.error) return parsed.error;
+  const shopId = await ownerShopId();
+  const supabase = await createClient();
+  const { error } = await supabase.from("shops").update(parsed.data).eq("id", shopId);
+  if (error) return { ok: false, message: friendlyDbError(error.message) };
+  revalidatePath("/", "layout");
+  return {
+    ok: true,
+    message: parsed.data.brand_color || parsed.data.highlight_color ? "Colours saved. Everyone in your shop sees them now." : "Back to SignOff's orange and yellow.",
+  };
 }
 
 export async function inviteMember(_prev: FormState, form: FormData): Promise<FormState> {

@@ -212,6 +212,7 @@ export function ProofBuilder({ data }: { data: BuilderData }) {
       logo,
       titleBlock,
       jobTitle: job.title,
+      brand: shop.brandColor,
     });
   }
 

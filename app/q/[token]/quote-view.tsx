@@ -18,12 +18,15 @@ export function QuoteView({
   state,
   answer,
   expiresAt,
+  brand,
 }: {
   token: string;
   logo: string | null;
   quote: QuoteSnapshot;
   state: "active" | "accepted" | "declined";
   answer: { name: string; at: string } | null;
+  /** The shop's main colour for the PDF, or null for SignOff's own. */
+  brand: string | null;
   expiresAt: string | null;
 }) {
   const router = useRouter();
@@ -97,7 +100,7 @@ export function QuoteView({
               setPdfError(false);
               try {
                 const bytes = logo ? await fetchBytes(logo).then(toPngOrJpg).catch(() => null) : null;
-                downloadBlob(await buildQuotePdf({ ...quote, logo: bytes }), `Quote ${quote.job.number}.pdf`);
+                downloadBlob(await buildQuotePdf({ ...quote, logo: bytes, brand }), `Quote ${quote.job.number}.pdf`);
               } catch {
                 setPdfError(true);
               }

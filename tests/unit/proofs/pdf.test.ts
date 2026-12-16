@@ -52,6 +52,11 @@ describe("proof PDF", () => {
     expect(fullSize.getHeight()).toBeCloseTo(mmToPt(600), 2);
   });
 
+  it("makes the proof sheet in the shop's company colour, same size", async () => {
+    const doc = await PDFDocument.load(await buildProofPdf({ ...(await baseInput()), brand: "#fff59d" }));
+    expect(doc.getPage(0).getWidth()).toBeCloseTo(mmToPt(420), 1);
+  });
+
   it("starts with an A3 landscape proof sheet", async () => {
     const doc = await PDFDocument.load(await buildProofPdf(await baseInput()));
     const sheet = doc.getPage(0);

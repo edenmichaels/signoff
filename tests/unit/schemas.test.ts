@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { shopSettingsSchema } from "@/lib/shops/schema";
+import { shopColoursSchema, shopSettingsSchema } from "@/lib/shops/schema";
 import { customerSchema, siteSchema } from "@/lib/customers/schema";
 import { jobSchema } from "@/lib/jobs/schema";
 import { inviteSchema } from "@/lib/shops/schema";
@@ -164,5 +164,17 @@ describe("job type", () => {
     expect(jobSchema.safeParse({ ...car, job_type: "boat" }).success).toBe(false);
     expect(jobSchema.safeParse({ ...car, wrap_coverage: "quarter" }).success).toBe(false);
     expect(jobSchema.safeParse({ ...car, vehicle_rego: "X".repeat(21) }).success).toBe(false);
+  });
+});
+
+describe("company colours", () => {
+  it("stores typed colours as lowercase #rrggbb and blank as SignOff's own", () => {
+    expect(shopColoursSchema.parse({ brand_color: "#14213D", highlight_color: "ffd166" })).toEqual({ brand_color: "#14213d", highlight_color: "#ffd166" });
+    expect(shopColoursSchema.parse({ brand_color: "", highlight_color: "" })).toEqual({ brand_color: null, highlight_color: null });
+  });
+  it("explains a colour it can't read", () => {
+    const r = shopColoursSchema.safeParse({ brand_color: "navy blue", highlight_color: "" });
+    expect(r.success).toBe(false);
+    expect(r.error?.issues[0].message).toMatch(/#/);
   });
 });

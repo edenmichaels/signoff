@@ -88,6 +88,21 @@ describe("roles", () => {
     expect(shop.data?.name).toBe("Renamed");
   });
 
+  it("only the owner can set company colours, and only real colour codes are stored", async () => {
+    const { owner, shopId } = await makeShop("Colours");
+    const office = await addMember(shopId, "office", "office");
+    await office.client.from("shops").update({ brand_color: "#000000" }).eq("id", shopId);
+    let shop = await owner.client.from("shops").select("brand_color, highlight_color").eq("id", shopId).single();
+    expect(shop.data).toEqual({ brand_color: null, highlight_color: null });
+
+    const bad = await owner.client.from("shops").update({ brand_color: "red;}</style>" }).eq("id", shopId);
+    expect(bad.error).not.toBeNull();
+
+    await owner.client.from("shops").update({ brand_color: "#14213d", highlight_color: "#ffd166" }).eq("id", shopId);
+    shop = await owner.client.from("shops").select("brand_color, highlight_color").eq("id", shopId).single();
+    expect(shop.data).toEqual({ brand_color: "#14213d", highlight_color: "#ffd166" });
+  });
+
   it("only the owner can add members or change roles", async () => {
     const { owner, shopId } = await makeShop();
     const office = await addMember(shopId, "office", "office");

@@ -10,6 +10,7 @@ import {
   type PDFEmbeddedPage,
   type PDFPage,
 } from "pdf-lib";
+import { pdfBrand } from "@/lib/brand/colours";
 import { PDF_MAX_PT, chooseScale, mmToPt, ptToMm, scaleBarLengthMm } from "./scale";
 import type { TitleBlock } from "./title-block";
 
@@ -42,6 +43,8 @@ export type ProofPdfInput = {
   logo: { kind: "png" | "jpg"; bytes: Uint8Array | ArrayBuffer } | null;
   titleBlock: TitleBlock;
   jobTitle: string;
+  /** The shop's main colour (#rrggbb) for the logo block and top rule. Null or missing: black, like the shop's template. */
+  brand?: string | null;
 };
 
 const INK = rgb(0.11, 0.1, 0.09);
@@ -140,7 +143,6 @@ type Fonts = { regular: PDFFont; bold: PDFFont; italic: PDFFont };
 
 const RED = rgb(0.86, 0.1, 0.1);
 const GREY_CELL = rgb(0.9, 0.9, 0.9);
-const BLACK = rgb(0.07, 0.07, 0.07);
 
 /** Draws text shrunk to fit a width, if needed. */
 function fitText(page: PDFPage, text: string, font: PDFFont, size: number, x: number, y: number, maxW: number, color = INK) {
@@ -155,7 +157,7 @@ function fitText(page: PDFPage, text: string, font: PDFFont, size: number, x: nu
  * red colour warning, logo block, Client / Location / Prepared by / Date / Contact / Rev,
  * a "Please proof read" box, and the shop's small print along the bottom.
  */
-function drawStrip(page: PDFPage, fonts: Fonts, tb: TitleBlock, logo: PDFImage | null, pageNo: number, pageCount: number) {
+function drawStrip(page: PDFPage, fonts: Fonts, tb: TitleBlock, logo: PDFImage | null, pageNo: number, pageCount: number, brand: ReturnType<typeof pdfBrand>) {
   const mm = mmToPt;
   const left = MARGIN;
   const right = A3.w - MARGIN;
@@ -174,13 +176,13 @@ function drawStrip(page: PDFPage, fonts: Fonts, tb: TitleBlock, logo: PDFImage |
   });
 
   // Thick rule across the top.
-  page.drawLine({ start: { x: left, y: top }, end: { x: right, y: top }, thickness: 2, color: BLACK });
+  page.drawLine({ start: { x: left, y: top }, end: { x: right, y: top }, thickness: 2, color: rgb(...brand.fill) });
 
-  // Logo block: black, rounded bottom-left corner.
+  // Logo block in the shop's colour (black by default), rounded bottom-left corner.
   const logoW = mm(60);
   const r = mm(4);
   const h = top - bottom;
-  page.drawSvgPath(`M0,0 H${logoW} V${h} H${r} Q0,${h} 0,${h - r} Z`, { x: left, y: top, color: BLACK });
+  page.drawSvgPath(`M0,0 H${logoW} V${h} H${r} Q0,${h} 0,${h - r} Z`, { x: left, y: top, color: rgb(...brand.fill) });
   if (logo) {
     const pad = mm(4);
     const ratio = Math.min((logoW - 2 * pad) / logo.width, (h - 2 * pad) / logo.height);
@@ -191,7 +193,7 @@ function drawStrip(page: PDFPage, fonts: Fonts, tb: TitleBlock, logo: PDFImage |
     const lines = wrap(tb.shopName.toUpperCase(), fonts.bold, 16, logoW - mm(8));
     lines.slice(0, 3).forEach((line, i) => {
       const w = fonts.bold.widthOfTextAtSize(line, 16);
-      page.drawText(line, { x: left + (logoW - w) / 2, y: bottom + h / 2 + (lines.length - 1) * 9 - i * 18 - 5, size: 16, font: fonts.bold, color: rgb(1, 1, 1) });
+      page.drawText(line, { x: left + (logoW - w) / 2, y: bottom + h / 2 + (lines.length - 1) * 9 - i * 18 - 5, size: 16, font: fonts.bold, color: rgb(...brand.text) });
     });
   }
 
@@ -312,6 +314,7 @@ export async function buildProofPdf(input: ProofPdfInput): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   doc.setTitle(pdfSafe(`${input.titleBlock.strip.jobNumber} ${input.jobTitle} ${input.titleBlock.strip.version}`));
   doc.setCreator("SignOff");
+  const brand = pdfBrand(input.brand ?? null);
   const fonts = {
     regular: await doc.embedFont(StandardFonts.Helvetica),
     bold: await doc.embedFont(StandardFonts.HelveticaBold),
@@ -344,7 +347,7 @@ export async function buildProofPdf(input: ProofPdfInput): Promise<Uint8Array> {
 
   const notes = [input.titleBlock.heading, size ? null : "NOT TO SCALE"].filter(Boolean).join("  ·  ");
   drawJobNotes(sheet, fonts, input.titleBlock, input.jobTitle, notes || null);
-  drawStrip(sheet, fonts, input.titleBlock, logo, 1, sheetCount);
+  drawStrip(sheet, fonts, input.titleBlock, logo, 1, sheetCount, brand);
 
   // ---- Page 2: mock-up on the site or vehicle photo (indicative only)
   if (input.mockup) {
@@ -369,7 +372,7 @@ export async function buildProofPdf(input: ProofPdfInput): Promise<Uint8Array> {
     const phi = (-rotation * Math.PI) / 180;
     const topLeft = { x: px + x * pw, y: py + ph - y * ph };
     artwork.draw(page, topLeft.x + ah * Math.sin(phi), topLeft.y - ah * Math.cos(phi), aw, ah, -rotation);
-    drawStrip(page, fonts, input.titleBlock, logo, 2, sheetCount);
+    drawStrip(page, fonts, input.titleBlock, logo, 2, sheetCount, brand);
   }
 
   // ---- Last page: artwork at exact full size (only when the real size is known)
