@@ -87,7 +87,7 @@ export async function MaterialsSection({
         {can.createJobs(role) ? (
           <>
             Change this under{" "}
-            <a href="#edit-h" className="font-semibold text-accent underline">
+            <a href="#edit-h" className="link">
               Edit job details
             </a>
             .

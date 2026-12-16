@@ -114,7 +114,7 @@ export function InstallsCalendar({
 
   const dayClass = (date: string, inMonth: boolean) =>
     `flex flex-col gap-1.5 rounded-xl border p-2 ${dragging ? "border-dashed border-accent" : "border-line"} ${
-      inMonth ? "bg-surface" : "bg-stone-100 dark:bg-stone-950"
+      inMonth ? "bg-surface" : "bg-sunken"
     } ${date === today ? "ring-2 ring-ink" : ""}`;
 
   const onDay = (date: string) => optimisticJobs.filter((j) => j.installDate === date);
@@ -208,7 +208,7 @@ export function InstallsCalendar({
       {canBook ? (
         <section
           aria-labelledby="unbooked-h"
-          className={`flex flex-col gap-2 rounded-xl border p-3 ${dragging ? "border-dashed border-accent" : "border-line"} bg-stone-100 dark:bg-stone-950`}
+          className={`flex flex-col gap-2 rounded-xl border p-3 ${dragging ? "border-dashed border-accent" : "border-line"} bg-sunken`}
           {...dropProps(null)}
         >
           <h2 id="unbooked-h" className="font-heading text-lg font-bold">
@@ -264,7 +264,7 @@ function JobChip({
           {compact ? null : <span className="text-sm text-muted">{job.customerName}</span>}
         </Link>
         {job.initials ? (
-          <span title={who} className="shrink-0 rounded-full bg-stone-200 px-1.5 py-0.5 text-xs font-bold text-ink dark:bg-stone-700">
+          <span title={who} className="shrink-0 rounded-full bg-highlight px-1.5 py-0.5 text-xs font-bold text-on-highlight">
             <span aria-hidden="true">{job.initials}</span>
             <span className="sr-only">{who}</span>
           </span>
@@ -279,7 +279,7 @@ function JobChip({
           onClick={onPick}
           aria-pressed={picked}
           aria-label={picked ? `Cancel moving ${job.jobNumber}` : `${job.installDate ? "Move" : "Book"} ${job.jobNumber} to a day`}
-          className="min-h-9 self-start rounded-md border border-line px-2 text-sm font-semibold hover:bg-stone-100 dark:hover:bg-stone-700"
+          className="min-h-9 self-start rounded-md border border-line px-2 text-sm font-semibold hover:bg-sunken"
         >
           {picked ? "Cancel" : job.installDate ? "Move" : "Book"}
         </button>

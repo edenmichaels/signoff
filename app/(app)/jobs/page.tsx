@@ -9,10 +9,11 @@ import { needsChasing, type ChaseLink } from "@/lib/jobs/chasing";
 import { isWaitingForDeposit } from "@/lib/jobs/deposit-status";
 import { installerJobList } from "@/lib/jobs/installer-list";
 import { checklist, type Checklist } from "@/lib/onboarding/checklist";
+import { loadSetupCounts } from "@/lib/onboarding/load";
 import { loadQuoteTotals, type JobQuoteTotal } from "@/lib/quotes/load";
 import { can } from "@/lib/shops/roles";
 import { createClient } from "@/lib/supabase/server";
-import { GetStarted } from "./get-started";
+import { GetStartedLink } from "../dashboard/get-started";
 import { InstallerJobList } from "./installer-job-list";
 import { JobsBoard, type BoardJob } from "./jobs-board";
 import { NeedsChasing } from "./needs-chasing";
@@ -40,7 +41,7 @@ export default async function JobsPage() {
     active.role === "owner" ? loadSetupCounts(active.shop.id) : Promise.resolve(null),
   ]);
 
-  // Owners only. If any count couldn't be loaded the card is left out and the board still shows.
+  // Owners only: a one-line link to the Get started list on the Dashboard. Left out if a count couldn't load.
   const setup: Checklist | null =
     setupCounts && !jobsError
       ? checklist({
@@ -118,15 +119,15 @@ export default async function JobsPage() {
       </HintBar>
       <div className="flex flex-wrap gap-x-4 gap-y-1">
         {officeView ? (
-          <a href="/jobs/export" download className="text-sm font-semibold text-accent underline-offset-2 hover:underline">
+          <a href="/jobs/export" download className="link text-sm">
             Download as spreadsheet (CSV)
           </a>
         ) : null}
-        <Link href="/jobs/tv" className="text-sm font-semibold text-accent underline-offset-2 hover:underline">
+        <Link href="/jobs/tv" className="link text-sm">
           TV view for the workshop
         </Link>
       </div>
-      {setup ? <GetStarted list={setup} /> : null}
+      {setup ? <GetStartedLink doneCount={setup.doneCount} total={setup.total} /> : null}
       <NeedsChasing rows={chaseRows} />
       <JobsBoard
         jobs={boardJobs}
@@ -136,26 +137,6 @@ export default async function JobsPage() {
       />
     </main>
   );
-}
-
-/** Cheap "is there at least one?" counts for the owner's Get started list. Null if any of them fails. */
-async function loadSetupCounts(shopId: string) {
-  const supabase = await createClient();
-  const count = (table: "customers" | "suppliers" | "products" | "approval_links") =>
-    supabase.from(table).select("id", { count: "exact", head: true }).eq("shop_id", shopId).limit(1);
-  try {
-    // Sending a proof is the only thing that makes an approval link.
-    const [customers, suppliers, materials, links] = await Promise.all([count("customers"), count("suppliers"), count("products"), count("approval_links")]);
-    if (customers.error || suppliers.error || materials.error || links.error) return null;
-    return {
-      customerCount: customers.count ?? 0,
-      supplierCount: suppliers.count ?? 0,
-      materialCount: materials.count ?? 0,
-      proofsSentCount: links.count ?? 0,
-    };
-  } catch {
-    return null;
-  }
 }
 
 /** Working, unanswered proof links in the shop, with when each was first opened. */

@@ -53,7 +53,7 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
 
   return (
     <main className="page max-w-5xl">
-      <Link href="/orders" className="text-accent underline">
+      <Link href="/orders" className="link">
         ← Orders
       </Link>
       <div className="flex flex-wrap items-baseline justify-between gap-3">

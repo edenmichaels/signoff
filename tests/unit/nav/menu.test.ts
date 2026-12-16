@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { menuLinksFor, splitTabs } from "@/lib/nav/menu";
+import { menuLinksFor, splitDesktop, splitTabs } from "@/lib/nav/menu";
 
 const labels = (role: Parameters<typeof menuLinksFor>[0]) => menuLinksFor(role).map((l) => l.label);
 
@@ -32,5 +32,18 @@ describe("splitTabs", () => {
 
   it("leaves More empty when there are 4 or fewer", () => {
     expect(splitTabs([1, 2])).toEqual({ tabs: [1, 2], more: [] });
+  });
+});
+
+describe("splitDesktop", () => {
+  it("keeps the work pages on the bar and puts Settings and Help under the shop name", () => {
+    const { main, account } = splitDesktop(menuLinksFor("owner"));
+    expect(main.map((l) => l.label)).toEqual(["Jobs", "Installs", "Dashboard", "Customers", "Materials", "Orders"]);
+    expect(account.map((l) => l.label)).toEqual(["Settings", "Help"]);
+  });
+  it("an installer keeps Jobs and Installs on the bar and Help in the menu", () => {
+    const { main, account } = splitDesktop(menuLinksFor("installer"));
+    expect(main.map((l) => l.label)).toEqual(["Jobs", "Installs"]);
+    expect(account.map((l) => l.label)).toEqual(["Help"]);
   });
 });

@@ -82,7 +82,7 @@ export function InstallBooking({
         ) : null}
         <HelpTip label="Install day">
           The day the sign goes up. It shows on the{" "}
-          <Link href="/installs" className="font-semibold text-accent underline">
+          <Link href="/installs" className="link">
             Installs
           </Link>{" "}
           calendar. The installer is the person in &ldquo;Assigned to&rdquo;.

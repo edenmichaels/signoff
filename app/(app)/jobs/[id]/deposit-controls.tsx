@@ -37,7 +37,7 @@ export function DepositControls({ jobId, due, paid }: { jobId: string; due: stri
           <>
             <span className="inline-flex items-center gap-1.5">
               <span className="rounded-full bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-900 dark:bg-amber-950 dark:text-amber-200">Deposit due: {due}</span>
-              <HelpTip label="deposit due">The quote total including tax, times the deposit % in your Settings.</HelpTip>
+              <HelpTip essential label="deposit due">The quote total including tax, times the deposit % in your Settings.</HelpTip>
             </span>
             <span className="inline-flex items-center gap-1.5">
               <button type="button" className="btn-secondary" disabled={pending} onClick={() => run(markDepositPaid)}>

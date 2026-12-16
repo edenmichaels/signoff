@@ -34,6 +34,7 @@ export function ShopSettingsForm({ shop }: { shop: Tables<"shops"> }) {
           required
           state={state}
           defaultValue={shop.approval_expiry_days}
+          helpEssential
           help="After this, the customer's proof link stops working and you send a new one. 14 is typical."
         />
         <Field
@@ -57,6 +58,7 @@ export function ShopSettingsForm({ shop }: { shop: Tables<"shops"> }) {
           state={state}
           defaultValue={shop.kerf_mm}
           hint="Lost on each cut when working out aluminium lengths"
+          helpEssential
           help="Also called kerf: what the blade eats on each cut. Used to fit cuts into aluminium lengths. Usually 3."
         />
         <Field
@@ -66,6 +68,7 @@ export function ShopSettingsForm({ shop }: { shop: Tables<"shops"> }) {
           state={state}
           defaultValue={(shop.labour_rate_minor / 100).toFixed(2)}
           hint="What you charge customers per hour, e.g. 85.00"
+          helpEssential
           help="Your hourly charge-out rate, ex GST, with your margin already in it. Quotes multiply it by labour hours."
         />
         <Field
@@ -75,6 +78,7 @@ export function ShopSettingsForm({ shop }: { shop: Tables<"shops"> }) {
           state={state}
           defaultValue={shop.markup_pct}
           hint="Added to material cost on quotes, e.g. 40"
+          helpEssential
           help="Your profit on materials only, not labour. 40% turns a $100 material cost into $140."
         />
         <Field
@@ -87,6 +91,7 @@ export function ShopSettingsForm({ shop }: { shop: Tables<"shops"> }) {
           state={state}
           defaultValue={shop.deposit_percent}
           hint="0 = no deposit"
+          helpEssential
           help="Share of the quote total (incl. GST) asked for on the quote PDF and tracked on the job. 0 = no deposit."
         />
       </div>
@@ -110,7 +115,7 @@ export function InviteForm() {
     <form action={action} className="flex flex-col gap-3" noValidate>
       <RequiredLegend />
       <FormMessage state={state} />
-      <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto]">
         <Field
           name="email"
           label="Email"
@@ -119,8 +124,8 @@ export function InviteForm() {
           state={state}
           help="They join your shop by signing in with this exact email. SignOff doesn't email them, so tell them yourself."
         />
-        <Field name="role" label="Role" state={state} help={<RoleHelp />}>
-          <select id="f-role" name="role" defaultValue={state.values?.role ?? "office"} className="field">
+        <Field name="role" label="Role" state={state} help={<RoleHelp />} helpEssential>
+          <select id="f-role" name="role" defaultValue={state.values?.role ?? "office"} className="field w-full min-w-0">
             {ROLES.map((r) => (
               <option key={r} value={r}>
                 {ROLE_LABELS[r]}: {ROLE_HELP[r]}
@@ -174,6 +179,7 @@ export function CategoryWasteForm({ categories }: { categories: { id: string; na
             step="1"
             state={state}
             defaultValue={c.wastePct}
+            helpEssential
             help="Extra added for offcuts, weeding and mistakes. 10–15% is common for vinyl, less for sheets."
           />
         ))}

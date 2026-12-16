@@ -120,7 +120,7 @@ export function ApprovalView({ data }: { data: ApprovalData }) {
           <p className="font-heading font-bold text-accent">
             {job.number} · Rev {proof.revision}
           </p>
-          <HelpTip label={`Rev ${proof.revision}`}>
+          <HelpTip essential label={`Rev ${proof.revision}`}>
             Rev {proof.revision} is the version of your proof you&apos;re looking at. If you ask for changes, the new version gets the next letter (Rev A, then B, then C).
           </HelpTip>
         </div>
@@ -159,7 +159,7 @@ export function ApprovalView({ data }: { data: ApprovalData }) {
             <p className="font-semibold">
               Finished size: {formatLength(proof.size.widthMm, shop.units)} wide × {formatLength(proof.size.heightMm, shop.units)} high
             </p>
-            <HelpTip label="finished size">
+            <HelpTip essential label="finished size">
               {car
                 ? "The real size of the printed design. Check it suits your vehicle."
                 : "The real size of the sign once it's made. Check it fits the space where it's going."}
@@ -210,7 +210,7 @@ export function ApprovalView({ data }: { data: ApprovalData }) {
             <h2 id="items-h" className="font-heading text-lg font-bold">
               What we&apos;ll make
             </h2>
-            <HelpTip label="materials">
+            <HelpTip essential label="materials">
               {car
                 ? "What each panel is printed on and laminated with."
                 : "What each sign is made from. Backing is the main panel; lettering is the letters or graphics on it."}
@@ -280,7 +280,7 @@ export function ApprovalView({ data }: { data: ApprovalData }) {
               {mode === "approve" ? "Approve this proof" : "Ask for changes"}
             </h2>
             {mode === "approve" ? (
-              <HelpTip label="approving">
+              <HelpTip essential label="approving">
                 {car
                   ? "Approving is final for this version: we'll print and wrap your vehicle exactly as shown. Not quite right? Ask for changes instead."
                   : "Approving is final for this version: we'll make your sign exactly as shown. Not quite right? Ask for changes instead."}
@@ -343,7 +343,7 @@ export function ApprovalView({ data }: { data: ApprovalData }) {
                         </label>
                         <button
                           type="button"
-                          className="min-h-11 px-2 text-sm font-semibold text-accent underline"
+                          className="link min-h-11 px-2 text-sm"
                           onClick={() => setPins((all) => all.filter((_, j) => j !== i))}
                         >
                           Remove pin {i + 1}

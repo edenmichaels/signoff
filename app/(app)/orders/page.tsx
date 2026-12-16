@@ -77,7 +77,7 @@ export default async function OrdersPage() {
                     {list.map((o) => (
                       <tr key={o.id}>
                         <td>
-                          <Link href={`/orders/${o.id}`} className="font-semibold text-accent underline-offset-2 hover:underline">
+                          <Link href={`/orders/${o.id}`} className="link">
                             {o.supplier?.name}
                           </Link>
                         </td>

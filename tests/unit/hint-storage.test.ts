@@ -6,6 +6,8 @@ import {
   hideHint,
   hintKey,
   isHintHidden,
+  setShowAllTips,
+  showsAllTips,
 } from "@/lib/hint-storage";
 
 function memoryStorage(initial: Record<string, string> = {}) {
@@ -72,5 +74,29 @@ describe("hint bar storage", () => {
 
   it("has no storage on the server", () => {
     expect(getHintStorage()).toBeNull();
+  });
+
+  it("shows only the key ? tips until the person turns all tips on", () => {
+    const s = memoryStorage();
+    expect(showsAllTips(s)).toBe(false);
+    expect(setShowAllTips(s, true)).toBe(true);
+    expect(showsAllTips(s)).toBe(true);
+    expect(setShowAllTips(s, false)).toBe(true);
+    expect(showsAllTips(s)).toBe(false);
+  });
+
+  it("keeps the all-tips choice when page tips are shown again", () => {
+    const s = memoryStorage();
+    setShowAllTips(s, true);
+    hideHint(s, "jobs");
+    expect(clearHiddenHints(s)).toBe(1);
+    expect(showsAllTips(s)).toBe(true);
+  });
+
+  it("falls back to key tips only when storage is missing or blocked", () => {
+    expect(showsAllTips(null)).toBe(false);
+    expect(setShowAllTips(null, true)).toBe(false);
+    expect(showsAllTips(broken)).toBe(false);
+    expect(setShowAllTips(broken, true)).toBe(false);
   });
 });

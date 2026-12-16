@@ -5,7 +5,19 @@ import { useFormStatus } from "react-dom";
 import { HelpTip } from "@/components/help";
 
 /** Field label, with a * when required (the input itself carries `required` for screen readers) and an optional "?" tip. */
-function FieldLabel({ id, label, required, help }: { id: string; label: string; required?: boolean; help?: ReactNode }) {
+function FieldLabel({
+  id,
+  label,
+  required,
+  help,
+  helpEssential,
+}: {
+  id: string;
+  label: string;
+  required?: boolean;
+  help?: ReactNode;
+  helpEssential?: boolean;
+}) {
   const text = (
     <label htmlFor={id} className="font-semibold">
       {label}
@@ -21,7 +33,9 @@ function FieldLabel({ id, label, required, help }: { id: string; label: string; 
   return (
     <div className="flex items-center gap-1.5">
       {text}
-      <HelpTip label={label}>{help}</HelpTip>
+      <HelpTip label={label} essential={helpEssential}>
+        {help}
+      </HelpTip>
     </div>
   );
 }
@@ -42,6 +56,7 @@ export function Field({
   required,
   hint,
   help,
+  helpEssential,
   children,
   idPrefix = "f",
   ...rest
@@ -57,6 +72,8 @@ export function Field({
   hint?: string;
   /** Short explanation shown by a "?" button after the label. */
   help?: ReactNode;
+  /** Show the "?" even when the Help page's "Show all tips" is off. For settings that change prices. */
+  helpEssential?: boolean;
   children?: ReactNode;
   ref?: React.Ref<HTMLInputElement>;
 } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "name" | "defaultValue">) {
@@ -65,7 +82,7 @@ export function Field({
   const id = `${idPrefix}-${name}`;
   return (
     <div className="flex flex-col gap-1.5">
-      <FieldLabel id={id} label={label} required={required} help={help} />
+      <FieldLabel id={id} label={label} required={required} help={help} helpEssential={helpEssential} />
       {children ?? (
         <input
           id={id}

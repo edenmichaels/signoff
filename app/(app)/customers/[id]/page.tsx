@@ -91,7 +91,7 @@ export default async function CustomerPage({ params }: PageProps<"/customers/[id
                 {jobs.map((j) => (
                   <tr key={j.id}>
                     <td>
-                      <Link href={`/jobs/${j.id}`} className="font-semibold text-accent hover:underline">
+                      <Link href={`/jobs/${j.id}`} className="link">
                         {j.job_number}
                       </Link>
                     </td>

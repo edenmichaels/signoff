@@ -68,61 +68,45 @@ export default async function SettingsPage() {
           Team
         </h2>
         <p className="text-muted">Who can sign in to your shop. Their role decides what they can see and do.</p>
-        <div className="card overflow-x-auto p-0">
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Person</th>
-                <th>
-                  <span className="inline-flex items-center gap-1.5">
-                    Role
-                    <HelpTip label="each role">
-                      <RoleHelp />
-                    </HelpTip>
-                  </span>
-                </th>
-                <th>
-                  <span className="sr-only">Remove</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {(members ?? []).map((m) => (
-                <tr key={m.id}>
-                  <td>
-                    {m.email ?? "Team member"}
-                    {m.user_id === user.id ? <span className="text-muted"> (you)</span> : null}
-                  </td>
-                  <td>
-                    <form action={changeRole.bind(null, m.id)} className="flex gap-2">
-                      <label htmlFor={`role-${m.id}`} className="sr-only">
-                        Role for {m.email}
-                      </label>
-                      <select id={`role-${m.id}`} name="role" defaultValue={m.role} className="field">
-                        {ROLES.map((r) => (
-                          <option key={r} value={r}>
-                            {ROLE_LABELS[r]}
-                          </option>
-                        ))}
-                      </select>
-                      <button type="submit" className="btn-secondary">
-                        Change
-                      </button>
-                    </form>
-                  </td>
-                  <td>
-                    {m.user_id !== user.id ? (
-                      <form action={removeMember.bind(null, m.id)}>
-                        <ConfirmButton className="btn-secondary" message={`Remove ${m.email ?? "this person"} from the team? They'll lose access to this shop straight away.`}>
-                          Remove
-                        </ConfirmButton>
-                      </form>
-                    ) : null}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="card flex flex-col gap-1 p-0">
+          <p className="flex items-center gap-1.5 border-b border-line px-4 py-2 text-sm font-semibold text-muted">
+            Role
+            <HelpTip essential label="each role">
+              <RoleHelp />
+            </HelpTip>
+          </p>
+          <ul className="flex flex-col divide-y divide-line">
+            {(members ?? []).map((m) => (
+              <li key={m.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+                <span className="min-w-0 flex-1 basis-48 break-words font-semibold">
+                  {m.email ?? "Team member"}
+                  {m.user_id === user.id ? <span className="font-normal text-muted"> (you)</span> : null}
+                </span>
+                <form action={changeRole.bind(null, m.id)} className="flex min-w-0 gap-2">
+                  <label htmlFor={`role-${m.id}`} className="sr-only">
+                    Role for {m.email}
+                  </label>
+                  <select id={`role-${m.id}`} name="role" defaultValue={m.role} className="field min-w-0">
+                    {ROLES.map((r) => (
+                      <option key={r} value={r}>
+                        {ROLE_LABELS[r]}
+                      </option>
+                    ))}
+                  </select>
+                  <button type="submit" className="btn-secondary">
+                    Change
+                  </button>
+                </form>
+                {m.user_id !== user.id ? (
+                  <form action={removeMember.bind(null, m.id)}>
+                    <ConfirmButton className="btn-secondary" message={`Remove ${m.email ?? "this person"} from the team? They'll lose access to this shop straight away.`}>
+                      Remove
+                    </ConfirmButton>
+                  </form>
+                ) : null}
+              </li>
+            ))}
+          </ul>
         </div>
 
         {invites && invites.length > 0 ? (

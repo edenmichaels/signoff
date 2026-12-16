@@ -58,7 +58,7 @@ export function InstallerPanel({
       {proofUrl || directions || tel || takePhoto ? (
         <nav
           aria-label="On-site actions"
-          className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 grid auto-cols-fr grid-flow-col gap-1 border-t border-line bg-surface p-1 md:hidden"
+          className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 grid auto-cols-fr grid-flow-col gap-1 border-t border-line bg-surface p-1 md:hidden"
         >
           {proofUrl ? (
             <a href={proofUrl} target="_blank" rel="noopener noreferrer" className={`btn-primary ${cell}`}>

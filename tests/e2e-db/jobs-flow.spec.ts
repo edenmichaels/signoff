@@ -75,7 +75,7 @@ test("an invited installer only sees jobs assigned to them and can't reach setti
   await page.goto("/settings");
   await page.getByLabel(/^Email/).fill(installerEmail);
   await page.getByLabel("Role", { exact: true }).selectOption("installer");
-  await page.getByRole("button", { name: "Invite" }).click();
+  await page.getByRole("button", { name: "Invite", exact: true }).click();
   await expect(page.getByText(/Invite saved/)).toBeVisible();
 
   // Office makes two jobs

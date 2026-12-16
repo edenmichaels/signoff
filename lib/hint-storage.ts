@@ -54,3 +54,28 @@ export function clearHiddenHints(storage: HintStorage | null): number {
     return 0;
   }
 }
+
+// The Help page switch that shows every "?" tip, not just the key ones.
+export const ALL_TIPS_KEY = "signoff:all-tips";
+
+/** True only when the person turned on "Show all tips" and storage can be read. */
+export function showsAllTips(storage: HintStorage | null): boolean {
+  if (!storage) return false;
+  try {
+    return storage.getItem(ALL_TIPS_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/** Returns false when the choice couldn't be saved. */
+export function setShowAllTips(storage: HintStorage | null, on: boolean): boolean {
+  if (!storage) return false;
+  try {
+    if (on) storage.setItem(ALL_TIPS_KEY, "1");
+    else storage.removeItem(ALL_TIPS_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+}

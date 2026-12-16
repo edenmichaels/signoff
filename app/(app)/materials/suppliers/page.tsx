@@ -23,7 +23,7 @@ export default async function SuppliersPage() {
 
   return (
     <main className="page">
-      <Link href="/materials" className="text-accent underline">
+      <Link href="/materials" className="link">
         ← Materials
       </Link>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -82,7 +82,7 @@ export default async function SuppliersPage() {
                     </form>
                   </td>
                   <td>
-                    <Link href={`/materials/suppliers/${s.id}`} className="font-semibold text-accent underline-offset-2 hover:underline">
+                    <Link href={`/materials/suppliers/${s.id}`} className="link">
                       {s.name}
                     </Link>
                     {s.branch ? <span className="text-muted"> ({s.branch})</span> : null}

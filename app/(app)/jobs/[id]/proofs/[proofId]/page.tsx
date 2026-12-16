@@ -157,7 +157,7 @@ export default async function ProofPage({ params }: PageProps<"/jobs/[id]/proofs
 
   return (
     <main className="page max-w-6xl">
-      <Link href={`/jobs/${id}`} className="self-start font-semibold text-accent hover:underline">
+      <Link href={`/jobs/${id}`} className="link self-start">
         ← {job.job_number} {job.title}
       </Link>
       <ProofBuilder data={data} />

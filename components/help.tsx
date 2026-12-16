@@ -1,14 +1,16 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { clearHiddenHints, getHintStorage, hideHint, isHintHidden } from "@/lib/hint-storage";
+import { clearHiddenHints, getHintStorage, hideHint, isHintHidden, setShowAllTips, showsAllTips } from "@/lib/hint-storage";
 
 /**
  * A small "?" button that shows a short explanation when tapped, clicked or pressed with the keyboard.
  * Toggletip, not a hover tooltip: hover doesn't exist on phones. Closes on Escape, on a tap elsewhere,
  * or on a second tap. Never put essential instructions only in a tip.
+ * Only `essential` tips (money, scale, links, roles) show until the person turns on "Show all tips" in Help.
  */
-export function HelpTip({ label, children }: { label: string; children: ReactNode }) {
+export function HelpTip({ label, essential, children }: { label: string; essential?: boolean; children: ReactNode }) {
+  const allTips = useShowAllTips();
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLSpanElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -47,6 +49,8 @@ export function HelpTip({ label, children }: { label: string; children: ReactNod
     if (shift) panel.style.transform = `translateX(${shift}px)`;
   }, [open]);
 
+  if (!essential && !allTips) return null;
+
   return (
     <span ref={wrapperRef} className="relative inline-flex align-middle">
       <button
@@ -56,7 +60,7 @@ export function HelpTip({ label, children }: { label: string; children: ReactNod
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex size-7 items-center justify-center rounded-full border border-line bg-white text-sm font-bold text-muted hover:border-accent hover:text-accent focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent aria-expanded:border-accent aria-expanded:text-accent"
+        className="relative inline-flex size-7 items-center justify-center rounded-full border border-line bg-surface text-sm font-bold text-muted after:absolute after:-inset-2 hover:border-accent hover:text-accent focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent aria-expanded:border-accent aria-expanded:text-accent"
       >
         ?
       </button>
@@ -64,7 +68,7 @@ export function HelpTip({ label, children }: { label: string; children: ReactNod
         {open ? (
           <span
             ref={panelRef}
-            className="absolute left-0 top-full z-20 mt-1 block w-72 max-w-[calc(100vw-1rem)] rounded-lg border border-line bg-white px-3 py-2 text-sm font-normal text-ink shadow-lg"
+            className="absolute left-0 top-full z-20 mt-1 block w-72 max-w-[calc(100vw-1rem)] rounded-lg border border-line bg-surface px-3 py-2 text-sm font-normal text-ink shadow-lg"
           >
             {children}
           </span>
@@ -84,6 +88,18 @@ function subscribeHints(onChange: () => void) {
     window.removeEventListener("storage", onChange);
     window.removeEventListener(HINTS_CHANGED, onChange);
   };
+}
+
+/** Whether every "?" tip shows, not just the key ones. Off on the server and when storage is blocked. */
+export function useShowAllTips(): boolean {
+  return useSyncExternalStore(subscribeHints, () => showsAllTips(getHintStorage()), () => false);
+}
+
+/** For the Help page switch. Returns false when the choice couldn't be saved. */
+export function changeShowAllTips(on: boolean): boolean {
+  const saved = setShowAllTips(getHintStorage(), on);
+  window.dispatchEvent(new Event(HINTS_CHANGED));
+  return saved;
 }
 
 /** Brings back every page intro bar the person has hidden. For the Help page's "Show page tips again". */
@@ -109,7 +125,7 @@ export function HintBar({ id, children, next }: { id: string; children: ReactNod
   if (stored || dismissed) return null;
 
   return (
-    <div className="flex items-start gap-2 rounded-lg border border-sky-200 bg-sky-50 py-2 pl-3 pr-1 text-ink">
+    <div className="flex items-start gap-2 rounded-lg border border-accent/25 bg-accent-tint py-2 pl-3 pr-1 text-ink">
       <div className="flex-1 py-1">
         <p>{children}</p>
         {next ? (
@@ -126,7 +142,7 @@ export function HintBar({ id, children, next }: { id: string; children: ReactNod
           setDismissed(true);
           window.dispatchEvent(new Event(HINTS_CHANGED));
         }}
-        className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-xl leading-none text-muted hover:bg-sky-100 hover:text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-xl leading-none text-muted hover:bg-accent/10 hover:text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         <span aria-hidden="true">×</span>
       </button>

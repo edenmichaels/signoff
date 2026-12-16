@@ -287,7 +287,7 @@ export function ProofBuilder({ data }: { data: BuilderData }) {
             {proof.locked ? (
               <>
                 <span className="ml-2 text-sm font-semibold text-muted">🔒 Locked</span>
-                <HelpTip label="Locked">
+                <HelpTip essential label="Locked">
                   Approved revisions can never be changed, so there&apos;s a fixed record of what the customer signed off. Start the next revision instead.
                 </HelpTip>
               </>
@@ -386,14 +386,14 @@ export function ProofBuilder({ data }: { data: BuilderData }) {
               <p role="alert" className="flex-1 rounded-lg border border-danger bg-surface px-3 py-2 font-semibold text-danger">
                 ⚠ {warning}
               </p>
-              <HelpTip label="dpi">
+              <HelpTip essential label="dpi">
                 dpi = dots per inch. Under 72 at full size prints blurry, so ask the customer for a bigger or vector file.
               </HelpTip>
             </div>
           ) : dpi ? (
             <div className="flex items-center gap-1.5">
               <p className="text-sm text-muted">Artwork resolution at full size: {Math.floor(dpi)} dpi.</p>
-              <HelpTip label="dpi">Dots per inch at full size. Higher is sharper; 100+ is fine for big signs seen from a distance.</HelpTip>
+              <HelpTip essential label="dpi">Dots per inch at full size. Higher is sharper; 100+ is fine for big signs seen from a distance.</HelpTip>
             </div>
           ) : null}
           {hasSize ? (
@@ -401,7 +401,7 @@ export function ProofBuilder({ data }: { data: BuilderData }) {
               <DrawingView imageUrl={urls.preview} widthMm={proof.widthMm!} heightMm={proof.heightMm!} units={units} />
               <div className="flex items-center gap-1.5">
                 <p className="text-sm text-muted">The drawing is to scale (scale bar bottom left).</p>
-                <HelpTip label="the scale">{words.scaleHelp}</HelpTip>
+                <HelpTip essential label="the scale">{words.scaleHelp}</HelpTip>
               </div>
             </>
           ) : null}
@@ -983,7 +983,7 @@ function SendSection({
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-1.5">
             <h3 className="font-semibold">Links for Rev {proof.revision}</h3>
-            <HelpTip label="customer links">
+            <HelpTip essential label="customer links">
               Links stop working after the days set in Settings. Turn one off if it went to the wrong person.
             </HelpTip>
           </div>

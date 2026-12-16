@@ -221,7 +221,7 @@ export function ProductForm({
             />
             Needs a laminate when used outdoors (e.g. printed media)
           </label>
-          <HelpTip label="a laminate">Printed media needs a clear laminate outside to stop fading and scratching.</HelpTip>
+          <HelpTip essential label="a laminate">Printed media needs a clear laminate outside to stop fading and scratching.</HelpTip>
         </div>
       ) : null}
       <TextArea name="install_notes" label="Install notes (for the team)" state={state} defaultValue={product?.install_notes} />

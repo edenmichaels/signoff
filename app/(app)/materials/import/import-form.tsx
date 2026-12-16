@@ -84,7 +84,7 @@ export function ImportForm({
           ))}
         </div>
         <a
-          className="self-start text-accent underline"
+          className="link self-start"
           download={`signoff-${kind}-template.csv`}
           href={`data:text/csv;charset=utf-8,${encodeURIComponent(TEMPLATES[kind])}`}
         >
@@ -93,7 +93,7 @@ export function ImportForm({
         {kind === "products" ? (
           <div className="flex flex-col gap-1">
             <a
-              className="self-start text-accent underline"
+              className="link self-start"
               download="signoff-starter-materials.csv"
               href={`data:text/csv;charset=utf-8,${encodeURIComponent(starterListCsv())}`}
             >

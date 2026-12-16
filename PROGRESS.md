@@ -1,6 +1,14 @@
 # SignOff progress
 
-## Current: Phase 5 live (2026-12-14). Install-from-website phone app on branch `install-app`, waiting for Eden
+## Current: UI overhaul push 1 on branch `ui-overhaul-1`, waiting for Eden's OK (2026-12-16)
+Phase 5 and the install-from-website phone app are live. Eden approved the overhaul change list with "keep orange" (Shop Floor colours: today's orange plus signal yellow, warm paper background, dark top bar). Push 1 (TASKS.md "UI overhaul push 1"):
+- New colour tokens (light and dark) in `app/globals.css`, Archivo headings, 48px buttons and fields, rounder cards, ink links with an orange underline (`.link`).
+- Solid stage colours (`bg-stage-*`); a unit test checks each one against white or ink text for contrast.
+- Dark top bar: Settings, Help and Sign out moved under the shop name (`app/(app)/account-menu.tsx`); nav shows grey placeholders while loading; phone bottom bar has a yellow pill on the current tab.
+- Help diet: `HelpTip essential` and `Field helpEssential` mark key tips (prices, scale, links, roles, customer pages). Others show only when Help → "Show all tips" is on (saved per device, `signoff:all-tips`). Get started moved to the Dashboard; the Jobs board shows a one-line "Set up your shop: X of Y done" link.
+- Phone fixes: Settings invite form no longer scrolls sideways, Team list stacks on phones, the app wrapper clips sideways overflow, ? and × tap areas are 44px.
+- No database change. Screenshots: /mnt/project-files/ui-overhaul/push-1/.
+Pushes 2 and 3 of the change list are still to do, each with Eden's OK.
 
 Phases 0 to 4, the supplier finder and all the extras are live. Most of Phase 5 (quotes, deposits, install booking, photos, on-site sign-off) went live from the extras; the branch `phase-5-finish` adds the missing pieces below. The installable phone app is left for later (Eden wants a real App Store app).
 

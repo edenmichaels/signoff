@@ -5,28 +5,24 @@ import { LogOut } from "lucide-react";
 import { InstallOfferKeeper } from "@/components/install-app";
 import { OfflineSupport } from "@/components/offline-support";
 import { requireShop } from "@/lib/data/session";
-import { menuLinksFor } from "@/lib/nav/menu";
+import { menuLinksFor, splitDesktop } from "@/lib/nav/menu";
+import { AccountMenu } from "./account-menu";
 import { BottomNav } from "./bottom-nav";
 import { MainNavLinks } from "./main-nav-links";
 import { SignOutForm } from "./sign-out-form";
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
-    <div className="flex flex-1 flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
-      <header className="sticky top-0 z-10 border-b border-line bg-surface">
-        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2">
-          <Link href="/jobs" className="font-heading text-xl font-bold">
-            Sign<span className="text-accent">Off</span>
+    <div className="flex flex-1 flex-col overflow-x-clip pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0">
+      {/* Always dark, like a signboard, in light and dark mode. */}
+      <header className="sticky top-0 z-10 bg-bar text-on-bar">
+        <div className="mx-auto flex min-h-14 max-w-[1600px] items-center gap-x-4 px-4 py-1.5 md:min-h-16">
+          <Link href="/jobs" aria-label="SignOff, go to Jobs" className="font-heading text-2xl font-extrabold tracking-tight">
+            Sign<span className="ml-0.5 rounded-md bg-accent px-1.5 text-on-accent">Off</span>
           </Link>
-          <Suspense fallback={<nav className="flex-1" />}>
+          <Suspense fallback={<NavPlaceholder />}>
             <MainNav />
           </Suspense>
-          <SearchButton />
-          <SignOutForm className="hidden md:block">
-            <button type="submit" className="btn-secondary">
-              Sign out
-            </button>
-          </SignOutForm>
         </div>
         <Suspense fallback={null}>
           <OfflineSupport />
@@ -38,21 +34,42 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
   );
 }
 
+/** Grey pills where the menu goes while the page loads, so the bar doesn't jump. */
+function NavPlaceholder() {
+  return (
+    <div aria-hidden="true" className="hidden flex-1 items-center gap-2 md:flex">
+      {[0, 1, 2, 3, 4].map((i) => (
+        <span key={i} className="h-5 w-20 rounded bg-white/10" />
+      ))}
+    </div>
+  );
+}
+
+const signOutButtonClass = "nav-link w-full gap-2";
+
 async function MainNav() {
   const { active } = await requireShop();
   const links = menuLinksFor(active.role);
+  const { main, account } = splitDesktop(links);
+  const shopName = `${active.shop.name}${active.shop.is_demo ? " (demo)" : ""}`;
   return (
     <>
-      <nav aria-label="Main" className="hidden flex-1 flex-wrap items-center gap-1 md:flex">
-        <MainNavLinks links={links} />
+      <nav aria-label="Main" className="hidden min-w-0 flex-1 items-center gap-1 md:flex">
+        <MainNavLinks links={main} />
       </nav>
-      <span className="ml-auto text-sm text-muted">
-        {active.shop.name}
-        {active.shop.is_demo ? " (demo)" : ""}
-      </span>
+      <span className="ml-auto truncate text-sm text-on-bar-muted md:hidden">{shopName}</span>
+      <SearchButton />
+      <AccountMenu shopName={shopName} links={account}>
+        <SignOutForm>
+          <button type="submit" className={signOutButtonClass}>
+            <LogOut size={20} aria-hidden="true" />
+            Sign out
+          </button>
+        </SignOutForm>
+      </AccountMenu>
       <BottomNav links={links}>
         <SignOutForm>
-          <button type="submit" className="nav-link w-full gap-2 border-l-4 border-transparent">
+          <button type="submit" className={signOutButtonClass}>
             <LogOut size={20} aria-hidden="true" />
             Sign out
           </button>

@@ -110,3 +110,13 @@ Work top to bottom. Speed first, because it helps every screen.
 - [x] P5. Ready to invoice: dashboard list of installed jobs with quote totals and "Mark invoiced".
 - [x] P6. (F1) Job page in the order a job really happens.
 - [x] P7. Start-to-finish browser test: enquiry → quote accepted online → proof approved → install finished → invoiced (materials ordering has its own test).
+
+## UI overhaul push 1 (2026-12-16, Eden approved the change list, "keep orange": Shop Floor colours)
+Plan: /mnt/project-files/ui-overhaul/ (change list doc, design-system.md, ux-review.md, mockups).
+- [x] U1. Colour tokens: warm paper, warm lines, orange kept as the one main colour, signal yellow highlight, stage chip colours; light + dark, AA checked.
+- [x] U2. Archivo for headings and money totals (next/font, replaces Space Grotesk).
+- [x] U3. Buttons 48px with a pressed lip, fields 48px, rounder cards with a soft shadow; links ink + orange underline.
+- [x] U4. Solid stage chips everywhere (pills, board dots and edges).
+- [x] U5. Dark top bar on one row; Settings, Help and Sign out under the shop name; nav links show while loading; phone bottom bar with a yellow pill.
+- [x] U6. Help diet: only key "?" tips show unless Help → "Show all tips" is on; Get started moves to the Dashboard.
+- [x] U7. Phone bugs: Settings sideways scroll (invite form), Team "Change" button cut off, Jobs page sideways overflow; ? and × buttons at least 44px.

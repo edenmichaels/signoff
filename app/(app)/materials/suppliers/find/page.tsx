@@ -17,7 +17,7 @@ export default async function FindSuppliersPage() {
   const postcode = active.shop.address?.match(/\b\d{4}\b(?!.*\b\d{4}\b)/)?.[0] ?? "";
   return (
     <main className="page max-w-5xl">
-      <Link href="/materials/suppliers" className="text-accent underline">
+      <Link href="/materials/suppliers" className="link">
         ← Suppliers
       </Link>
       <h1 className="page-title">Find suppliers nearby</h1>

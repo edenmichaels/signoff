@@ -199,7 +199,7 @@ export function JobsBoard({
               setSearch("");
               setPerson("");
             }}
-            className="font-semibold text-accent underline"
+            className="link"
           >
             Clear the search
           </button>
@@ -225,7 +225,7 @@ export function JobsBoard({
               }}
               onDrop={(e) => onDrop(e, status)}
               className={`flex w-72 shrink-0 flex-col gap-2 rounded-xl border p-2 ${
-                canDropHere ? "border-accent bg-orange-50 dark:bg-orange-950" : "border-line bg-stone-100 dark:bg-stone-950"
+                canDropHere ? "border-accent bg-accent-tint" : "border-line bg-sunken"
               }`}
             >
               <div className="flex items-center justify-between gap-2 px-1">
@@ -337,7 +337,7 @@ function JobCard({
           {job.assignedName ? (
             <span
               title={job.assignedName}
-              className="flex size-8 shrink-0 items-center justify-center rounded-full border border-line bg-stone-100 text-xs font-semibold text-ink dark:bg-stone-700"
+              className="flex size-8 shrink-0 items-center justify-center rounded-full bg-highlight text-xs font-bold text-on-highlight"
             >
               <span aria-hidden="true">{initials(job.assignedName)}</span>
               <span className="sr-only">Assigned to {job.assignedName}</span>
@@ -402,7 +402,7 @@ function MoveMenu({ job, next, onMove }: { job: BoardJob; next: JobStatus[]; onM
         aria-label={`Move ${job.jobNumber} to…`}
         title="Move to…"
         onClick={() => setOpen((o) => !o)}
-        className="flex size-9 items-center justify-center rounded-lg border border-line bg-surface text-lg font-bold leading-none hover:bg-stone-100 dark:hover:bg-stone-700 focus-visible:outline-2 focus-visible:outline-accent"
+        className="flex size-11 items-center justify-center rounded-lg border border-line bg-surface text-lg font-bold leading-none hover:bg-sunken focus-visible:outline-2 focus-visible:outline-accent"
       >
         <span aria-hidden="true">⋯</span>
       </button>
@@ -417,7 +417,7 @@ function MoveMenu({ job, next, onMove }: { job: BoardJob; next: JobStatus[]; onM
                   close(true);
                   onMove(s);
                 }}
-                className="w-full rounded-md px-2 py-2 text-left font-semibold hover:bg-stone-100 dark:hover:bg-stone-700 focus-visible:outline-2 focus-visible:outline-accent"
+                className="w-full rounded-md px-2 py-2 text-left font-semibold hover:bg-sunken focus-visible:outline-2 focus-visible:outline-accent"
               >
                 {JOB_STATUS_LABELS[s]}
               </button>

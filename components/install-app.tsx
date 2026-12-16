@@ -120,7 +120,7 @@ export function InstallCard() {
         <button
           type="button"
           aria-label="Hide this"
-          className="flex size-9 shrink-0 items-center justify-center rounded-lg hover:bg-stone-100 dark:hover:bg-stone-700"
+          className="flex size-9 shrink-0 items-center justify-center rounded-lg hover:bg-sunken"
           onClick={() => {
             hideHint(getHintStorage(), CARD_ID);
             setDismissed(true);

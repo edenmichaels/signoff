@@ -17,7 +17,7 @@ export default async function MeasurePage({ params }: PageProps<"/jobs/[id]/meas
 
   return (
     <main className="page max-w-xl">
-      <Link href={`/jobs/${job.id}`} className="self-start font-semibold text-accent hover:underline">
+      <Link href={`/jobs/${job.id}`} className="link self-start">
         ← {job.job_number} {job.title}
       </Link>
       <div className="flex flex-col gap-1">

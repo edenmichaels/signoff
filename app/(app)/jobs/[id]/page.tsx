@@ -252,7 +252,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
         help={
           <HelpTip label="this stage">
             Where the job is up to. Change it on the{" "}
-            <Link href="/jobs" className="font-semibold text-accent underline">
+            <Link href="/jobs" className="link">
               Jobs board
             </Link>
             .
@@ -284,7 +284,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
             {editable ? (
               <>
                 Add one on the customer&rsquo;s page, then pick it under{" "}
-                <a href="#edit-h" className="font-semibold text-accent underline">
+                <a href="#edit-h" className="link">
                   Edit job details
                 </a>
                 .
@@ -407,7 +407,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
         {proofs && proofs.length > 0 ? (
           <div className="flex items-center gap-1.5 text-sm text-muted">
             What the statuses mean
-            <HelpTip label="each proof status">
+            <HelpTip essential label="each proof status">
               {[...new Set(proofs.map((p) => p.status))].map((status) => (
                 <span key={status} className="block">
                   <span className="font-semibold">{PROOF_STATUS_LABELS[status]}:</span> {PROOF_STATUS_TIPS[status]}

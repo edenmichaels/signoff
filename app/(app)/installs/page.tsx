@@ -122,7 +122,7 @@ export default async function InstallsPage({ searchParams }: PageProps<"/install
               href={href}
               aria-current={view === key ? "page" : undefined}
               className={`inline-flex min-h-10 items-center rounded-md px-4 font-semibold ${
-                view === key ? "bg-ink text-paper" : "hover:bg-stone-100 dark:hover:bg-stone-700"
+                view === key ? "bg-ink text-paper" : "hover:bg-sunken"
               }`}
             >
               {label}

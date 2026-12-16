@@ -6,7 +6,7 @@ import { isCurrentPath } from "@/lib/nav/current";
 import type { MenuLink } from "@/lib/nav/menu";
 import { NAV_ICONS } from "./nav-icons";
 
-/** Menu links; the page you're on gets aria-current plus a thick accent underline and bolder text (not colour alone). */
+/** Top bar links; the page you're on gets aria-current, a lighter tile and a yellow underline (not colour alone). */
 export function MainNavLinks({ links }: { links: MenuLink[] }) {
   const pathname = usePathname();
   return (
@@ -19,7 +19,7 @@ export function MainNavLinks({ links }: { links: MenuLink[] }) {
             key={l.href}
             href={l.href}
             aria-current={current ? "page" : undefined}
-            className={`nav-link gap-2 rounded-b-none border-b-4 ${current ? "border-accent font-bold text-ink" : "border-transparent"}`}
+            className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-3 font-semibold hover:bg-white/10 focus-visible:outline-3 focus-visible:outline-highlight lg:px-3.5 ${current ? "bg-white/10 text-on-bar shadow-[inset_0_-3px_0_var(--color-highlight)]" : "text-on-bar-muted"}`}
           >
             <Icon size={18} aria-hidden="true" />
             {l.label}

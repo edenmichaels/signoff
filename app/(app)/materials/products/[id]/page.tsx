@@ -15,7 +15,7 @@ export default async function EditProductPage({ params }: PageProps<"/materials/
   if (!product) notFound();
   return (
     <main className="page max-w-3xl">
-      <Link href={`/materials?category=${product.category_id}`} className="text-accent underline">
+      <Link href={`/materials?category=${product.category_id}`} className="link">
         ← Materials
       </Link>
       <h1 className="page-title">{product.name}</h1>

@@ -267,6 +267,7 @@ function LineForm({ jobId, units, line, products, onDone }: { jobId: string; uni
             name="vinyl_product_id"
             label="Vinyl roll used"
             state={state}
+            helpEssential
             help="Priced as metres off this roll: m² fitted across its width, plus waste %. Per-roll prices round up to whole rolls."
           >
             <ProductSelect
@@ -278,7 +279,7 @@ function LineForm({ jobId, units, line, products, onDone }: { jobId: string; uni
             />
           </Field>
         ) : null}
-        <Field idPrefix={px} name="labour_hours" label="Labour for this line (hours)" inputMode="decimal" state={state} defaultValue={line?.labour_hours || ""} hint="Design, production and install. Blank if none" help="These hours times the labour rate on this quote." />
+        <Field idPrefix={px} name="labour_hours" label="Labour for this line (hours)" inputMode="decimal" state={state} defaultValue={line?.labour_hours || ""} hint="Design, production and install. Blank if none" helpEssential help="These hours times the labour rate on this quote." />
       </div>
       <div className="flex gap-2">
         <SubmitButton>{line ? "Save line" : "Add line"}</SubmitButton>
@@ -318,7 +319,7 @@ export function RatesNote({ jobId, outOfDate, noLabourRate, taxName }: { jobId: 
             >
               Use today&apos;s rates
             </button>
-            <HelpTip label="Use today's rates">
+            <HelpTip essential label="Use today's rates">
               Copies your current Settings labour rate, markup and {taxName} onto this quote only. Other quotes keep theirs.
             </HelpTip>
           </span>

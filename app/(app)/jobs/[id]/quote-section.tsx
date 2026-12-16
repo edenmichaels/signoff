@@ -136,19 +136,19 @@ export async function QuoteSection({ job, role, shop }: { job: QuoteJob; role: R
           <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1">
             <dt className="flex items-center gap-1.5">
               Materials (at cost)
-              <HelpTip label="at cost">
+              <HelpTip essential label="at cost">
                 What you pay suppliers, ex {shop.tax_name}: whole sheets and lengths, and roll metres plus waste %.
               </HelpTip>
             </dt>
             <dd className="text-right">{money(priced.totals.materialCostMinor)}</dd>
             <dt className="flex items-center gap-1.5">
               Markup on materials ({Number(quote.markup_pct)}%)
-              <HelpTip label="markup">Your profit on materials, added to the cost. A 40% markup on $100 of materials adds $40.</HelpTip>
+              <HelpTip essential label="markup">Your profit on materials, added to the cost. A 40% markup on $100 of materials adds $40.</HelpTip>
             </dt>
             <dd className="text-right">{money(priced.totals.markupMinor)}</dd>
             <dt className="flex items-center gap-1.5">
               Labour ({priced.labourHours} h at {money(quote.labour_rate_minor)}/h)
-              <HelpTip label="the labour line">All the lines&apos; labour hours added up, times the labour rate saved on this quote.</HelpTip>
+              <HelpTip essential label="the labour line">All the lines&apos; labour hours added up, times the labour rate saved on this quote.</HelpTip>
             </dt>
             <dd className="text-right">{money(priced.totals.labourMinor)}</dd>
             <dt className="font-semibold">Subtotal</dt>
@@ -198,7 +198,7 @@ export async function QuoteSection({ job, role, shop }: { job: QuoteJob; role: R
             <div role="note" className="rounded-lg border border-danger px-3 py-2 text-danger">
               <p className="flex items-center gap-1.5 font-semibold">
                 Not all priced: some materials aren&apos;t in the total yet
-                <HelpTip label="not all priced">
+                <HelpTip essential label="not all priced">
                   The total is too low until every material and vinyl is priced from your Materials list. Fix each one below.
                 </HelpTip>
               </p>

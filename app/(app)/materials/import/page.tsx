@@ -10,7 +10,7 @@ export default async function ImportPage() {
   const { categories, suppliers } = await productFormData();
   return (
     <main className="page max-w-5xl">
-      <Link href="/materials" className="text-accent underline">
+      <Link href="/materials" className="link">
         ← Materials
       </Link>
       <h1 className="page-title">Import from a spreadsheet</h1>

@@ -5,7 +5,7 @@ import { ThemeChoicePicker } from "@/components/theme-choice";
 import { requireShop } from "@/lib/data/session";
 import { GLOSSARY } from "@/lib/help/glossary";
 import { JOB_STATUS_LABELS, type JobStatus } from "@/lib/jobs/status";
-import { PageTipsButton } from "./page-tips-button";
+import { AllTipsSwitch, PageTipsButton } from "./page-tips-button";
 
 export const metadata: Metadata = { title: "Help" };
 
@@ -89,9 +89,10 @@ export default async function HelpPage() {
 
       <section aria-labelledby="tips-h" className="flex flex-col gap-2">
         <h2 id="tips-h" className="font-heading text-xl font-bold">
-          Page tips
+          Tips
         </h2>
-        <p>Hid a blue intro bar with ×? This brings every one back on all pages.</p>
+        <AllTipsSwitch />
+        <p>Hid an orange intro bar with ×? This brings every one back on all pages.</p>
         <PageTipsButton />
       </section>
 

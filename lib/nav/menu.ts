@@ -22,3 +22,9 @@ export function menuLinksFor(role: Role): MenuLink[] {
 export function splitTabs<T>(links: T[], maxTabs = 4): { tabs: T[]; more: T[] } {
   return { tabs: links.slice(0, maxTabs), more: links.slice(maxTabs) };
 }
+
+/** Computer top bar: the work pages stay on the bar; Settings and Help go in the menu under the shop name. */
+export function splitDesktop(links: MenuLink[]): { main: MenuLink[]; account: MenuLink[] } {
+  const inAccount = (l: MenuLink) => l.icon === "settings" || l.icon === "help";
+  return { main: links.filter((l) => !inAccount(l)), account: links.filter(inAccount) };
+}

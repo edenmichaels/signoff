@@ -7,9 +7,12 @@ import { HelpTip, HintBar } from "@/components/help";
 import { formatMoney } from "@/lib/calc/money";
 import { dashboardFigures, monthChange, monthName } from "@/lib/dashboard/figures";
 import { requireShop } from "@/lib/data/session";
+import { checklist } from "@/lib/onboarding/checklist";
+import { loadSetupCounts } from "@/lib/onboarding/load";
 import { loadQuoteTotals } from "@/lib/quotes/load";
 import { can } from "@/lib/shops/roles";
 import { createClient } from "@/lib/supabase/server";
+import { GetStarted } from "./get-started";
 import { ReadyToInvoice } from "./ready-to-invoice";
 
 export const metadata: Metadata = { title: "Dashboard" };
@@ -24,11 +27,12 @@ export default async function DashboardPage() {
   if (!can.manageQuotes(active.role)) redirect("/jobs");
   const supabase = await createClient();
   const shopId = active.shop.id;
-  const [jobs, proofs, approvals, quotes] = await Promise.all([
-    supabase.from("jobs").select("id, status, due_date").eq("shop_id", shopId).limit(5000),
+  const [jobs, proofs, approvals, quotes, setupCounts] = await Promise.all([
+    supabase.from("jobs").select("id, status, due_date").eq("shop_id", shopId).order("created_at", { ascending: false }).limit(5000),
     supabase.from("proofs").select("job_id").eq("shop_id", shopId).eq("status", "sent").limit(5000),
     supabase.from("approval_events").select("created_at, proof:proofs!inner(job_id)").eq("shop_id", shopId).eq("action", "approved").limit(5000),
     loadQuoteTotals(supabase, active.shop),
+    active.role === "owner" ? loadSetupCounts(shopId) : Promise.resolve(null),
   ]);
 
   if (jobs.error || proofs.error || approvals.error) {
@@ -49,6 +53,18 @@ export default async function DashboardPage() {
     approvals: approvals.data.map((a) => ({ jobId: a.proof.job_id, at: a.created_at })),
     now: new Date(),
   });
+  // Owners only. If any count couldn't be loaded the list is left out and the dashboard still shows.
+  const setup = setupCounts
+    ? checklist({
+        address: active.shop.address,
+        labourRateMinor: active.shop.labour_rate_minor,
+        markupPct: active.shop.markup_pct,
+        logoPath: active.shop.logo_path,
+        ...setupCounts,
+        jobCount: jobs.data.length,
+        newestJobId: jobs.data[0]?.id ?? null,
+      })
+    : null;
   const money = (minor: number) => formatMoney(minor, active.shop.currency);
   const jobsWord = (n: number) => (n === 1 ? "1 job" : `${n} jobs`);
 
@@ -56,6 +72,7 @@ export default async function DashboardPage() {
     <main className="page">
       <h1 className="page-title">Dashboard</h1>
       <HintBar id="dashboard">The shop at a glance. Each box links to where you can act on it.</HintBar>
+      {setup ? <GetStarted list={setup} /> : null}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Tile
           icon={Wallet}

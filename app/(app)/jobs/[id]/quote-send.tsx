@@ -79,7 +79,7 @@ export function QuoteSend({ data }: { data: QuoteSendData }) {
           Send to the customer
         </h3>
         <StatusBadge status={data.status} />
-        <HelpTip label="sending the quote">
+        <HelpTip essential label="sending the quote">
           Makes a private link where the customer reads the quote on their phone and accepts it or says why not. Once sent, the quote is locked so it
           can&apos;t change under them. Press &ldquo;Change the quote&rdquo; to edit it again.
         </HelpTip>

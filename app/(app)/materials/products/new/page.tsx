@@ -12,7 +12,7 @@ export default async function NewProductPage({ searchParams }: PageProps<"/mater
   const category = (await searchParams).category;
   return (
     <main className="page max-w-3xl">
-      <Link href="/materials" className="text-accent underline">
+      <Link href="/materials" className="link">
         ← Materials
       </Link>
       <h1 className="page-title">Add product</h1>

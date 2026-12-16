@@ -43,7 +43,7 @@ export function InstallerJobList({ jobs }: { jobs: InstallerJob[] }) {
               <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span className="text-muted">{j.siteAddress}</span>
                 {directions ? (
-                  <a href={directions} target="_blank" rel="noopener noreferrer" className="font-semibold text-accent underline">
+                  <a href={directions} target="_blank" rel="noopener noreferrer" className="link">
                     Directions
                   </a>
                 ) : null}

@@ -22,7 +22,7 @@ export default async function NewSupplierPage({ searchParams }: PageProps<"/mate
   }
   return (
     <main className="page max-w-3xl">
-      <Link href="/materials/suppliers" className="text-accent underline">
+      <Link href="/materials/suppliers" className="link">
         ← Suppliers
       </Link>
       <h1 className="page-title">Add supplier</h1>

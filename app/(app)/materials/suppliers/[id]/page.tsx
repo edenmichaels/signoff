@@ -19,7 +19,7 @@ export default async function SupplierPage({ params }: PageProps<"/materials/sup
   if (!supplier) notFound();
   return (
     <main className="page max-w-3xl">
-      <Link href="/materials/suppliers" className="text-accent underline">
+      <Link href="/materials/suppliers" className="link">
         ← Suppliers
       </Link>
       <h1 className="page-title">{supplier.name}</h1>

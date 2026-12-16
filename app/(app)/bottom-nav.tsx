@@ -8,7 +8,9 @@ import { isCurrentPath } from "@/lib/nav/current";
 import { splitTabs, type MenuLink } from "@/lib/nav/menu";
 import { NAV_ICONS } from "./nav-icons";
 
-const tabClass = "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 border-t-4 px-1 text-xs focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-accent";
+const tabClass = "group flex min-h-16 flex-1 flex-col items-center justify-center gap-1 px-1 text-xs font-semibold text-ink focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-accent";
+/** The icon sits in a pill that turns yellow on the tab you're on (plus bold text, not colour alone). */
+const pillClass = (current: boolean) => `flex h-8 w-14 items-center justify-center rounded-full ${current ? "bg-highlight text-on-highlight" : ""}`;
 
 /**
  * Phone menu (under 768px): a fixed tab bar at the bottom with up to 4 tabs plus "More".
@@ -32,9 +34,11 @@ export function BottomNav({ links, children }: { links: MenuLink[]; children: Re
               key={l.href}
               href={l.href}
               aria-current={current ? "page" : undefined}
-              className={`${tabClass} ${current ? "border-accent font-bold text-ink" : "border-transparent font-semibold text-ink"}`}
+              className={`${tabClass} ${current ? "font-bold" : ""}`}
             >
-              <Icon size={20} aria-hidden="true" />
+              <span className={pillClass(current)}>
+                <Icon size={20} aria-hidden="true" />
+              </span>
               {l.label}
             </Link>
           );
@@ -42,9 +46,11 @@ export function BottomNav({ links, children }: { links: MenuLink[]; children: Re
         <button
           type="button"
           popoverTarget="nav-more"
-          className={`${tabClass} ${moreCurrent ? "border-accent font-bold text-ink" : "border-transparent font-semibold text-ink"}`}
+          className={`${tabClass} ${moreCurrent ? "font-bold" : ""}`}
         >
-          <Menu size={20} aria-hidden="true" />
+          <span className={pillClass(moreCurrent)}>
+            <Menu size={20} aria-hidden="true" />
+          </span>
           More
         </button>
       </div>
@@ -52,7 +58,7 @@ export function BottomNav({ links, children }: { links: MenuLink[]; children: Re
         id="nav-more"
         ref={sheet}
         popover="auto"
-        className="fixed top-auto right-2 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] left-auto m-0 w-56 rounded-xl border border-line bg-surface p-2 text-ink shadow-lg"
+        className="fixed top-auto right-2 bottom-[calc(5rem+env(safe-area-inset-bottom))] left-auto m-0 w-56 rounded-xl border border-line bg-surface p-2 text-ink shadow-lg"
       >
         <ul className="flex flex-col gap-1">
           {more.map((l) => {

@@ -38,10 +38,10 @@ export function SearchButton() {
 
   return (
     <>
-      <Link href="/search" onClick={onClick} aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" className="btn-secondary gap-2">
+      <Link href="/search" onClick={onClick} aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" className="inline-flex min-h-11 items-center gap-2 rounded-[10px] border border-white/20 px-3 font-semibold text-on-bar hover:bg-white/10">
         <Search size={18} aria-hidden="true" />
         Search
-        <kbd className="hidden rounded border border-line px-1.5 text-xs font-normal text-muted lg:inline">Ctrl K</kbd>
+        <kbd className="hidden rounded border border-white/20 px-1.5 text-xs font-normal text-on-bar-muted lg:inline">Ctrl K</kbd>
       </Link>
       {open ? <SearchDialog onClose={() => setOpen(false)} /> : null}
     </>
@@ -187,7 +187,7 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
                     aria-selected={selected}
                     onClick={() => openItem(item)}
                     onMouseMove={() => setActive(i)}
-                    className={`flex min-h-11 cursor-pointer flex-col justify-center border-l-4 px-4 py-1.5 ${selected ? "border-accent bg-stone-100 dark:bg-stone-700" : "border-transparent"}`}
+                    className={`flex min-h-11 cursor-pointer flex-col justify-center border-l-4 px-4 py-1.5 ${selected ? "border-accent bg-sunken" : "border-transparent"}`}
                   >
                     <span className="font-semibold">{item.title}</span>
                     {item.detail ? <span className="text-sm text-muted">{item.detail}</span> : null}

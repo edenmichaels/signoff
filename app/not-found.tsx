@@ -9,7 +9,7 @@ export default function NotFound() {
         <p>The link may be old or mistyped. If a sign shop sent you this link, ask them for a new one.</p>
         <p className="text-muted">
           Work at the shop?{" "}
-          <Link href="/" className="font-semibold text-accent underline">
+          <Link href="/" className="link">
             Go to SignOff
           </Link>
         </p>
