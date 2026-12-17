@@ -125,6 +125,7 @@ describe("demo shop data", () => {
       );
       expect({ job: j.title, notes: priced?.notes }).toEqual({ job: j.title, notes: [] });
       expect(priced!.totals.totalMinor).toBeGreaterThan(0);
+      if (j.deposit_paid_amount !== null) expect(j.deposit_paid_amount).toBeLessThanOrEqual(priced!.totals.totalMinor * 0.6);
     }
   });
 

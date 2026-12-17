@@ -104,7 +104,7 @@ export default async function JobsPage() {
     : [];
 
   return (
-    <main className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-4 px-4 py-6">
+    <main className="mx-auto flex w-full max-w-[2560px] flex-1 flex-col gap-4 px-4 py-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="page-title">Jobs</h1>
         {can.createJobs(active.role) ? (

@@ -15,10 +15,10 @@ import { switchShop } from "./switch-shop";
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
-    <div className="flex flex-1 flex-col overflow-x-clip pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0">
+    <div className="flex flex-1 flex-col overflow-x-clip pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0">
       {/* Always dark, like a signboard, in light and dark mode. */}
       <header className="sticky top-0 z-10 bg-bar text-on-bar">
-        <div className="mx-auto flex min-h-14 max-w-[1600px] items-center gap-x-4 px-4 py-1.5 md:min-h-16">
+        <div className="mx-auto flex min-h-14 max-w-[2560px] items-center gap-x-4 px-4 py-1.5 lg:min-h-16">
           <Link href="/jobs" aria-label="SignOff, go to Jobs" className="font-heading text-2xl font-extrabold tracking-tight">
             Sign<span className="text-accent-on-bar">Off</span>
           </Link>
@@ -47,7 +47,7 @@ async function ShopColours() {
 /** Grey pills where the menu goes while the page loads, so the bar doesn't jump. */
 function NavPlaceholder() {
   return (
-    <div aria-hidden="true" className="hidden flex-1 items-center gap-2 md:flex">
+    <div aria-hidden="true" className="hidden flex-1 items-center gap-2 lg:flex">
       {[0, 1, 2, 3, 4].map((i) => (
         <span key={i} className="h-5 w-20 rounded bg-white/10" />
       ))}
@@ -79,10 +79,10 @@ async function MainNav() {
   const shopName = `${active.shop.name}${active.shop.is_demo ? " (demo)" : ""}`;
   return (
     <>
-      <nav aria-label="Main" className="hidden min-w-0 flex-1 items-center gap-1 md:flex">
+      <nav aria-label="Main" className="hidden min-w-0 flex-1 items-center gap-1 lg:flex">
         <MainNavLinks links={main} />
       </nav>
-      <span className="ml-auto truncate text-sm text-on-bar-muted md:hidden">{shopName}</span>
+      <span className="ml-auto truncate text-sm text-on-bar-muted lg:hidden">{shopName}</span>
       <SearchButton />
       <AccountMenu shopName={shopName} links={account}>
         <OtherShops shops={others} />

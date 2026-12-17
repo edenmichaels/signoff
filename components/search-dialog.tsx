@@ -38,10 +38,10 @@ export function SearchButton() {
 
   return (
     <>
-      <Link href="/search" onClick={onClick} aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" className="inline-flex min-h-11 items-center gap-2 rounded-[10px] border border-white/20 px-3 font-semibold text-on-bar hover:bg-white/10">
+      <Link href="/search" onClick={onClick} aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-[10px] border border-white/20 px-3 font-semibold text-on-bar hover:bg-white/10">
         <Search size={18} aria-hidden="true" />
-        Search
-        <kbd className="hidden rounded border border-white/20 px-1.5 text-xs font-normal text-on-bar-muted lg:inline">Ctrl K</kbd>
+        <span className="lg:max-xl:sr-only">Search</span>
+        <kbd className="hidden rounded border border-white/20 px-1.5 text-xs font-normal text-on-bar-muted 2xl:inline">Ctrl K</kbd>
       </Link>
       {open ? <SearchDialog onClose={() => setOpen(false)} /> : null}
     </>

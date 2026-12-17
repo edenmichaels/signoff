@@ -10,16 +10,16 @@ import { NAV_ICONS } from "./nav-icons";
 export function AccountMenu({ shopName, links, children }: { shopName: string; links: MenuLink[]; children: ReactNode }) {
   const menu = useRef<HTMLDivElement>(null);
   return (
-    <div className="relative hidden md:block">
+    <div className="relative hidden lg:block">
       <button
         type="button"
         popoverTarget="account-menu"
-        className="inline-flex min-h-11 max-w-56 items-center gap-2 rounded-lg px-3 font-semibold text-on-bar hover:bg-white/10 focus-visible:outline-3 focus-visible:outline-highlight"
+        className="inline-flex min-h-11 max-w-56 shrink-0 items-center gap-2 rounded-lg px-3 font-semibold text-on-bar hover:bg-white/10 focus-visible:outline-3 focus-visible:outline-highlight"
       >
         <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-highlight text-sm font-bold text-on-highlight">
           {initials(shopName)}
         </span>
-        <span className="truncate">{shopName}</span>
+        <span className="truncate max-xl:sr-only">{shopName}</span>
         <ChevronDown size={16} aria-hidden="true" />
       </button>
       <div

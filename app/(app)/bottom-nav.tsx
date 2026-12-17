@@ -24,7 +24,7 @@ export function BottomNav({ links, children }: { links: MenuLink[]; children: Re
   const closeSheet = () => sheet.current?.hidePopover();
 
   return (
-    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
+    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
       <div className="flex">
         {tabs.map((l) => {
           const current = isCurrentPath(pathname, l.href);

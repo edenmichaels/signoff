@@ -19,9 +19,9 @@ export function MainNavLinks({ links }: { links: MenuLink[] }) {
             key={l.href}
             href={l.href}
             aria-current={current ? "page" : undefined}
-            className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-3 font-semibold hover:bg-white/10 focus-visible:outline-3 focus-visible:outline-highlight lg:px-3.5 ${current ? "bg-white/10 text-on-bar shadow-[inset_0_-3px_0_var(--color-highlight)]" : "text-on-bar-muted"}`}
+            className={`inline-flex min-h-11 items-center shrink-0 gap-2 rounded-lg px-2.5 font-semibold xl:px-3 hover:bg-white/10 focus-visible:outline-3 focus-visible:outline-highlight ${current ? "bg-white/10 text-on-bar shadow-[inset_0_-3px_0_var(--color-highlight)]" : "text-on-bar-muted"}`}
           >
-            <Icon size={18} aria-hidden="true" />
+            <Icon size={18} aria-hidden="true" className="max-xl:hidden" />
             {l.label}
           </Link>
         );

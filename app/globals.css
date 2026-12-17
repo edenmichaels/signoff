@@ -174,3 +174,8 @@ body {
 :root a {
   color: revert-layer;
 }
+
+/* Fieldsets are as wide as their widest child by default, which pushed phone screens sideways. */
+fieldset {
+  min-width: 0;
+}
