@@ -65,3 +65,101 @@ For each one, change `[ ]` to `[x] yes` or `[x] no`, add a note if you like, and
 - [x] Install booking (G12) and install photos (G13): yes, including camera button, on-site customer sign-off (N1) and the install calendar (N6).
 - [ ] Left for later: SignOff logo design, shop brand colour column, PDF house style, paid SMS, new tables for job notes / notifications / remakes / colour library / compliance, vehicle template data, Google Calendar sync, review link column.
 
+
+## shopVOX deep dive (2026-12-17). Gap numbers are rows in FEATURE-GAPS.md
+
+## G33. Minimum charge per job  (from shopVOX gap, Signs101)
+- **What it is:** You set a minimum price (say $90); any quote under it is lifted to that, with a line "Minimum charge applied".
+- **Why a sign shop wants it:** Small jobs like one sticker or a quick repair stop losing money on set-up time.
+- **Needs your OK because:** it changes how quotes are priced, and adds one setting to the shop's database record.
+- [ ] yes  [ ] no   Note:
+
+## G34. Terms and conditions on quotes  (from shopVOX)
+- **What it is:** A box in Settings for your terms (deposit, custom work not refundable, site access) that prints on every quote and shows on the customer's quote page.
+- **Why a sign shop wants it:** Backs you up in a dispute; today only proofs carry a disclaimer.
+- **Needs your OK because:** one new text setting in the database.
+- [ ] yes  [ ] no   Note:
+
+## G35. A second, earlier "production due" date  (from shopVOX)
+- **What it is:** Each job gets the customer's due date plus your own earlier date for finishing the work, and the board counts down to that one.
+- **Why a sign shop wants it:** Leaves a day or two for checking, delivery and install so jobs stop landing late.
+- **Needs your OK because:** one new date field on jobs in the database.
+- [ ] yes  [ ] no   Note:
+
+## G30. Automatic quote reminders  (from shopVOX, Printavo, WorkGuru)
+- **What it is:** If a customer hasn't answered a quote after a few days, SignOff emails them a nudge, like it already does for proofs.
+- **Why a sign shop wants it:** Quotes go cold; a polite nudge wins jobs without you remembering to ring.
+- **Needs your OK because:** one new field on quote links in the database (to remember a reminder went out).
+- [ ] yes  [ ] no   Note:
+
+## G31. Customer can ask for changes on the quote  (from shopVOX)
+- **What it is:** The quote page gets a third button, "Ask for changes", where the customer types what they want different instead of just Accept or Decline.
+- **Why a sign shop wants it:** Changes come back inside SignOff instead of by phone or email, and you keep the quote open.
+- **Needs your OK because:** new fields in the database and a change to the page customers see about prices.
+- [ ] yes  [ ] no   Note:
+
+## G32. Fixed-price extra line on a quote  (from shopVOX)
+- **What it is:** Add a line with your own typed price, such as "Crane hire $450", "Council fee" or "Travel", that is simply added to the total.
+- **Why a sign shop wants it:** Quotes today are built from sign sizes and materials, so extras get squeezed into labour hours.
+- **Needs your OK because:** new fields on quote lines in the database, and it changes how the quote total is added up.
+- [ ] yes  [ ] no   Note:
+
+## G36. Mark a proof or quote approved for the customer  (from shopVOX)
+- **What it is:** When a customer says yes on the phone or at the counter, staff record it with a note, and the record clearly says "entered by staff".
+- **Why a sign shop wants it:** Not every customer taps a link, and the job otherwise stays stuck.
+- **Needs your OK because:** it touches the approval records and the database rules that stop jobs reaching Approved without a customer yes.
+- [ ] yes  [ ] no   Note:
+
+## G38. Know if the customer opened the quote or the email bounced  (from shopVOX)
+- **What it is:** The job shows "Quote opened Tuesday" or "Email didn't arrive: check the address".
+- **Why a sign shop wants it:** shopVOX users lose quotes to spam filters and never find out.
+- **Needs your OK because:** a new field in the database and listening to Resend (the email service) for bounce news.
+- [ ] yes  [ ] no   Note:
+
+## G39. Quantity prices on one line  (from shopVOX)
+- **What it is:** One quote line shows 1, 10 and 50 boards with a discount for each, and the customer picks one.
+- **Why a sign shop wants it:** Real-estate and event runs are quoted this way; the price drop sells the bigger run.
+- **Needs your OK because:** new quote fields in the database and a pricing change.
+- [ ] yes  [ ] no   Note:
+
+## G40. Tick-box add-ons on quote lines  (from shopVOX, ServicePilot)
+- **What it is:** Ticks like "double-sided" or "illuminated" that add a set price or a percent to a line.
+- **Why a sign shop wants it:** Quote variations in one click without building a new product each time.
+- **Needs your OK because:** new fields in the database and a pricing change.
+- [ ] yes  [ ] no   Note:
+
+## G37. QR code on the job sheet  (from shopVOX)
+- **What it is:** A small square on the printed job sheet; scan it with your phone to open that job.
+- **Why a sign shop wants it:** Workshop and installers jump to the job without searching.
+- **Needs your OK because:** it needs a free QR-code library added to the app (new package).
+- [ ] yes  [ ] no   Note:
+
+## G42. Edit the wording of your emails  (from shopVOX)
+- **What it is:** Change the standard text of the quote, proof and reminder emails in Settings.
+- **Why a sign shop wants it:** Emails sound like your shop, not the software.
+- **Needs your OK because:** new text settings in the database.
+- [ ] yes  [ ] no   Note:
+
+## G43. Customer sends artwork through a link  (from shopVOX)
+- **What it is:** You send a link; the customer uploads their logo or files without logging in, and it lands on the job.
+- **Why a sign shop wants it:** Stops logos arriving by text and lost email attachments.
+- **Needs your OK because:** a new table, file storage space, and a public upload page anyone with the link can reach.
+- [ ] yes  [ ] no   Note:
+
+## G45. Check a proof inside the shop before it goes out  (from shopVOX)
+- **What it is:** The designer taps "Ready for check"; the office reviews it, then sends it to the customer.
+- **Why a sign shop wants it:** Catches typos and wrong sizes before the customer sees them.
+- **Needs your OK because:** a new status or flag in the database.
+- [ ] yes  [ ] no   Note:
+
+## G41. Production steps per job  (from shopVOX)
+- **What it is:** Each job lists its steps (design, print, laminate, cut, install), each ticked off and assigned to someone.
+- **Why a sign shop wants it:** Shows where every job is stuck and who has what.
+- **Needs your OK because:** a new steps table in the database (bigger piece of work).
+- [ ] yes  [ ] no   Note:
+
+## G44. Customer link page for their quotes and proofs  (from shopVOX)
+- **What it is:** One private link per customer listing their quotes, proofs and job progress, no password.
+- **Why a sign shop wants it:** Repeat customers find old proofs without ringing you.
+- **Needs your OK because:** it opens a customer-facing area (a form of customer access) and needs a new table.
+- [ ] yes  [ ] no   Note:

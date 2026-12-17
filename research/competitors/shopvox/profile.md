@@ -22,7 +22,7 @@
 | Timesheets & labour tracking | not found (Xero listing hints at time tracking, unconfirmed) | n/a |
 | Materials, stock & purchase orders | Purchases tab, POs (PRO), vendor catalogs, inventory add-on $299/mo | [pricing](https://shopvox.com/pricing) |
 | Invoicing, deposits & payments | Sales orders/invoices; shopVOX Pay card/ACH, saved methods; deposit detail not found | [page](https://shopvox.com/shopvox-pay/) |
-| Accounting sync (Xero etc.) | Manual "post to accounting", customers/invoices/deposits/payments/tax; no vendor bills | [help](https://help.shopvox.com/article/ahy5g1c4zp-xero-accounting-faqs) |
+| Accounting sync (Xero etc.) | Manual "post to accounting", one-way, customers/invoices/deposits/payments/tax; no vendor bills; no tracking categories/credit notes/POs found. See notes-money-xero.md | [help](https://help.shopvox.com/article/ahy5g1c4zp-xero-accounting-faqs) |
 | Customer portal & communication | Free basic portal on PRO; paid expanded portal (E-Commerce add-on) | [ecommerce](https://shopvox.com/features/ecommerce-suite) |
 | Reporting & job costing (quoted vs actual) | Dashboards, sales goals; job costing not found | [page](https://shopvox.com/features/job-management/) |
 | Documents, photos & files | Assets and Notes tabs on orders; optional S3 add-on | [page](https://shopvox.com/features/job-management/) |
