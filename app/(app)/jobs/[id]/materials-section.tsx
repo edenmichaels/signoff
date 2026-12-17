@@ -111,7 +111,7 @@ export async function MaterialsSection({
       ) : null}
 
       {list.length ? (
-        <div className="card overflow-x-auto p-0">
+        <div className="card relative overflow-x-auto p-0">
           <table className="table">
             <thead>
               <tr>

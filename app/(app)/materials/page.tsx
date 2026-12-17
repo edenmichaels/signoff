@@ -27,7 +27,8 @@ export default async function MaterialsPage({ searchParams }: PageProps<"/materi
     supabase.from("material_categories").select("id, name, sold_by").eq("shop_id", active.shop.id).order("sort"),
     supabase.from("suppliers").select("id, name").eq("shop_id", active.shop.id).order("name"),
   ]);
-  const categoryId = pick(sp.category) ?? categories?.[0]?.id ?? null;
+  // A supplier's product count links here with only the supplier: show all their products, not just the first type.
+  const categoryId = pick(sp.category) ?? (supplierFilter ? null : (categories?.[0]?.id ?? null));
   const category = categories?.find((c) => c.id === categoryId) ?? null;
 
   let query = supabase
@@ -119,7 +120,7 @@ export default async function MaterialsPage({ searchParams }: PageProps<"/materi
       </form>
 
       {products && products.length > 0 ? (
-        <div className="card overflow-x-auto p-0">
+        <div className="card relative overflow-x-auto p-0">
           <table className="table">
             <thead>
               <tr>
@@ -175,7 +176,7 @@ export default async function MaterialsPage({ searchParams }: PageProps<"/materi
       ) : (
         <div className="card flex flex-col items-center gap-2 text-center">
           <EmptyRoll />
-          <p className="font-semibold">No {category?.name ?? ""} products yet.</p>
+          <p className="font-semibold">No {category ? `${category.name} ` : ""}products yet.</p>
           {manage ? (
             suppliers && suppliers.length > 0 ? (
               <>

@@ -3,13 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { RequiredLegend } from "@/components/help";
+import { LocalTime } from "@/components/local-time";
 import { downloadBlob, fetchBytes, toPngOrJpg } from "@/lib/proofs/browser";
 import { buildQuotePdf, depositNote } from "@/lib/quotes/pdf";
 import type { QuoteSnapshot } from "@/lib/quotes/snapshot";
 import { answerQuote, type QuoteAnswerResult } from "./actions";
 
-const when = (iso: string) =>
-  new Intl.DateTimeFormat("en-AU", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(iso));
 
 export function QuoteView({
   token,
@@ -120,9 +119,16 @@ export function QuoteView({
         <div role="status" className={`card border-2 ${state === "accepted" ? "border-green-700" : "border-line"}`}>
           <p className="font-heading text-xl font-bold">{state === "accepted" ? "Quote accepted. Thank you!" : "Quote declined"}</p>
           <p>
+            {answer?.name ?? "You"} {state === "accepted" ? "accepted" : "declined"} this quote
+            {answer ? (
+              <>
+                {" "}on <LocalTime iso={answer.at} />
+              </>
+            ) : null}
+            .{" "}
             {state === "accepted"
-              ? `${answer?.name ?? "You"} accepted this quote${answer ? ` on ${when(answer.at)}` : ""}. ${quote.shop.name} will be in touch about the next step.`
-              : `${answer?.name ?? "You"} declined this quote${answer ? ` on ${when(answer.at)}` : ""}. ${quote.shop.name} has your reason and may send you a new quote.`}
+              ? `${quote.shop.name} will be in touch about the next step.`
+              : `${quote.shop.name} has your reason and may send you a new quote.`}
           </p>
         </div>
       ) : (
@@ -218,7 +224,7 @@ export function QuoteView({
 
       {state === "active" && expiresAt ? (
         <p className="text-center text-sm text-muted" suppressHydrationWarning>
-          This private link works until {when(expiresAt)}.
+          This private link works until <LocalTime iso={expiresAt} />.
         </p>
       ) : null}
     </>

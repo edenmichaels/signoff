@@ -167,7 +167,7 @@ export function InstallsCalendar({
           })}
         </ol>
       ) : (
-        <div className="overflow-x-auto pb-2">
+        <div className="relative overflow-x-auto pb-2">
           <table className="w-full min-w-[48rem] table-fixed border-separate border-spacing-1">
             <caption className="sr-only">Installs by day</caption>
             <thead>

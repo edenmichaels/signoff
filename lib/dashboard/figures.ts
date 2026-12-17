@@ -4,7 +4,7 @@ import type { JobStatus } from "@/lib/jobs/status";
 /** Jobs that are finished or off: they don't count as work in progress or upcoming installs. */
 const DONE: readonly JobStatus[] = ["installed", "invoiced", "cancelled"];
 
-export type DashboardJob = { id: string; status: JobStatus; dueDate: string | null };
+export type DashboardJob = { id: string; status: JobStatus; dueDate: string | null; installDate?: string | null };
 export type DashboardQuote = { totalMinor: number; complete: boolean };
 /** One customer approval of a proof (approval_events with action "approved"). */
 export type DashboardApproval = { jobId: string; at: string | Date };
@@ -88,7 +88,7 @@ export function dashboardFigures({ jobs, quotes, sentProofJobIds, approvals, now
       workInProgressJobs += 1;
       if (!quote.complete) workInProgressUnpriced += 1;
     }
-    if (job.dueDate && job.dueDate >= week.start && job.dueDate <= week.end) installsThisWeek += 1;
+    if (job.installDate && job.installDate >= week.start && job.installDate <= week.end) installsThisWeek += 1;
     if (dueFlag(job.dueDate, job.status, today) === "overdue") overdue += 1;
   }
 

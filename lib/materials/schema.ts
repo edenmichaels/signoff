@@ -73,6 +73,10 @@ export const productSchema = z.object({
         ctx.addIssue({ code: "custom", message: "Enter the price like 12.99." });
         return z.NEVER;
       }
+      if (minor > 100_000_000) {
+        ctx.addIssue({ code: "custom", message: "That price is over $1,000,000. Check it and try again." });
+        return z.NEVER;
+      }
       return minor;
     }),
   price_unit: z.enum(PRICE_UNITS, { error: "Choose how it's priced." }),
@@ -90,7 +94,9 @@ export const productSchema = z.object({
     .optional()
     .transform((v) => (v ? v : null)),
   install_notes: optionalText(2000),
-  datasheet_url: optionalText(500),
+  datasheet_url: optionalText(500).refine((v) => v === null || /^https?:\/\/\S+\.\S+/i.test(v), {
+    error: "Enter the full web address, starting with https://",
+  }),
 }).refine((p) => p.price_unit !== "per_roll" || p.roll_length_m !== null, {
   error: "Enter the roll length so rolls can be worked out.",
   path: ["roll_length_m"],

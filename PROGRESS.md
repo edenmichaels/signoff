@@ -1,6 +1,12 @@
 # SignOff progress
 
-## Current: Demo shop on branch `demo-shop`, waiting for Eden's OK (2026-12-16)
+## Current: shopVOX research, every screen size, button check on branch `shopvox-research` (2026-12-17)
+Eden meant "Shop Fox" = shopVOX (no sign product called ShopFox exists; "Shop Builder" not found, asked Eden). 5 researchers wrote research/competitors/shopvox/notes-*.md; gaps G26-G48 in research/FEATURE-GAPS.md, EDEN ones in research/NEEDS-EDEN.md.
+- Screen sizes (checked 22 pages at 375, 393, 820, 1024, 1180, 1366, 1920, 3440 wide): below 1024 px (phones, iPad portrait) use the bottom bar; 1024-1279 the top bar drops icons, the Search word and the shop name (still read out to screen readers); full top bar from 1280. Jobs board and top bar go up to 2560 px so ultra-wide shows every column. `fieldset { min-width: 0 }` stops forms pushing phones sideways; scrollers holding hidden labels are `relative` so those labels can't widen the page.
+- Button check (2 testers, 356 controls, reports in /mnt/project-files/button-check/): fixed supplier product-count link, price over $1,000,000 gives a plain message, datasheet must be a web address, changing a product's type resets its price unit, order note keeps what you typed on error, removing an order's last line goes back to Orders, "Make a new link" asks first, staff wording on "they said no", account menu closes after switching shop, dashboard "Installs this week" counts booked install days and opens Installs, customer quote/proof pages show times without a hydration error (`components/local-time.tsx`).
+- Demo deposits are now about half of each quote (one showed a negative amount to invoice).
+
+## Demo shop: LIVE (2026-12-17)
 Eden asked for a dummy version to show the boss. Settings → Demo shop → **Make a demo shop** makes a separate shop (marked "(demo)") owned by the owner, filled with made-up data: 20 suppliers, 45 materials across 16 categories, 22 Brisbane customers with sites, 30 jobs across every stage (5 car/vehicle jobs, deposits, install dates around today, draft quotes that fully price), and 3 draft material orders. Emails use the reserved `.example` domain, so nothing can reach a real inbox.
 - `lib/demo/data.ts` (pure, tested: counts, cents, enums, every quote prices with no warnings), `lib/demo/create.ts` (server only, admin client; removes a half-made shop if anything fails).
 - In the demo shop, Settings has **Start the demo again** (fresh data) and **Delete this demo shop** (refuses real shops; owner only; also removes its uploaded files).

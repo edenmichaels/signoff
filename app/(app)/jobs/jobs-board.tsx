@@ -208,7 +208,7 @@ export function JobsBoard({
 
       <p className="font-semibold">{todayLine(todayCounts(visible, today))}</p>
 
-      <div className="flex gap-3 overflow-x-auto pb-4" aria-label="Jobs board">
+      <div className="relative flex gap-3 overflow-x-auto pb-4" aria-label="Jobs board">
         {columns.map((status) => {
           const inColumn = visible.filter((j) => j.status === status);
           const total = currency ? columnTotal(inColumn) : null;

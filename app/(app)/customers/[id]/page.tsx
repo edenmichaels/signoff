@@ -77,7 +77,7 @@ export default async function CustomerPage({ params }: PageProps<"/customers/[id
           Jobs
         </h2>
         {jobs && jobs.length > 0 ? (
-          <div className="card overflow-x-auto p-0">
+          <div className="card relative overflow-x-auto p-0">
             <table className="table">
               <thead>
                 <tr>

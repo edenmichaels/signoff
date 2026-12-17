@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { FormState } from "@/components/form";
 import { lineTotalMinor } from "@/lib/calc/orders";
@@ -53,13 +54,19 @@ export async function removeLine(orderId: string, lineId: string): Promise<void>
     .from("material_order_lines")
     .select("id", { count: "exact", head: true })
     .eq("order_id", orderId);
-  if (count === 0) await supabase.from("material_orders").delete().eq("id", orderId).eq("status", "draft");
   refresh(orderId);
+  if (count === 0) {
+    // An empty draft order is removed, so go back to the orders list instead of a missing page.
+    await supabase.from("material_orders").delete().eq("id", orderId).eq("status", "draft");
+    redirect("/orders");
+  }
 }
 
 export async function saveOrderNotes(orderId: string, _prev: FormState, form: FormData): Promise<FormState> {
   const parsed = optionalText(1000).safeParse(form.get("notes") ?? "");
-  if (!parsed.success) return { ok: false, message: "Notes are too long." };
+  if (!parsed.success) {
+    return { ok: false, message: "That note is too long. Keep it under 1,000 characters.", values: { notes: String(form.get("notes") ?? "") } };
+  }
   const { supabase } = await officeContext();
   const { error } = await supabase.from("material_orders").update({ notes: parsed.data }).eq("id", orderId);
   if (error) return { ok: false, message: friendlyDbError(error.message) };

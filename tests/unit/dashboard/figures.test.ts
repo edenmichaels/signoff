@@ -76,23 +76,24 @@ describe("dashboardFigures", () => {
     expect(f.proofsWaiting).toBe(2);
   });
 
-  it("counts installs due this Monday to Sunday that aren't installed, and overdue jobs", () => {
+  it("counts installs booked this Monday to Sunday that aren't installed, and overdue jobs", () => {
     const f = dashboardFigures(
       input({
         jobs: [
-          { id: "mon", status: "in_production", dueDate: "2026-12-07" },
-          { id: "sun", status: "approved", dueDate: "2026-12-13" },
-          { id: "next", status: "approved", dueDate: "2026-12-14" },
-          { id: "lastSun", status: "approved", dueDate: "2026-12-06" },
-          { id: "done", status: "installed", dueDate: "2026-12-09" },
+          { id: "mon", status: "in_production", dueDate: "2026-12-07", installDate: "2026-12-07" },
+          { id: "sun", status: "approved", dueDate: "2026-12-13", installDate: "2026-12-13" },
+          { id: "next", status: "approved", dueDate: "2026-12-14", installDate: "2026-12-14" },
+          { id: "lastSun", status: "approved", dueDate: "2026-12-06", installDate: "2026-12-06" },
+          { id: "done", status: "installed", dueDate: "2026-12-09", installDate: "2026-12-09" },
+          { id: "dueOnly", status: "approved", dueDate: "2026-12-10" },
           { id: "none", status: "approved", dueDate: null },
         ],
       }),
     );
     expect(f.installsThisWeek).toBe(2);
     expect(f.week).toEqual({ start: "2026-12-07", end: "2026-12-13" });
-    // Mon 7th and Sun 6th are before today (Fri 11th); the installed one doesn't count.
-    expect(f.overdue).toBe(2);
+    // Mon 7th, Sun 6th and Thu 10th are before today (Fri 11th); the installed one doesn't count.
+    expect(f.overdue).toBe(3);
   });
 
   it("adds approved $ to the month of each job's first approval, in Brisbane time", () => {

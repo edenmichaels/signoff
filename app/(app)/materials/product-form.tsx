@@ -63,7 +63,8 @@ export function ProductForm({
             value={categoryId}
             onChange={(e) => {
               setCategoryId(e.target.value);
-              setPriceUnit(startUnit(categories.find((c) => c.id === e.target.value)?.sold_by ?? "unit"));
+              // A new type means a new way of selling it, so its price unit follows (a sheet isn't priced per metre).
+              setPriceUnit(DEFAULT_UNIT[categories.find((c) => c.id === e.target.value)?.sold_by ?? "unit"]);
             }}
           >
             {categories.map((c) => (

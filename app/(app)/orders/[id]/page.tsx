@@ -106,7 +106,7 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
         <h2 id="lines-h" className="font-heading text-xl font-bold">
           What to order
         </h2>
-        <div className="card overflow-x-auto p-0">
+        <div className="card relative overflow-x-auto p-0">
           <table className="table">
             <thead>
               <tr>

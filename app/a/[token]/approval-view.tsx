@@ -1,5 +1,6 @@
 "use client";
 
+import { LocalTime } from "@/components/local-time";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { HelpTip, RequiredLegend } from "@/components/help";
@@ -48,11 +49,6 @@ export type ApprovalData = {
 
 type Pin = { x: number; y: number; text: string };
 
-function when(iso: string) {
-  return new Intl.DateTimeFormat("en-AU", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }).format(
-    new Date(iso),
-  );
-}
 
 export function ApprovalView({ data }: { data: ApprovalData }) {
   const { shop, job, proof } = data;
@@ -261,9 +257,9 @@ export function ApprovalView({ data }: { data: ApprovalData }) {
             {earlierComments.map((c, i) => (
               <li key={i}>
                 <span className="font-semibold">Rev {c.revision}:</span> {c.comment}{" "}
-                <span className="text-sm text-muted" suppressHydrationWarning>
+                <span className="text-sm text-muted">
                   ({c.name ? `${c.name}, ` : ""}
-                  {when(c.at)})
+                  <LocalTime iso={c.at} />)
                 </span>
               </li>
             ))}
@@ -397,7 +393,7 @@ export function ApprovalView({ data }: { data: ApprovalData }) {
         </section>
       ) : null}
 
-      <p className="text-center text-sm text-muted" suppressHydrationWarning>This private link works until {when(data.expiresAt)}.</p>
+      <p className="text-center text-sm text-muted">This private link works until <LocalTime iso={data.expiresAt} />.</p>
     </div>
   );
 }
@@ -406,8 +402,14 @@ function StatusBanner({ data }: { data: ApprovalData }) {
   const { proof, approval } = data;
   if (proof.status === "approved") {
     return (
-      <p role="status" suppressHydrationWarning className="rounded-lg border-2 border-green-700 bg-green-50 px-4 py-3 font-semibold text-green-900">
-        ✓ Approved{approval ? ` by ${approval.name} on ${when(approval.at)}` : ""}. Thank you! This revision is now locked.
+      <p role="status" className="rounded-lg border-2 border-green-700 bg-green-50 px-4 py-3 font-semibold text-green-900">
+        ✓ Approved
+        {approval ? (
+          <>
+            {" "}by {approval.name} on <LocalTime iso={approval.at} />
+          </>
+        ) : null}
+        . Thank you! This revision is now locked.
       </p>
     );
   }

@@ -237,7 +237,17 @@ export async function recordQuoteAnswer(jobId: string, input: { accept: boolean;
   const { supabase, quoteId } = await officeContext(jobId);
   if (!quoteId) return { ok: false, message: "This job has no quote yet." };
   const parsed = quoteAnswerSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Check the answer." };
+  if (!parsed.success) {
+    // The checks are worded for the customer; say it the shop's way here.
+    const field = parsed.error.issues[0]?.path[0];
+    const message =
+      field === "comment" && !input.accept
+        ? "Add a note saying why they said no."
+        : field === "name"
+          ? "Type the name of the person who answered."
+          : (parsed.error.issues[0]?.message ?? "Check the answer.");
+    return { ok: false, message };
+  }
   const { error } = await supabase.rpc("answer_quote_for_customer", {
     p_quote: quoteId,
     p_accept: parsed.data.accept,

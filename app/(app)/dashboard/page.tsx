@@ -28,7 +28,7 @@ export default async function DashboardPage() {
   const supabase = await createClient();
   const shopId = active.shop.id;
   const [jobs, proofs, approvals, quotes, setupCounts] = await Promise.all([
-    supabase.from("jobs").select("id, status, due_date").eq("shop_id", shopId).order("created_at", { ascending: false }).limit(5000),
+    supabase.from("jobs").select("id, status, due_date, install_date").eq("shop_id", shopId).order("created_at", { ascending: false }).limit(5000),
     supabase.from("proofs").select("job_id").eq("shop_id", shopId).eq("status", "sent").limit(5000),
     supabase.from("approval_events").select("created_at, proof:proofs!inner(job_id)").eq("shop_id", shopId).eq("action", "approved").limit(5000),
     loadQuoteTotals(supabase, active.shop),
@@ -47,7 +47,7 @@ export default async function DashboardPage() {
   }
 
   const f = dashboardFigures({
-    jobs: jobs.data.map((j) => ({ id: j.id, status: j.status, dueDate: j.due_date })),
+    jobs: jobs.data.map((j) => ({ id: j.id, status: j.status, dueDate: j.due_date, installDate: j.install_date })),
     quotes,
     sentProofJobIds: proofs.data.map((p) => p.job_id),
     approvals: approvals.data.map((a) => ({ jobId: a.proof.job_id, at: a.created_at })),
@@ -88,11 +88,11 @@ export default async function DashboardPage() {
         <Tile
           icon={CalendarDays}
           label="Installs this week"
-          tip="Jobs with a due date this week that aren't installed yet. Uses the due date until install dates are added."
+          tip="Jobs with an install day booked this week that aren't installed yet."
           value={String(f.installsThisWeek)}
-          detail={`Due ${showDate(f.week.start)} to ${showDate(f.week.end)}`}
-          href="/jobs"
-          action="Open the Jobs board"
+          detail={`Booked ${showDate(f.week.start)} to ${showDate(f.week.end)}`}
+          href="/installs"
+          action="Open the Installs calendar"
         />
         <Tile icon={TriangleAlert} label="Overdue jobs" value={String(f.overdue)} detail="Due date has passed, not installed" href="/jobs" action="Find them on the board" />
         <Tile

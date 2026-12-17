@@ -26,6 +26,7 @@ export function AccountMenu({ shopName, links, children }: { shopName: string; l
         id="account-menu"
         ref={menu}
         popover="auto"
+        onSubmit={() => menu.current?.hidePopover()}
         className="fixed top-16 right-4 left-auto m-0 w-72 rounded-xl border border-line bg-surface p-2 text-ink shadow-lg"
       >
         <ul className="flex flex-col gap-1">

@@ -62,7 +62,7 @@ export default async function OrdersPage() {
               <HelpTip label={`“${s.title}”`}>{s.tip}</HelpTip>
             </div>
             {list.length ? (
-              <div className="card overflow-x-auto p-0">
+              <div className="card relative overflow-x-auto p-0">
                 <table className="table">
                   <thead>
                     <tr>

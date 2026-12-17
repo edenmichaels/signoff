@@ -130,7 +130,14 @@ export function QuoteSend({ data }: { data: QuoteSendData }) {
             {data.linkExpiresAt ? <span className="text-muted"> The link works until {when(data.linkExpiresAt)}.</span> : null}
           </p>
           <div className="flex flex-wrap gap-2">
-            <button type="button" className="btn-secondary" disabled={pending} onClick={send}>
+            <button
+              type="button"
+              className="btn-secondary"
+              disabled={pending}
+              onClick={() => {
+                if (window.confirm("Make a new link? The link you already sent will stop working, so send the customer the new one.")) send();
+              }}
+            >
               Make a new link
             </button>
             <button type="button" className="btn-secondary" disabled={pending} onClick={change}>

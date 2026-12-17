@@ -127,3 +127,12 @@ Plan: /mnt/project-files/ui-overhaul/ (change list doc, design-system.md, ux-rev
 - [x] D2. Make the demo shop: new shop marked demo, owned by the person, filled in one go; cleans up if anything fails.
 - [x] D3. Settings → Demo shop: Make a demo shop; inside it, Start the demo again and Delete this demo shop (with "Are you sure?").
 - [x] D4. "Open <shop>" in the account menu to switch between the real shop and the demo.
+
+## From research: shopVOX (2026-12-17, AUTO gaps; build when Eden says go)
+- [ ] G26. Proof "Opened 2 days ago / Not opened yet" chip on board cards and the job page.
+- [ ] G27. Emails show the shop's name as the sender and replies go to the office.
+- [ ] G28. Install booking warns "deposit not paid yet" and "materials not on a sent order".
+- [ ] G29. "Valid until <date>" on the quote PDF and quote page.
+- [ ] G46. List view next to the jobs board (sort and filter).
+- [ ] G47. Jump bar on the job page (Quote, Proofs, Materials, Install, History).
+- [ ] G48. "What's new" note in Help.

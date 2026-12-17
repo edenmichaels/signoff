@@ -52,7 +52,7 @@ export default async function CustomersPage({ searchParams }: PageProps<"/custom
         </button>
       </form>
       {customers && customers.length > 0 ? (
-        <div className="card overflow-x-auto p-0">
+        <div className="card relative overflow-x-auto p-0">
           <table className="table">
             <thead>
               <tr>

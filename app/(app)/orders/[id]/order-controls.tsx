@@ -50,7 +50,7 @@ export function NotesForm({ orderId, notes }: { orderId: string; notes: string |
       <label htmlFor="order-notes" className="font-semibold">
         Note for the supplier
       </label>
-      <textarea id="order-notes" name="notes" rows={2} defaultValue={notes ?? ""} className="field py-2" placeholder="e.g. Please deliver before Friday" />
+      <textarea id="order-notes" name="notes" rows={2} defaultValue={String(state.values?.notes ?? notes ?? "")} className="field py-2" placeholder="e.g. Please deliver before Friday" />
       <div>
         <SubmitButton>Save note</SubmitButton>
       </div>
